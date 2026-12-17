@@ -84,7 +84,8 @@ node scripts/buffer.js status   woche-01                       # geplant / gepos
 node scripts/buffer.js delete   woche-01 --only 4              # geplante Posts wieder entfernen
 ```
 
-- Uhrzeit, Zeitzone und Feiertags-Uhrzeiten stehen in `posting.json` (`uhrzeit`, `zeitzone`, `feiertage`).
+- Uhrzeit, Zeitzone und Feiertags-Uhrzeiten stehen in `posting.json` (`uhrzeit`, `zeitzone`, `feiertage`). Ein Post mit eigenem Feld `uhrzeit` bekommt genau diese Zeit, so sind 2 Videos pro Tag möglich (12:00 und 18:00).
+- Kostenloser Buffer-Plan: max. 10 geplante Posts pro Kanal. Was nicht passt, meldet das Skript als „übersprungen“, der Sonntags-Lauf plant es nach.
 - Videos werden zu Buffer hochgeladen. Geht das nicht, nimmt das Skript die öffentliche GitHub-URL, fest auf einen Commit.
 - Erneutes Ausführen erzeugt keine Dubletten (`buffer-status.json` und Abgleich mit der Buffer-Warteschlange).
 
@@ -95,4 +96,4 @@ python3 scripts/auswertung.py woche-01                # liest content/woche-01/z
 python3 scripts/auswertung.py woche-02 --mit woche-01 # inkl. Nachzügler der Vorwoche
 ```
 
-Ergebnis: `auswertung.md` (Rangliste, Top/Flop, Bereiche, ausgelöste Regeln, Vorschlag für die nächsten 7 Videos) und `auswertung.json`.
+Ergebnis: `auswertung.md` (Rangliste, Top/Flop, Bereiche, ausgelöste Regeln, Uhrzeiten im Vergleich, Vorschlag für die nächsten 14 Videos) und `auswertung.json`.

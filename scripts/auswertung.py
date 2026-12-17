@@ -33,12 +33,14 @@ import statistics
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 GEWICHTE = {"durchschau": 40, "teilen_speichern": 30, "follower": 20, "reichweite": 10}
 KAPPE = 3.0          # mehr als 3× Median zählt nicht extra
 REIFE_STUNDEN = 72   # erst dann ist ein Video "fertig" bewertbar
 PLATTFORMEN = ("instagram", "tiktok", "youtube")
+BERLIN = ZoneInfo("Europe/Berlin")
 
 
 def zahl(v):
@@ -166,6 +168,7 @@ def main():
     ap.add_argument("--mit", action="append", default=[], help="weitere Woche(n), deren Videos mitbewertet werden")
     ap.add_argument("--datei", help="andere zahlen.json (zum Testen)")
     ap.add_argument("--ausgabe", help="anderer Ausgabeordner (zum Testen)")
+    ap.add_argument("--plaetze", type=int, default=14, help="Videos pro Woche (Standard 14 = 2 pro Tag)")
     a = ap.parse_args()
 
     quellen = [Path(a.datei)] if a.datei else [ROOT / "content" / a.woche / "zahlen.json"]
@@ -250,8 +253,19 @@ def main():
         if aktion in ("halbieren", "ersetzen"):
             entscheidungen.append({"bereich": b, "regel": "unteres_drittel", "aktion": f"{serie} Wochen im unteren Drittel → Anteil {aktion}"})
 
-    # Vorschlag für die 7 Plätze der nächsten Woche: 4 Gewinner, 2 Trends, 1 Experiment
-    gewinner_plaetze = verteile(4, {b: s["schnitt"] * (0.5 if s["aktion"] == "halbieren" else 0 if s["aktion"] == "ersetzen" else 1) for b, s in b_status.items()})
+    # Vorschlag für die nächste Woche: ca. 50 % Gewinner, 30 % Trends, 20 % Experimente
+    n_gew = round(a.plaetze * 0.5)
+    n_trend = round(a.plaetze * 0.3)
+    n_exp = a.plaetze - n_gew - n_trend
+    gewinner_plaetze = verteile(n_gew, {b: s["schnitt"] * (0.5 if s["aktion"] == "halbieren" else 0 if s["aktion"] == "ersetzen" else 1) for b, s in b_status.items()})
+
+    # Uhrzeiten vergleichen (z. B. 12 Uhr gegen 18 Uhr)
+    slots = {}
+    for v in rang:
+        g = zeit(v.get("gepostet"))
+        if g:
+            slots.setdefault(g.astimezone(BERLIN).strftime("%H:%M"), []).append(v["punkte"])
+    uhrzeiten = {k: {"schnitt": round(statistics.fmean(p), 1), "videos": len(p)} for k, p in sorted(slots.items())}
 
     ergebnis = {
         "woche": a.woche,
@@ -269,7 +283,8 @@ def main():
         "bereiche": b_status,
         "bereiche_unteres_drittel": sorted(unten),
         "entscheidungen": entscheidungen,
-        "vorschlag_naechste_woche": {"gewinner": gewinner_plaetze, "trends": 2, "experiment": 1},
+        "uhrzeiten": uhrzeiten,
+        "vorschlag_naechste_woche": {"plaetze": a.plaetze, "gewinner": gewinner_plaetze, "trends": n_trend, "experiment": n_exp},
     }
     ziel = Path(a.ausgabe) if a.ausgabe else ROOT / "content" / a.woche
     ziel.mkdir(parents=True, exist_ok=True)
@@ -365,11 +380,18 @@ def bericht(e):
             out.append(f"- **{d.get('video') or d.get('bereich')}:** {d['aktion']}")
     else:
         out.append("- Keine Regel ausgelöst.")
+    if len(e.get("uhrzeiten") or {}) > 1:
+        out += ["", "## Uhrzeiten", "", "| Uhrzeit | Ø Punkte | Videos |", "|---|---|---|"]
+        for k, u in e["uhrzeiten"].items():
+            out.append(f"| {k} | {u['schnitt']} | {u['videos']} |")
+        if min(u["videos"] for u in e["uhrzeiten"].values()) < 3:
+            out.append("")
+            out.append("Noch zu wenige Videos pro Uhrzeit für ein sicheres Urteil.")
     vs = e["vorschlag_naechste_woche"]
-    out += ["", "## Vorschlag für die nächsten 7 Videos", ""]
+    out += ["", f"## Vorschlag für die nächsten {vs.get('plaetze', 7)} Videos", ""]
     out.append("- **Gewinner (≈50 %):** " + (", ".join(f"{n}× {b}" for b, n in vs["gewinner"].items()) or "–"))
     out.append(f"- **Trends (≈30 %):** {vs['trends']} Videos zu aktuellen Themen, passend zu einem Bereich")
-    out.append(f"- **Experiment (≈20 %):** {vs['experiment']} Video mit neuem Bereich, Format oder Hook-Typ")
+    out.append(f"- **Experimente (≈20 %):** {vs['experiment']} Videos mit neuem Bereich, Format oder Hook-Typ")
     out.append("")
     return "\n".join(out)
 

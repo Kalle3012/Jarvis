@@ -1,0 +1,64 @@
+{
+  "id": "10-ankereffekt",
+  "series": "Kopf",
+  "partLabel": "Extra",
+  "accent": "#C792EA",
+  "seed": 1010,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": ["„Statt 199 €", "nur 99 €“?", "Darum fällst du", "*darauf rein*."]
+    },
+    {
+      "type": "text",
+      "dur": 4.0,
+      "kicker": "Der Ankereffekt",
+      "size": "l",
+      "lines": ["Die *erste Zahl*", "bleibt hängen –", "selbst wenn sie", "#Unsinn# ist."]
+    },
+    {
+      "type": "text",
+      "dur": 4.2,
+      "kicker": "Das Experiment",
+      "lines": ["Ein *Glücksrad*", "zeigt 10 oder 65.", "Dann sollen Leute", "etwas *schätzen*."],
+      "sub": "Wie viel Prozent der UNO-Länder liegen in Afrika?"
+    },
+    {
+      "type": "bars",
+      "dur": 5.2,
+      "title": "Die Schätzungen:",
+      "items": [
+        { "label": "nach der 10", "value": 25, "text": "25 %", "color": "#8C96B8" },
+        { "label": "nach der 65", "value": 45, "text": "45 %", "color": "#C792EA" }
+      ],
+      "axis": "Median der geschätzten Anteile",
+      "note": "Studie: Tversky & Kahneman, Science, 1974. Das Rad hatte mit der Frage nichts zu tun."
+    },
+    {
+      "type": "list",
+      "dur": 5.0,
+      "title": "So nutzen Shops das:",
+      "items": [
+        { "icon": "1", "text": "*Durchgestrichener Preis* neben dem Angebot" },
+        { "icon": "2", "text": "Ein *teures Modell* direkt daneben" },
+        { "icon": "3", "text": "„Nur heute“, damit du *nicht vergleichst*" }
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.2,
+      "kicker": "Dein Gegenmittel",
+      "lines": ["Was wäre es mir", "*ohne* den alten", "Preis wert?"],
+      "sub": "Und mit anderen Shops vergleichen, nicht mit dem durchgestrichenen Preis."
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Folge für mehr",
+      "lines": ["Jeden Tag Wissen,", "das dir *keiner*", "*erklärt*."]
+    }
+  ]
+}

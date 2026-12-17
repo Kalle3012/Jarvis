@@ -1,0 +1,56 @@
+{
+  "id": "08-feynman",
+  "series": "Lernen",
+  "partLabel": "Extra",
+  "accent": "#3DDC97",
+  "seed": 808,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": ["Du lernst nur", "*auswendig*?", "Probier die", "*Feynman-Methode*."]
+    },
+    {
+      "type": "text",
+      "dur": 4.0,
+      "kicker": "Benannt nach",
+      "size": "l",
+      "lines": ["Richard Feynman,", "*Nobelpreis*", "für Physik 1965."],
+      "sub": "Er war berühmt dafür, schwierige Dinge einfach zu erklären."
+    },
+    {
+      "type": "list",
+      "dur": 5.6,
+      "title": "So geht's:",
+      "items": [
+        { "icon": "1", "text": "Thema oben auf ein *leeres Blatt*" },
+        { "icon": "2", "text": "Erklären, als wäre dein Zuhörer *12 Jahre* alt" },
+        { "icon": "3", "text": "Ohne Fachwörter, mit *eigenen Beispielen*" }
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.2,
+      "kicker": "Der wichtigste Teil",
+      "lines": ["Wo du *stockst*,", "hast du es noch", "nicht #verstanden#."],
+      "sub": "Genau dort nachlesen und neu erklären, bis es flüssig klappt."
+    },
+    {
+      "type": "quiz",
+      "dur": 5.0,
+      "question": "Was bringt mehr fürs *Verstehen*?",
+      "options": ["Text markieren", "Zusammenfassung abschreiben", "Es jemandem erklären"],
+      "correct": 2,
+      "revealAt": 2.6,
+      "sub": "Erklären zeigt dir sofort deine *Lücken*."
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Folge für mehr",
+      "lines": ["Jeden Tag Wissen,", "das dir *keiner*", "*erklärt*."]
+    }
+  ]
+}

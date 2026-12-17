@@ -370,15 +370,21 @@ function buildSchedule(woche, start) {
   const plattformen = p.plattformen || SERVICES;
   return {
     tz, plattformen, meta: p,
-    items: [...p.posts].sort((a, b) => a.tag - b.tag).map((post) => {
+    items: [...p.posts].map((post) => {
       const date = addDays(start, post.tag - 1);
       const time = post.uhrzeit || (p.feiertage || {})[date.slice(5)] || p.uhrzeit || '18:00';
       const due = zonedToUtc(date, time, tz);
       const specFile = path.join(dir, post.video.replace(/\.mp4$/, '.json'));
       const spec = fs.existsSync(specFile) ? readJson(specFile) : {};
       return { ...post, date, time, dueAt: due.toISOString(), cover: spec.cover ?? 2.2, videoRel: `output/${woche}/${post.video}`, coverRel: `output/${woche}/${post.video.replace(/\.mp4$/, '.jpg')}` };
-    }),
+    }).sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt)),
   };
+}
+
+// Eindeutiger Schlüssel je Post in buffer-status.json. Posts ohne eigenes Feld "uhrzeit" behalten
+// den alten Schlüssel (nur der Tag), damit schon geplante Wochen gültig bleiben.
+function postKey(it) {
+  return it.uhrzeit ? `${it.tag}@${String(it.uhrzeit).replace(':', '')}` : String(it.tag);
 }
 
 function caption(item, service) {
@@ -541,7 +547,7 @@ async function cmdSchedule(woche, opt) {
     if (!fs.existsSync(path.join(ROOT, it.videoRel))) { console.log(`✗ ${label}: Video fehlt (${it.videoRel})`); summary.fehler++; continue; }
     if (Date.parse(it.dueAt) < Date.now() + MIN_LEAD_MS) { console.log(`– ${label}: Zeitpunkt ist vorbei, übersprungen`); summary.uebersprungen++; continue; }
     for (const svc of active) {
-      const key = `${it.tag}:${svc}`;
+      const key = `${postKey(it)}:${svc}`;
       const chId = cfg.channels[svc].id;
       const rec = st.posts[key];
       // 1) schon von uns angelegt und noch da?
@@ -565,7 +571,7 @@ async function cmdSchedule(woche, opt) {
       const dup = sameTime.find((p) => p.text === undefined || head(p.text) === head(caption(it, svc)));
       if (dup) {
         console.log(`= ${NAMES[svc].padEnd(9)} ${label}: liegt schon in der Buffer-Warteschlange`);
-        if (dup.id) st.posts[key] = { id: dup.id, channel: svc, dueAt: it.dueAt, video: it.video, status: dup.status, uebernommen: true };
+        if (dup.id) st.posts[key] = { id: dup.id, tag: it.tag, channel: svc, dueAt: it.dueAt, video: it.video, status: dup.status, uebernommen: true };
         summary.schon++; continue;
       }
       if (sameTime.length) console.log(`  ! ${NAMES[svc]}: Zur selben Zeit liegt schon ein anderer Post in Buffer (${short(sameTime[0].text, 40)}…) – unserer kommt trotzdem dazu`);
@@ -583,7 +589,7 @@ async function cmdSchedule(woche, opt) {
       try {
         const asset = await assetFor(it);
         const r = await createWithFallbacks(variantsFor(svc, base, asset, it));
-        st.posts[key] = { id: r.post.id, channel: svc, dueAt: it.dueAt, video: it.video, status: r.post.status, variante: r.variant, medien: asset.video.id ? 'upload' : 'url', angelegt: new Date().toISOString() };
+        st.posts[key] = { id: r.post.id, tag: it.tag, channel: svc, dueAt: it.dueAt, video: it.video, status: r.post.status, variante: r.variant, medien: asset.video.id ? 'upload' : 'url', angelegt: new Date().toISOString() };
         inQueue[svc].push(r.post);
         save();
         const drift = r.post.dueAt ? Math.abs(Date.parse(r.post.dueAt) - Date.parse(it.dueAt)) : 0;
@@ -592,7 +598,7 @@ async function cmdSchedule(woche, opt) {
       } catch (e) {
         if (e instanceof Stop) { save(); throw e; }
         console.log(`✗ ${NAMES[svc].padEnd(9)} ${label}: ${e.message}`);
-        st.posts[key] = { ...(st.posts[key] || {}), channel: svc, dueAt: it.dueAt, video: it.video, fehler: e.message, zeit: new Date().toISOString() };
+        st.posts[key] = { ...(st.posts[key] || {}), tag: it.tag, channel: svc, dueAt: it.dueAt, video: it.video, fehler: e.message, zeit: new Date().toISOString() };
         save();
         summary.fehler++;
         if (!e.attempts && !e.upload) {
@@ -610,20 +616,23 @@ async function cmdSchedule(woche, opt) {
 
 async function cmdStatus(woche) {
   const st = loadStatus(woche);
-  const keys = Object.keys(st.posts).sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+  const order = ['instagram', 'tiktok', 'youtube'];
+  const keys = Object.keys(st.posts).sort((a, b) => (Date.parse(st.posts[a].dueAt) || 0) - (Date.parse(st.posts[b].dueAt) || 0)
+    || order.indexOf(st.posts[a].channel) - order.indexOf(st.posts[b].channel));
   if (!keys.length) { console.log(`Für ${woche} ist noch nichts über Buffer geplant.`); return; }
   const counts = {};
   let changed = false;
   for (const k of keys) {
     const rec = st.posts[k];
     const svc = rec.channel;
-    if (!rec.id) { console.log(`✗ Tag ${k.split(':')[0]} ${NAMES[svc].padEnd(9)} nie angelegt: ${short(rec.fehler, 120)}`); counts.fehlt = (counts.fehlt || 0) + 1; continue; }
+    const tagLabel = `Tag ${rec.tag ?? parseInt(k)}`;
+    if (!rec.id) { console.log(`✗ ${tagLabel} ${NAMES[svc].padEnd(9)} nie angelegt: ${short(rec.fehler, 120)}`); counts.fehlt = (counts.fehlt || 0) + 1; continue; }
     const p = await readPost(rec.id);
     const status = p ? p.status : 'gelöscht';
     counts[status] = (counts[status] || 0) + 1;
     const icon = { sent: '✓', scheduled: '·', sending: '…', error: '✗', needs_approval: '?', draft: '~' }[status] || '✗';
     const when = p?.sentAt ? `gepostet ${berlin(p.sentAt)}` : `geplant ${berlin(rec.dueAt)}`;
-    console.log(`${icon} Tag ${k.split(':')[0]} ${NAMES[svc].padEnd(9)} ${status.padEnd(10)} ${when}${p?.externalLink ? '  ' + p.externalLink : ''}${p?.error?.message ? '  FEHLER: ' + p.error.message : ''}`);
+    console.log(`${icon} ${tagLabel} ${NAMES[svc].padEnd(9)} ${status.padEnd(10)} ${when}${p?.externalLink ? '  ' + p.externalLink : ''}${p?.error?.message ? '  FEHLER: ' + p.error.message : ''}`);
     if (rec.status !== status || (p?.externalLink && rec.link !== p.externalLink)) {
       Object.assign(rec, { status, ...(p?.externalLink ? { link: p.externalLink } : {}), ...(p?.error?.message ? { fehler: p.error.message } : {}) });
       changed = true;

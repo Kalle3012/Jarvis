@@ -105,9 +105,54 @@
         "#finanzwissen"
       ],
       "bereich": "Geld"
+    },
+    {
+      "tag": 2,
+      "uhrzeit": "12:00",
+      "bereich": "Lernen",
+      "video": "08-feynman.mp4",
+      "youtube_titel": "So verstehst du Stoff wirklich: die Feynman-Methode #shorts",
+      "text": "Auswendig gelernt, aber nicht verstanden? 🧠\nDie Feynman-Methode: Erklär das Thema so, als wäre dein Zuhörer 12. Wo du ins Stocken kommst, steckt deine Lücke.\n\nWelches Thema probierst du so als Erstes aus? 👇",
+      "hashtags": [
+        "#lernen",
+        "#lerntipps",
+        "#feynman",
+        "#schule",
+        "#studium"
+      ]
+    },
+    {
+      "tag": 3,
+      "uhrzeit": "12:00",
+      "bereich": "Tech & Alltag",
+      "video": "09-paket-sms.mp4",
+      "youtube_titel": "Fake-Paket-SMS erkennen: 3 Warnzeichen #shorts",
+      "text": "„Dein Paket konnte nicht zugestellt werden“: Kurz vor Weihnachten kommen solche SMS ständig. 📦\nNicht auf den Link tippen. Die Sendung immer selbst in der offiziellen App prüfen.\nSchon Kartendaten eingegeben? Sperr-Notruf 116 116.\n\nHast du so eine SMS auch schon bekommen? 👇",
+      "hashtags": [
+        "#phishing",
+        "#betrug",
+        "#paket",
+        "#internetsicherheit",
+        "#techtipps"
+      ]
+    },
+    {
+      "tag": 4,
+      "uhrzeit": "12:00",
+      "bereich": "Kopf",
+      "video": "10-ankereffekt.mp4",
+      "youtube_titel": "„Statt 199 € nur 99 €“: der Ankereffekt erklärt #shorts",
+      "text": "„Statt 199 € nur 99 €“, und schon fühlt sich 99 € günstig an. 🧠\nDas ist der Ankereffekt: Die erste Zahl bleibt hängen, selbst wenn sie mit der Sache nichts zu tun hat (Tversky & Kahneman, 1974).\n\nAuf welches Angebot bist du schon reingefallen? 👇",
+      "hashtags": [
+        "#psychologie",
+        "#ankereffekt",
+        "#shopping",
+        "#sparen",
+        "#wissen"
+      ]
     }
   ],
-  "hinweis": "Reihenfolge abwechselnd nach Themenbereichen. Der Morgen-Teaser am Ende jedes Videos zeigt auf das nächste Video, also in dieser Reihenfolge posten. An Feiertagen wird mittags gepostet (siehe feiertage).",
+  "hinweis": "Reihenfolge abwechselnd nach Themenbereichen. Der Morgen-Teaser am Ende jedes 18-Uhr-Videos zeigt auf das 18-Uhr-Video des nächsten Tages, also in dieser Reihenfolge posten. Posts mit eigenem Feld \"uhrzeit\" (12-Uhr-Videos) enden mit \"Folge für mehr\". An Feiertagen wird mittags gepostet (siehe feiertage).",
   "feiertage": {
     "12-24": "12:00",
     "12-25": "12:00",

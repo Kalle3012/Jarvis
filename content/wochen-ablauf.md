@@ -4,13 +4,16 @@ Diese Anleitung befolgt Claude jede Woche. Sie ist so geschrieben, dass eine neu
 
 **Rhythmus:** Eine Woche läuft von **Freitag bis Donnerstag** (Woche 1: Fr 18.12. bis Do 24.12.2026).
 Am Mittwochabend wird die nächste Woche gebaut und eingeplant, also die Woche, die zwei Tage später am Freitag beginnt.
+Ab Woche 2 gibt es **2 Videos pro Tag (14 pro Woche)**: um 12:00 und um 18:00 Uhr.
 
-| Woche | Zeitraum | Besonderheiten |
+| Woche | Zeitraum | Uhrzeiten |
 |---|---|---|
-| woche-01 | 18.–24.12.2026 | 24.12. um 12:00 Uhr |
-| woche-02 | 25.–31.12.2026 | 25./26./31.12. um 12:00 Uhr; **30.12. fest: `content/woche-02/fix-vorsaetze.json`** |
-| woche-03 | 01.–07.01.2027 | 01.01. um 14:00 Uhr |
-| ab woche-04 | Fr–Do | 18:00 Uhr |
+| woche-01 | 18.–24.12.2026 | 18:00, dazu Sa–Mo 12:00 (Test); 24.12. nur 12:00 |
+| woche-02 | 25.–31.12.2026 | 25./26.12.: 11:00 + 17:00 · 31.12.: 11:00 + 15:00 · sonst 12:00 + 18:00 · **30.12., 18:00 fest: `content/woche-02/fix-vorsaetze.json`** |
+| woche-03 | 01.–07.01.2027 | 01.01.: 14:00 + 19:00 · sonst 12:00 + 18:00 |
+| ab woche-04 | Fr–Do | 12:00 + 18:00 |
+
+**Buffer-Limit:** Der kostenlose Plan erlaubt höchstens 10 geplante Posts pro Kanal. Darum plant der Mittwochs-Lauf die ersten Tage ein, und ein kurzer **Sonntags-Lauf** plant den Rest nach (`buffer.js schedule` ist dafür gebaut: Was nicht passt, wird als „übersprungen“ gemeldet und beim nächsten Lauf ergänzt).
 
 Alle Befehle laufen im Repo-Ordner. `scripts/buffer.js` braucht keinen Schlüssel im Code: Der Netzwerk-Proxy der Cloud-Umgebung setzt ihn ein.
 
@@ -50,13 +53,16 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 - Nur Trends nehmen, die zu einem Bereich passen und sich seriös erklären lassen.
 - Keine Panikmache, keine unbestätigten Gerüchte, keine politischen Lager-Themen.
 
-## 4. Woche planen (7 Videos)
+## 4. Woche planen (14 Videos, 2 pro Tag)
 
-- Mix laut `auswertung.json` → `vorschlag_naechste_woche`: ca. 4 Gewinner-Fortsetzungen, 2 Trends, 1 Experiment.
+- Mix laut `auswertung.json` → `vorschlag_naechste_woche`: ca. 7 Gewinner-Fortsetzungen, 4 Trends, 3 Experimente.
+- Die Uhrzeit mit den besseren Zahlen (Tabelle „Uhrzeiten“ in der Auswertung) bekommt die stärksten Themen. Erst ab 3 Videos pro Uhrzeit ernst nehmen.
 - Regeln aus der Auswertung umsetzen: Top 2 bekommen eine Fortsetzung, schwache Hooks einen neuen Versuch, Ausreißer eine 3-teilige Serie.
 - Fertige Szenen aus `content/reserve/` nutzen, wenn ihr Bereich gerade läuft (Datei nach `content/woche-YY/` verschieben, `partLabel` und CTA setzen).
 - Feste Termine beachten (siehe Tabelle oben).
-- Reihenfolge: Bereiche abwechseln. Der „Morgen“-Teaser im CTA zeigt immer auf das Video des nächsten Tages, das letzte Video endet mit „Folge für mehr“.
+- Reihenfolge: Bereiche abwechseln, auch zwischen 12- und 18-Uhr-Video desselben Tages.
+- CTA: Das 18-Uhr-Video hat den „Morgen“-Teaser auf das 18-Uhr-Video des nächsten Tages. Das 12-Uhr-Video endet mit „Folge für mehr“ (oder „Teilen hilft“, wenn es zum Weiterschicken passt). Das letzte Video der Woche endet mit „Folge für mehr“.
+- Lieber weniger Videos als schwache: Fehlt ein gutes Thema, bleibt ein 12-Uhr-Platz leer.
 
 ## 5. Videos bauen
 
@@ -69,7 +75,8 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 
 ## 6. Texte schreiben und einplanen
 
-1. `content/woche-YY/posting.json` schreiben (wie in Woche 1): Text, Hashtags, YouTube-Titel (max. 100 Zeichen, endet auf `#shorts`), `bereich`, `feiertage` mit abweichenden Uhrzeiten.
+1. `content/woche-YY/posting.json` schreiben (wie in Woche 1): Text, Hashtags, YouTube-Titel (max. 100 Zeichen, endet auf `#shorts`), `bereich`.
+   **Jeder Post bekommt ein eigenes Feld `uhrzeit`** (z. B. `"12:00"` oder `"18:00"`, Feiertage laut Tabelle oben). Zwei Posts am selben Tag haben dieselbe `tag`-Nummer.
 2. Committen und pushen (Branch `claude/upbeat-ptolemy-sm8se1`).
 3. Einplanen, erst als Probelauf, dann echt:
    ```bash
@@ -79,7 +86,7 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
    ```
    - Videos werden direkt zu Buffer hochgeladen. Klappt das nicht, nimmt das Skript automatisch die öffentliche GitHub-URL (darum vorher pushen).
    - Lehnt Buffer ein einzelnes Feld ab, entfernt das Skript nur dieses Feld und versucht es erneut.
-   - Kostenloser Plan: max. 10 geplante Posts pro Kanal. Was nicht passt, wird als „übersprungen“ gemeldet und nächste Woche nachgeplant.
+   - Kostenloser Plan: max. 10 geplante Posts pro Kanal. Was nicht passt, wird als „übersprungen“ gemeldet und vom Sonntags-Lauf nachgeplant. Das ist normal und kein Fehler.
 4. `content/woche-YY/buffer-status.json` committen und pushen.
 
 ## 7. Bericht an den Nutzer
@@ -87,5 +94,5 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 Kurz und auf Deutsch, als letzte Nachricht der Sitzung:
 - Läuft die aktuelle Woche? (Status aus Schritt 0)
 - Top 2 und Flop 2 mit Zahlen. Was daraus folgt.
-- Die 7 Themen der neuen Woche, mit Datum.
+- Die Themen der neuen Woche, mit Datum und Uhrzeit.
 - Probleme und was der Nutzer tun muss (nur wenn wirklich nötig).

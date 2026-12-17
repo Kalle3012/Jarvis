@@ -23,8 +23,10 @@ Bereiche dürfen dazukommen oder wegfallen, je nachdem, was die Zahlen sagen.
 
 ## Wochen-Mix
 
+**Takt: 2 Videos pro Tag, um 12:00 und 18:00 Uhr** (ab Woche 2, also 14 pro Woche). Mehr Videos bringen schneller Daten und mehr Chancen auf einen Treffer. Qualität geht aber vor: Gibt es keine 14 guten Themen, an einzelnen Tagen lieber nur ein Video.
+
 **Woche 1 (noch keine Daten): breit testen.**
-3× Geld, 1× KI & Tech, 1× Tech & Alltag, 1× Lernen, 1× Kopf. Saisonal: Neujahrsvorsätze und Freistellungsauftrag fürs neue Jahr.
+7 Videos um 18:00 Uhr (4× Geld, 1× KI & Tech, 1× Tech & Alltag, 1× Lernen) plus 3 Extra-Videos um 12:00 Uhr (Lernen, Tech & Alltag, Kopf) als Test, ob 12 oder 18 Uhr besser läuft.
 
 **Ab Woche 2: nach Zahlen gewichten.**
 - **ca. 50 % Gewinner:** Fortsetzungen und neue Blickwinkel zu den Themen und Formaten, die am besten liefen.

@@ -73,9 +73,9 @@ Dann macht Claude ohne weitere Fragen:
 1. Schlüssel sicher hinterlegen (Karten aus Schritt 3).
 2. `check`: Sind alle drei Kanäle verbunden?
 3. `test`: je Kanal einen Entwurf anlegen und sofort wieder löschen. Es wird nichts veröffentlicht.
-4. Woche 1 einplanen, alle 21 Posts (7 Videos × 3 Plattformen).
+4. Woche 1 einplanen: 10 Videos × 3 Plattformen = 30 Posts (7 um 18 Uhr, 3 Extra-Videos um 12 Uhr).
 5. Nach dem ersten Post (Freitag, kurz nach 18 Uhr) prüfen, ob er auf allen drei Plattformen online ist.
-6. Den wöchentlichen Lauf einrichten: jeden Mittwochabend Zahlen holen, auswerten, Trends prüfen, die nächsten 7 Videos bauen und einplanen, dir einen kurzen Bericht schicken.
+6. Den wöchentlichen Lauf einrichten: jeden Mittwochabend Zahlen holen, auswerten, Trends prüfen, die nächsten 14 Videos (2 pro Tag) bauen und einplanen, dir einen kurzen Bericht schicken. Sonntags plant ein kurzer Lauf nach, was wegen des Buffer-Limits noch nicht passte.
 
 ---
 

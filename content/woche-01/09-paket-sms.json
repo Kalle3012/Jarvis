@@ -1,0 +1,53 @@
+{
+  "id": "09-paket-sms",
+  "series": "Tech & Alltag",
+  "partLabel": "Extra",
+  "accent": "#5FD4F4",
+  "seed": 909,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": ["SMS: „Dein Paket", "konnte nicht", "zugestellt werden“?", "#Nicht klicken.#"]
+    },
+    {
+      "type": "text",
+      "dur": 4.0,
+      "kicker": "Die Masche",
+      "size": "l",
+      "lines": ["Link öffnen,", "*Daten eingeben*,", "„kleine Gebühr“."],
+      "sub": "Am Ende wollen Betrüger deine Bank- oder Kartendaten."
+    },
+    {
+      "type": "list",
+      "dur": 5.6,
+      "title": "Daran erkennst du Fake-SMS:",
+      "items": [
+        { "icon": "1", "text": "*Zeitdruck*: „sofort“, „letzte Chance“" },
+        { "icon": "2", "text": "*Seltsamer Link*, nicht die echte Seite" },
+        { "icon": "3", "text": "Du sollst *zahlen*, *Daten* eingeben oder eine *App* laden" }
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.0,
+      "kicker": "So prüfst du es",
+      "lines": ["Nie über den Link.", "Sendung *selbst*", "in der *offiziellen*", "*App* prüfen."]
+    },
+    {
+      "type": "text",
+      "dur": 4.6,
+      "kicker": "Schon Daten eingegeben?",
+      "lines": ["Sofort Bank anrufen", "oder Karte sperren:", "*116 116*"],
+      "sub": "Sperr-Notruf, rund um die Uhr. Nur geklickt, nichts eingegeben, nichts installiert? SMS löschen."
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Teilen hilft",
+      "lines": ["Schick's an alle,", "die gerade auf", "*Pakete* warten."]
+    }
+  ]
+}
