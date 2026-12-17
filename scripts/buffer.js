@@ -1,0 +1,682 @@
+#!/usr/bin/env node
+// Jarvis × Buffer: plant die Videos einer Woche auf Instagram, TikTok und YouTube.
+//
+//   node scripts/buffer.js check                         Verbindung + Kanäle prüfen
+//   node scripts/buffer.js plan     woche-01 --start 2026-12-18   Zeitplan zeigen (sendet nichts)
+//   node scripts/buffer.js test                          Entwurf je Kanal anlegen, prüfen, löschen
+//   node scripts/buffer.js schedule woche-01 --start 2026-12-18   alles einplanen
+//   node scripts/buffer.js status   woche-01             was ist geplant / gepostet / fehlerhaft
+//   node scripts/buffer.js delete   woche-01             geplante Posts der Woche wieder löschen
+//
+// Optionen für schedule/delete:
+//   --only 1,3          nur diese Tage (Feld "tag" in posting.json)
+//   --plattform ig,tt   nur diese Plattformen (instagram|ig, tiktok|tt, youtube|yt)
+//   --media auto        auto (Standard): Upload zu Buffer, sonst öffentliche GitHub-URL
+//           upload|url  erzwingt einen der beiden Wege
+//   --dry-run           alles prüfen, nichts senden
+//
+// Der API-Schlüssel steht NICHT im Code und nicht im Repo. In der Cloud-Sitzung
+// setzt der Netzwerk-Proxy ihn für api.buffer.com / uploads.buffer.com ein.
+// Lokal: BUFFER_API_KEY=... node scripts/buffer.js check
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { spawnSync, execFileSync } = require('child_process');
+
+// Node-fetch nutzt den Proxy nur mit NODE_USE_ENV_PROXY=1 (Node >= 22.21).
+if (require.main === module && (process.env.HTTPS_PROXY || process.env.https_proxy) && !process.env.NODE_USE_ENV_PROXY) {
+  const r = spawnSync(process.execPath, process.argv.slice(1), {
+    stdio: 'inherit',
+    env: { ...process.env, NODE_USE_ENV_PROXY: '1', NODE_NO_WARNINGS: '1' },
+  });
+  process.exit(r.status ?? 1);
+}
+
+const ROOT = path.resolve(__dirname, '..');
+const API = process.env.BUFFER_API_URL || 'https://api.buffer.com';
+const UPLOAD = process.env.BUFFER_UPLOAD_URL || 'https://uploads.buffer.com/uploads';
+const KEY = process.env.BUFFER_API_KEY || 'proxy-injected';
+const CONFIG = path.join(ROOT, 'config', 'buffer.json');
+const SERVICES = ['instagram', 'tiktok', 'youtube'];
+const ALIAS = { ig: 'instagram', insta: 'instagram', instagram: 'instagram', tt: 'tiktok', tiktok: 'tiktok', yt: 'youtube', youtube: 'youtube' };
+const QUEUE_LIMIT = Number(process.env.BUFFER_QUEUE_LIMIT || 10); // Free-Plan: 10 geplante Posts pro Kanal
+const ACTIVE = ['scheduled', 'sending', 'needs_approval'];
+const MIN_LEAD_MS = 10 * 60 * 1000; // nichts einplanen, was in < 10 min fällig ist
+const NAMES = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube' };
+
+class Stop extends Error {}
+
+// ---------------------------------------------------------------- Hilfen
+function args(argv) {
+  const o = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const [k, v] = a.slice(2).split('=');
+      if (v !== undefined) o[k] = v;
+      else if (argv[i + 1] && !argv[i + 1].startsWith('--')) o[k] = argv[++i];
+      else o[k] = true;
+    } else o._.push(a);
+  }
+  return o;
+}
+const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const writeJson = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d, null, 2) + '\n'); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const short = (s, n = 60) => String(s || '').replace(/\s+/g, ' ').slice(0, n);
+
+function berlin(iso, tz = 'Europe/Berlin') {
+  return new Intl.DateTimeFormat('de-DE', { timeZone: tz, weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+}
+
+// Ortszeit (z. B. Europe/Berlin) -> UTC, sommerzeitfest über Intl.
+function tzOffsetMs(ts, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+  }).formatToParts(new Date(ts)).map((x) => [x.type, x.value]));
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - ts;
+}
+function zonedToUtc(dateStr, timeStr, tz) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm] = timeStr.split(':').map(Number);
+  const guess = Date.UTC(y, m - 1, d, hh, mm);
+  let ts = guess - tzOffsetMs(guess, tz);
+  ts = guess - tzOffsetMs(ts, tz);
+  return new Date(ts);
+}
+function addDays(dateStr, n) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+// ---------------------------------------------------------------- Buffer-API
+function networkHint(host, err) {
+  const msg = String(err?.cause?.message || err?.cause?.code || err?.message || err);
+  return new Stop(
+    `Keine Verbindung zu ${host} (${msg}).\n` +
+    `  → Meist heißt das: Der Host ist in den Netzwerkeinstellungen dieser Cloud-Umgebung nicht freigegeben\n` +
+    `    oder für ${host} ist noch kein API-Schlüssel hinterlegt. Claude fragt dafür per Freigabe-Karte nach.`);
+}
+
+async function gql(query, variables = {}, { retries = 0 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    let res, text;
+    try {
+      res = await fetch(API, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ query, variables }),
+        signal: AbortSignal.timeout(60000),
+      });
+      text = await res.text();
+    } catch (e) {
+      if (attempt < retries) { await sleep(1500 * (attempt + 1)); continue; }
+      throw networkHint(new URL(API).host, e);
+    }
+    if (res.status === 401 || res.status === 403) {
+      throw new Stop(`Buffer lehnt den API-Schlüssel ab (HTTP ${res.status}). Schlüssel fehlt, ist falsch oder abgelaufen.\n` +
+        `  → Neuen Schlüssel unter publish.buffer.com/settings/api erzeugen und über die Freigabe-Karte neu hinterlegen.`);
+    }
+    if (res.status === 429 || res.status >= 500) {
+      if (attempt < Math.max(retries, 2)) { await sleep(3000 * (attempt + 1)); continue; }
+      throw new Stop(`Buffer antwortet mit HTTP ${res.status} (überlastet oder Störung). Später erneut versuchen.`);
+    }
+    let body;
+    try { body = JSON.parse(text); } catch { throw new Stop(`Unerwartete Antwort von Buffer (HTTP ${res.status}): ${short(text, 200)}`); }
+    if (body.errors?.length) {
+      const e = new Error(body.errors.map((x) => x.message).join('; '));
+      e.gql = body.errors;
+      const code = body.errors[0]?.extensions?.code;
+      if (code === 'UNAUTHENTICATED' || /unauthori[sz]ed|authenticat/i.test(e.message)) {
+        throw new Stop(`Buffer: nicht angemeldet (${e.message}).\n  → API-Schlüssel fehlt oder ist ungültig.`);
+      }
+      if ((code === 'RATE_LIMIT_EXCEEDED' || code === 'UNEXPECTED') && attempt < Math.max(retries, 2)) { await sleep(3000 * (attempt + 1)); continue; }
+      throw e;
+    }
+    return body.data;
+  }
+}
+
+async function discover() {
+  const d = await gql('query { account { organizations { id name } } }', {}, { retries: 2 });
+  const orgs = d?.account?.organizations || [];
+  if (!orgs.length) throw new Stop('Im Buffer-Konto wurde keine Organisation gefunden.');
+  const found = [];
+  for (const org of orgs) {
+    const c = await gql(
+      'query($org: OrganizationId!) { channels(input:{organizationId:$org}) { id name displayName service isLocked isDisconnected isQueuePaused allowedActions } }',
+      { org: org.id }, { retries: 2 });
+    for (const ch of c.channels || []) found.push({ ...ch, org });
+  }
+  const cfg = { organizationId: null, organization: null, channels: {}, problems: [], geprueft: new Date().toISOString() };
+  for (const s of SERVICES) {
+    const list = found.filter((c) => c.service === s);
+    const ok = list.find((c) => !c.isLocked && !c.isDisconnected) || list[0];
+    if (!ok) { cfg.problems.push(`${NAMES[s]}: nicht mit Buffer verbunden`); continue; }
+    if (cfg.organizationId && ok.org.id !== cfg.organizationId) cfg.problems.push(`${NAMES[s]} liegt in einer anderen Buffer-Organisation (${ok.org.name})`);
+    cfg.organizationId = cfg.organizationId || ok.org.id;
+    cfg.organization = cfg.organization || ok.org.name;
+    cfg.channels[s] = { id: ok.id, name: ok.displayName || ok.name, organizationId: ok.org.id };
+    if (ok.isDisconnected) cfg.problems.push(`${NAMES[s]}: Verbindung getrennt – in Buffer neu verbinden`);
+    if (ok.isLocked) cfg.problems.push(`${NAMES[s]}: Kanal gesperrt (Free-Plan-Limit von 3 Kanälen?)`);
+    if (ok.isQueuePaused) cfg.problems.push(`${NAMES[s]}: Warteschlange pausiert – in Buffer fortsetzen`);
+    if (Array.isArray(ok.allowedActions) && ok.allowedActions.length && !ok.allowedActions.includes('scheduleUpdates')) {
+      cfg.problems.push(`${NAMES[s]}: Buffer erlaubt hier kein Planen (allowedActions: ${ok.allowedActions.join(', ')})`);
+    }
+  }
+  if (!cfg.organizationId) cfg.organizationId = orgs[0].id;
+  cfg.andereKanaele = found.filter((c) => !SERVICES.includes(c.service)).map((c) => `${c.service}:${c.displayName || c.name}`);
+  return cfg;
+}
+
+async function loadConfig({ fresh = false } = {}) {
+  if (!fresh && fs.existsSync(CONFIG)) {
+    const c = readJson(CONFIG);
+    if (Date.now() - Date.parse(c.geprueft || 0) < 12 * 3600 * 1000) return c;
+  }
+  const c = await discover();
+  writeJson(CONFIG, c);
+  return c;
+}
+
+const POST_FIELDS = 'id channelId status text dueAt sentAt';
+async function listPosts(cfg, statuses, channelIds) {
+  const out = [];
+  let after = null;
+  for (let page = 0; page < 20; page++) {
+    const d = await gql(
+      `query($org: OrganizationId!, $ids: [ChannelId!], $after: String) {
+        posts(first: 100, after: $after, input: { organizationId: $org, filter: { channelIds: $ids, status: [${statuses.join(',')}] } }) {
+          edges { node { ${POST_FIELDS} } } pageInfo { hasNextPage endCursor }
+        } }`,
+      { org: cfg.organizationId, ids: channelIds, after }, { retries: 2 });
+    for (const e of d.posts.edges) out.push(e.node);
+    if (!d.posts.pageInfo.hasNextPage) break;
+    after = d.posts.pageInfo.endCursor;
+  }
+  return out;
+}
+// "needs_approval" getrennt abfragen: kombiniert mit "scheduled" verschluckt die API sonst geplante Posts.
+async function queueSnapshot(cfg, channelIds) {
+  const a = await listPosts(cfg, ['scheduled', 'sending'], channelIds);
+  let b = [];
+  try { b = await listPosts(cfg, ['needs_approval'], channelIds); } catch { /* nicht jeder Plan kennt Freigaben */ }
+  return [...a, ...b];
+}
+
+async function readPost(id) {
+  try {
+    const d = await gql('query($input: PostInput!) { post(input: $input) { id channelId status dueAt sentAt externalLink error { message } } }', { input: { id } }, { retries: 2 });
+    return d.post;
+  } catch (e) {
+    if (e instanceof Stop) throw e;
+    if (/not.?found/i.test(e.message)) return null;
+    throw e;
+  }
+}
+
+async function deletePost(id) {
+  const d = await gql(`mutation($input: DeletePostInput!) { deletePost(input: $input) {
+      __typename ... on DeletePostSuccess { id } ... on VoidMutationError { message } } }`, { input: { id } });
+  if (d.deletePost?.message) throw new Error(d.deletePost.message);
+  return true;
+}
+
+const CREATE = `mutation($input: CreatePostInput!) { createPost(input: $input) {
+  __typename
+  ... on PostActionSuccess { post { ${POST_FIELDS} } }
+  ... on MutationError { message }
+} }`;
+
+// Probiert Varianten (volle Metadaten → minimal), bis Buffer annimmt.
+// Lehnt Buffer nur ein einzelnes Feld ab ("Field "x" is not defined" / unbekannter Enum-Wert),
+// wird genau dieses Feld entfernt und gemerkt – der Rest (Vorschaubild, madeForKids …) bleibt.
+// Wiederholt NUR bei ausdrücklicher Ablehnung, nie nach Netzwerkfehlern (sonst Dubletten).
+const STRIPPED = new Set();
+function stripKey(obj, key, value) {
+  if (!obj || typeof obj !== 'object') return false;
+  let hit = false;
+  for (const k of Object.keys(obj)) {
+    if ((value === undefined && k === key) || (value !== undefined && obj[k] === value)) { delete obj[k]; hit = true; }
+    else if (typeof obj[k] === 'object') hit = stripKey(obj[k], key, value) || hit;
+  }
+  return hit;
+}
+function applyStrips(input) {
+  const c = JSON.parse(JSON.stringify(input));
+  for (const s of STRIPPED) {
+    const [kind, name] = s.split(':');
+    for (const part of [c.metadata, c.assets]) kind === 'field' ? stripKey(part, name) : stripKey(part, undefined, name);
+  }
+  return c;
+}
+function fieldToStrip(msg) {
+  let m = /Field "(\w+)" is not defined by type/.exec(msg || '');
+  if (m && !['channelId', 'text', 'dueAt', 'mode', 'schedulingType', 'assets', 'metadata'].includes(m[1])) return `field:${m[1]}`;
+  m = /Value "([^"]+)" does not exist in "\w+" enum/.exec(msg || '');
+  if (m) return `value:${m[1]}`;
+  return null;
+}
+async function createWithFallbacks(variants) {
+  const errors = [];
+  for (const v of variants) {
+    for (let fix = 0; fix < 6; fix++) {
+      const input = applyStrips(v.input);
+      try {
+        const d = await gql(CREATE, { input });
+        const r = d.createPost;
+        if (r?.post?.id) return { post: r.post, variant: v.name + (STRIPPED.size ? ` ohne ${[...STRIPPED].map((x) => x.split(':')[1]).join(',')}` : ''), errors };
+        const strip = fieldToStrip(r?.message);
+        if (strip && !STRIPPED.has(strip)) { STRIPPED.add(strip); continue; }
+        errors.push(`${v.name}: ${r?.message || r?.__typename || 'unbekannter Fehler'}`);
+        if (!isValidation(r?.message)) { const e = new Error(errors.join(' | ')); e.attempts = errors; throw e; }
+      } catch (e) {
+        if (e instanceof Stop || e.attempts) throw e;
+        const strip = fieldToStrip(e.message);
+        if (e.gql && strip && !STRIPPED.has(strip)) { STRIPPED.add(strip); continue; }
+        errors.push(`${v.name}: ${e.message}`);
+        if (!e.gql) { const x = new Error(errors.join(' | ')); x.attempts = null; throw x; }
+      }
+      break;
+    }
+  }
+  const err = new Error(errors.join(' | '));
+  err.attempts = errors;
+  throw err;
+}
+function isValidation(msg) {
+  if (!msg) return true;
+  return !/limit|quota|upgrade|plan|paused|disconnected|reconnect|permission|not allowed/i.test(msg);
+}
+
+async function uploadVideo(file, cfg) {
+  const data = fs.readFileSync(file);
+  if (data.length > 100 * 1024 * 1024) throw new Error('Video größer als 100 MB');
+  const b64 = (s) => Buffer.from(s).toString('base64');
+  let res, text;
+  try {
+    res = await fetch(UPLOAD, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: {
+        Authorization: `Bearer ${KEY}`,
+        'Tus-Resumable': '1.0.0',
+        'Content-Type': 'application/offset+octet-stream',
+        'Upload-Length': String(data.length),
+        'Upload-Metadata': `filename ${b64(path.basename(file))},organizationId ${b64(cfg.organizationId)}`,
+      },
+      body: data,
+      signal: AbortSignal.timeout(180000),
+    });
+    text = await res.text();
+  } catch (e) {
+    const s = networkHint(new URL(UPLOAD).host, e);
+    s.upload = true;
+    throw s;
+  }
+  if (res.status === 401 || res.status === 403) {
+    const e = new Error(`Upload abgelehnt (HTTP ${res.status}) – für ${new URL(UPLOAD).host} ist kein gültiger Schlüssel hinterlegt`);
+    e.upload = true;
+    throw e;
+  }
+  let j = {};
+  try { j = JSON.parse(text); } catch { /* unten */ }
+  if (!(res.status >= 200 && res.status < 300) || !j.id) {
+    const e = new Error(`Upload fehlgeschlagen (HTTP ${res.status}): ${short(text, 160)}`);
+    e.upload = true;
+    throw e;
+  }
+  if (j.status && j.status !== 'ready') console.log(`  Hinweis: Buffer meldet Video-Status "${j.status}" für ${path.basename(file)}`);
+  return j.id;
+}
+
+// ---------------------------------------------------------------- Repo / Woche
+function weekDir(woche) {
+  const d = path.join(ROOT, 'content', woche);
+  if (!fs.existsSync(path.join(d, 'posting.json'))) throw new Stop(`content/${woche}/posting.json fehlt.`);
+  return d;
+}
+function statusFile(woche) { return path.join(ROOT, 'content', woche, 'buffer-status.json'); }
+function loadStatus(woche) {
+  const f = statusFile(woche);
+  return fs.existsSync(f) ? readJson(f) : { woche, posts: {} };
+}
+
+function repoSlug() {
+  if (process.env.JARVIS_REPO) return process.env.JARVIS_REPO;
+  const url = execFileSync('git', ['-C', ROOT, 'remote', 'get-url', 'origin'], { encoding: 'utf8' }).trim();
+  const m = url.replace(/\.git$/, '').match(/([^/:]+)\/([^/]+)$/);
+  if (!m) throw new Error(`Repo-Name aus "${url}" nicht lesbar`);
+  return `${m[1]}/${m[2]}`;
+}
+// URL einer Datei, festgenagelt auf einen gepushten Commit (ändert sich nie wieder).
+function rawUrl(rel) {
+  const git = (...a) => execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8' }).trim();
+  const sha = git('log', '-1', '--format=%H', '--', rel);
+  if (!sha) throw new Error(`${rel} ist nicht committet`);
+  const dirty = git('status', '--porcelain', '--', rel);
+  if (dirty) throw new Error(`${rel} hat ungespeicherte Änderungen – erst committen und pushen`);
+  const remote = git('branch', '-r', '--contains', sha);
+  if (!remote) throw new Error(`${rel} ist committet, aber noch nicht gepusht`);
+  return `https://raw.githubusercontent.com/${repoSlug()}/${sha}/${rel}`;
+}
+
+function buildSchedule(woche, start) {
+  const dir = weekDir(woche);
+  const p = readJson(path.join(dir, 'posting.json'));
+  const tz = p.zeitzone || 'Europe/Berlin';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '')) throw new Stop('Bitte Startdatum angeben: --start JJJJ-MM-TT (Tag 1 der Woche).');
+  const plattformen = p.plattformen || SERVICES;
+  return {
+    tz, plattformen, meta: p,
+    items: [...p.posts].sort((a, b) => a.tag - b.tag).map((post) => {
+      const date = addDays(start, post.tag - 1);
+      const time = post.uhrzeit || (p.feiertage || {})[date.slice(5)] || p.uhrzeit || '18:00';
+      const due = zonedToUtc(date, time, tz);
+      const specFile = path.join(dir, post.video.replace(/\.mp4$/, '.json'));
+      const spec = fs.existsSync(specFile) ? readJson(specFile) : {};
+      return { ...post, date, time, dueAt: due.toISOString(), cover: spec.cover ?? 2.2, videoRel: `output/${woche}/${post.video}`, coverRel: `output/${woche}/${post.video.replace(/\.mp4$/, '.jpg')}` };
+    }),
+  };
+}
+
+function caption(item, service) {
+  const tags = (item.hashtags || []).join(' ');
+  if (service === 'youtube') {
+    const t = [item.text, '', tags, tags.includes('#shorts') ? '' : '#shorts'].join('\n').trim();
+    return t.slice(0, 4900);
+  }
+  return [item.text, '', tags].join('\n').trim().slice(0, 2150);
+}
+function ytTitle(item) {
+  let t = (item.youtube_titel || short(item.text, 90)).replace(/[<>]/g, '');
+  if (t.length > 100) t = t.replace(/\s*#shorts\s*$/i, '');
+  return t.slice(0, 100);
+}
+
+function variantsFor(service, base, asset, item) {
+  const v = [];
+  const withThumb = { ...asset, video: { ...asset.video, metadata: { thumbnailOffset: Math.round(item.cover * 1000) } } };
+  const full = {
+    instagram: { instagram: { type: 'reel', shouldShareToFeed: true } },
+    tiktok: { tiktok: { title: ytTitle(item).replace(/\s*#shorts\s*$/i, '') } },
+    youtube: { youtube: { title: ytTitle(item), type: 'short', categoryId: '27', privacy: 'public', madeForKids: false, embeddable: true, license: 'youtube', notifySubscribers: true } },
+  }[service];
+  const minimal = {
+    instagram: { instagram: { type: 'reel', shouldShareToFeed: true } },
+    tiktok: null,
+    youtube: { youtube: { title: ytTitle(item), categoryId: '27' } },
+  }[service];
+  v.push({ name: 'voll', input: { ...base, assets: [withThumb], metadata: full } });
+  v.push({ name: 'ohne-Vorschaubild', input: { ...base, assets: [asset], metadata: full } });
+  v.push({ name: 'minimal', input: { ...base, assets: [asset], ...(minimal ? { metadata: minimal } : {}) } });
+  return v;
+}
+
+function pickServices(opt, plattformen) {
+  if (!opt.plattform) return plattformen.filter((s) => SERVICES.includes(s));
+  const want = String(opt.plattform).split(',').map((s) => ALIAS[s.trim().toLowerCase()]).filter(Boolean);
+  return plattformen.filter((s) => want.includes(s));
+}
+function pickDays(opt) {
+  return opt.only ? String(opt.only).split(',').map(Number) : null;
+}
+
+// ---------------------------------------------------------------- Befehle
+async function cmdCheck() {
+  const cfg = await loadConfig({ fresh: true });
+  console.log(`Buffer-Organisation: ${cfg.organization}`);
+  for (const s of SERVICES) {
+    const c = cfg.channels[s];
+    console.log(`  ${c ? '✓' : '✗'} ${NAMES[s].padEnd(9)} ${c ? c.name : 'nicht verbunden'}`);
+  }
+  if (cfg.andereKanaele.length) console.log(`  (weitere Kanäle, werden ignoriert: ${cfg.andereKanaele.join(', ')})`);
+  if (cfg.problems.length) {
+    console.log('\nProbleme:');
+    for (const p of cfg.problems) console.log('  ! ' + p);
+    process.exitCode = 2;
+  } else console.log('\nAlles verbunden. ✓');
+  console.log(`(gespeichert in ${path.relative(ROOT, CONFIG)})`);
+}
+
+async function cmdPlan(woche, opt) {
+  const s = buildSchedule(woche, opt.start);
+  const services = pickServices(opt, s.plattformen);
+  const days = pickDays(opt);
+  console.log(`Zeitplan ${woche} (${s.tz}), Plattformen: ${services.map((x) => NAMES[x]).join(', ')}\n`);
+  for (const it of s.items) {
+    if (days && !days.includes(it.tag)) continue;
+    const f = path.join(ROOT, it.videoRel);
+    const ok = fs.existsSync(f);
+    const past = Date.parse(it.dueAt) < Date.now() + MIN_LEAD_MS;
+    console.log(`  Tag ${it.tag}  ${berlin(it.dueAt, s.tz)} Uhr  ${it.video.padEnd(22)} ${it.bereich || ''}` +
+      `${ok ? '' : '   ✗ VIDEO FEHLT'}${past ? '   ✗ LIEGT IN DER VERGANGENHEIT' : ''}`);
+    console.log(`         YouTube: ${ytTitle(it)}`);
+  }
+  return s;
+}
+
+async function cmdTest() {
+  const cfg = await loadConfig({ fresh: true });
+  if (cfg.problems.length) { for (const p of cfg.problems) console.log('  ! ' + p); }
+  const services = SERVICES.filter((s) => cfg.channels[s]);
+  if (!services.length) throw new Stop('Keine Kanäle verbunden – erst Instagram, TikTok und YouTube in Buffer verbinden.');
+  // Testvideo: das erste vorhandene Video der jüngsten Woche
+  const weeks = fs.readdirSync(path.join(ROOT, 'output')).filter((d) => d.startsWith('woche-')).sort();
+  const wk = weeks[weeks.length - 1];
+  const vid = fs.readdirSync(path.join(ROOT, 'output', wk)).find((f) => f.endsWith('.mp4'));
+  const file = path.join(ROOT, 'output', wk, vid);
+  let asset, how;
+  try { asset = { video: { id: await uploadVideo(file, cfg) } }; how = 'Upload zu Buffer'; console.log(`✓ Video-Upload zu Buffer klappt (${vid})`); } catch (e) {
+    console.log(`! Upload nicht möglich: ${e.message.split('\n')[0]}\n  → Test nutzt stattdessen die öffentliche GitHub-URL`);
+    asset = { video: { url: rawUrl(`output/${wk}/${vid}`) } }; how = 'GitHub-URL';
+  }
+  // Entwurf weit in der Zukunft: selbst wenn Buffer "Entwurf" ignorieren würde, wird nichts veröffentlicht – er wird sofort gelöscht.
+  const due = new Date(Date.now() + 30 * 86400000).toISOString();
+  let failed = 0;
+  for (const s of services) {
+    const item = { text: 'Jarvis Verbindungstest – wird sofort wieder gelöscht.', hashtags: [], youtube_titel: 'Jarvis Verbindungstest', cover: 2.2 };
+    const base = { channelId: cfg.channels[s].id, text: item.text, schedulingType: 'automatic', mode: 'customScheduled', dueAt: due, saveToDraft: true };
+    try {
+      const r = await createWithFallbacks(variantsFor(s, base, asset, item));
+      const back = await readPost(r.post.id);
+      await deletePost(r.post.id);
+      const gone = !(await readPost(r.post.id).catch(() => null));
+      console.log(`✓ ${NAMES[s].padEnd(9)} Entwurf angelegt (${back?.status || r.post.status}, Variante "${r.variant}"), gelesen, gelöscht${gone ? '' : ' (Löschung noch nicht bestätigt)'}`);
+    } catch (e) {
+      failed++;
+      console.log(`✗ ${NAMES[s].padEnd(9)} ${e.message}`);
+    }
+  }
+  console.log(`\nMedienweg: ${how}`);
+  if (failed) { process.exitCode = 2; console.log(`${failed} Kanal/Kanäle mit Fehler – siehe oben.`); } else console.log('Test bestanden. ✓ Es wurde nichts veröffentlicht.');
+}
+
+async function cmdSchedule(woche, opt) {
+  const s = buildSchedule(woche, opt.start);
+  const dry = !!opt['dry-run'];
+  const services = pickServices(opt, s.plattformen);
+  const days = pickDays(opt);
+  const cfg = await loadConfig({ fresh: true });
+  const missing = services.filter((x) => !cfg.channels[x]);
+  if (missing.length) console.log(`! Nicht verbunden, wird übersprungen: ${missing.map((x) => NAMES[x]).join(', ')}`);
+  for (const p of cfg.problems) console.log('! ' + p);
+  const active = services.filter((x) => cfg.channels[x]);
+  const st = loadStatus(woche);
+  st.start = opt.start;
+  const snapshot = await queueSnapshot(cfg, active.map((x) => cfg.channels[x].id));
+  const inQueue = Object.fromEntries(active.map((x) => [x, snapshot.filter((p) => p.channelId === cfg.channels[x].id && ACTIVE.includes(p.status))]));
+  let mediaMode = opt.media || 'auto';
+  const assets = {}; // video -> {upload id | url}
+  const summary = { neu: 0, schon: 0, uebersprungen: 0, fehler: 0 };
+  const save = () => { if (!dry) writeJson(statusFile(woche), st); };
+
+  async function assetFor(it) {
+    if (assets[it.video]) return assets[it.video];
+    if (mediaMode !== 'url') {
+      try {
+        if (dry) { assets[it.video] = { video: { id: '(dry-run)' } }; return assets[it.video]; }
+        const id = await uploadVideo(path.join(ROOT, it.videoRel), cfg);
+        console.log(`  ↑ ${it.video} zu Buffer hochgeladen`);
+        return (assets[it.video] = { video: { id } });
+      } catch (e) {
+        if (mediaMode === 'upload') throw e;
+        console.log(`  ! Upload nicht möglich (${e.message.split('\n')[0]}) → ab jetzt öffentliche GitHub-URLs`);
+        mediaMode = 'url';
+      }
+    }
+    const url = rawUrl(it.videoRel);
+    if (!dry) {
+      const h = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(30000) }).catch(() => null);
+      if (!h || !h.ok) throw new Error(`Video unter ${url} nicht erreichbar (HTTP ${h?.status ?? 'keine Verbindung'})`);
+    }
+    return (assets[it.video] = { video: { url } });
+  }
+
+  console.log(`${dry ? '[Probelauf] ' : ''}Plane ${woche} ab ${opt.start} für ${active.map((x) => NAMES[x]).join(', ')}\n`);
+  for (const it of s.items) {
+    if (days && !days.includes(it.tag)) continue;
+    const label = `Tag ${it.tag} ${berlin(it.dueAt, s.tz)} ${it.video}`;
+    if (!fs.existsSync(path.join(ROOT, it.videoRel))) { console.log(`✗ ${label}: Video fehlt (${it.videoRel})`); summary.fehler++; continue; }
+    if (Date.parse(it.dueAt) < Date.now() + MIN_LEAD_MS) { console.log(`– ${label}: Zeitpunkt ist vorbei, übersprungen`); summary.uebersprungen++; continue; }
+    for (const svc of active) {
+      const key = `${it.tag}:${svc}`;
+      const chId = cfg.channels[svc].id;
+      const rec = st.posts[key];
+      // 1) schon von uns angelegt und noch da?
+      if (rec?.id && !dry) {
+        const live = await readPost(rec.id).catch(() => null);
+        if (live && rec.dueAt === it.dueAt && live.status !== 'error') { console.log(`= ${NAMES[svc].padEnd(9)} ${label}: schon geplant (${live.status})`); summary.schon++; continue; }
+        if (live && rec.dueAt !== it.dueAt && ACTIVE.includes(live.status)) {
+          // Neues Startdatum → alten Termin dieses Posts entfernen, damit nichts doppelt läuft.
+          await deletePost(rec.id);
+          inQueue[svc] = inQueue[svc].filter((p) => p.id !== rec.id);
+          console.log(`↻ ${NAMES[svc].padEnd(9)} Tag ${it.tag}: alter Termin ${berlin(rec.dueAt)} entfernt`);
+        }
+        if (live && live.status === 'error') {
+          await deletePost(rec.id).catch(() => {});
+          inQueue[svc] = inQueue[svc].filter((p) => p.id !== rec.id);
+        }
+      }
+      // 2) passender Post schon in der Warteschlange (gleicher Kanal, ±60 s, gleicher Textanfang)?
+      const head = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      const sameTime = inQueue[svc].filter((p) => p.dueAt && Math.abs(Date.parse(p.dueAt) - Date.parse(it.dueAt)) <= 60000);
+      const dup = sameTime.find((p) => p.text === undefined || head(p.text) === head(caption(it, svc)));
+      if (dup) {
+        console.log(`= ${NAMES[svc].padEnd(9)} ${label}: liegt schon in der Buffer-Warteschlange`);
+        if (dup.id) st.posts[key] = { id: dup.id, channel: svc, dueAt: it.dueAt, video: it.video, status: dup.status, uebernommen: true };
+        summary.schon++; continue;
+      }
+      if (sameTime.length) console.log(`  ! ${NAMES[svc]}: Zur selben Zeit liegt schon ein anderer Post in Buffer (${short(sameTime[0].text, 40)}…) – unserer kommt trotzdem dazu`);
+      // 3) Free-Plan-Limit
+      if (inQueue[svc].length >= QUEUE_LIMIT) {
+        console.log(`– ${NAMES[svc].padEnd(9)} ${label}: Warteschlange voll (${QUEUE_LIMIT}), wird später nachgeplant`);
+        summary.uebersprungen++; continue;
+      }
+      const base = { channelId: chId, text: caption(it, svc), schedulingType: 'automatic', mode: 'customScheduled', dueAt: it.dueAt };
+      if (dry) {
+        console.log(`✓ ${NAMES[svc].padEnd(9)} ${label}: würde geplant (${base.text.length} Zeichen${svc === 'youtube' ? `, Titel "${ytTitle(it)}"` : ''})`);
+        inQueue[svc].push({ dueAt: it.dueAt, text: base.text });
+        summary.neu++; continue;
+      }
+      try {
+        const asset = await assetFor(it);
+        const r = await createWithFallbacks(variantsFor(svc, base, asset, it));
+        st.posts[key] = { id: r.post.id, channel: svc, dueAt: it.dueAt, video: it.video, status: r.post.status, variante: r.variant, medien: asset.video.id ? 'upload' : 'url', angelegt: new Date().toISOString() };
+        inQueue[svc].push(r.post);
+        save();
+        const drift = r.post.dueAt ? Math.abs(Date.parse(r.post.dueAt) - Date.parse(it.dueAt)) : 0;
+        console.log(`✓ ${NAMES[svc].padEnd(9)} ${label}: geplant${r.variant !== 'voll' ? ` (Variante "${r.variant}")` : ''}${drift > 60000 ? `  ! Buffer meldet ${berlin(r.post.dueAt)}` : ''}`);
+        summary.neu++;
+      } catch (e) {
+        if (e instanceof Stop) { save(); throw e; }
+        console.log(`✗ ${NAMES[svc].padEnd(9)} ${label}: ${e.message}`);
+        st.posts[key] = { ...(st.posts[key] || {}), channel: svc, dueAt: it.dueAt, video: it.video, fehler: e.message, zeit: new Date().toISOString() };
+        save();
+        summary.fehler++;
+        if (!e.attempts && !e.upload) {
+          // Unklarer Zustand (z. B. Zeitüberschreitung) → Warteschlange neu lesen, bevor es weitergeht.
+          const snap = await queueSnapshot(cfg, [chId]).catch(() => []);
+          inQueue[svc] = snap.filter((p) => ACTIVE.includes(p.status));
+        }
+      }
+    }
+  }
+  save();
+  console.log(`\nErgebnis: ${summary.neu} neu${dry ? ' (Probelauf)' : ''}, ${summary.schon} schon geplant, ${summary.uebersprungen} übersprungen, ${summary.fehler} Fehler.`);
+  if (summary.fehler) process.exitCode = 2;
+}
+
+async function cmdStatus(woche) {
+  const st = loadStatus(woche);
+  const keys = Object.keys(st.posts).sort((a, b) => parseInt(a) - parseInt(b) || a.localeCompare(b));
+  if (!keys.length) { console.log(`Für ${woche} ist noch nichts über Buffer geplant.`); return; }
+  const counts = {};
+  let changed = false;
+  for (const k of keys) {
+    const rec = st.posts[k];
+    const svc = rec.channel;
+    if (!rec.id) { console.log(`✗ Tag ${k.split(':')[0]} ${NAMES[svc].padEnd(9)} nie angelegt: ${short(rec.fehler, 120)}`); counts.fehlt = (counts.fehlt || 0) + 1; continue; }
+    const p = await readPost(rec.id);
+    const status = p ? p.status : 'gelöscht';
+    counts[status] = (counts[status] || 0) + 1;
+    const icon = { sent: '✓', scheduled: '·', sending: '…', error: '✗', needs_approval: '?', draft: '~' }[status] || '✗';
+    const when = p?.sentAt ? `gepostet ${berlin(p.sentAt)}` : `geplant ${berlin(rec.dueAt)}`;
+    console.log(`${icon} Tag ${k.split(':')[0]} ${NAMES[svc].padEnd(9)} ${status.padEnd(10)} ${when}${p?.externalLink ? '  ' + p.externalLink : ''}${p?.error?.message ? '  FEHLER: ' + p.error.message : ''}`);
+    if (rec.status !== status || (p?.externalLink && rec.link !== p.externalLink)) {
+      Object.assign(rec, { status, ...(p?.externalLink ? { link: p.externalLink } : {}), ...(p?.error?.message ? { fehler: p.error.message } : {}) });
+      changed = true;
+    }
+  }
+  if (changed) writeJson(statusFile(woche), st);
+  console.log('\n' + Object.entries(counts).map(([k, v]) => `${v}× ${k}`).join(', '));
+  if (counts.error || counts.fehlt || counts['gelöscht']) process.exitCode = 2;
+}
+
+async function cmdDelete(woche, opt) {
+  const st = loadStatus(woche);
+  const days = pickDays(opt);
+  const services = opt.plattform ? pickServices(opt, SERVICES) : SERVICES;
+  let n = 0;
+  for (const [k, rec] of Object.entries(st.posts)) {
+    const tag = parseInt(k);
+    if (!rec.id || (days && !days.includes(tag)) || !services.includes(rec.channel)) continue;
+    const p = await readPost(rec.id);
+    if (!p) { delete st.posts[k]; continue; }
+    if (p.status === 'sent') { console.log(`– Tag ${tag} ${NAMES[rec.channel]}: schon gepostet, bleibt`); continue; }
+    if (opt['dry-run']) { console.log(`würde löschen: Tag ${tag} ${NAMES[rec.channel]} (${p.status})`); continue; }
+    await deletePost(rec.id);
+    delete st.posts[k];
+    n++;
+    console.log(`✓ gelöscht: Tag ${tag} ${NAMES[rec.channel]}`);
+  }
+  if (!opt['dry-run']) writeJson(statusFile(woche), st);
+  console.log(`${n} Post(s) gelöscht.`);
+}
+
+// ---------------------------------------------------------------- main
+async function main() {
+  const opt = args(process.argv.slice(2));
+  const [cmd, woche] = opt._;
+  switch (cmd) {
+    case 'check': return cmdCheck();
+    case 'plan': return cmdPlan(woche, opt);
+    case 'test': return cmdTest();
+    case 'schedule': return cmdSchedule(woche, opt);
+    case 'status': return cmdStatus(woche);
+    case 'delete': return cmdDelete(woche, opt);
+    default:
+      console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 19).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+      process.exitCode = cmd ? 1 : 0;
+  }
+}
+
+module.exports = { zonedToUtc, addDays, buildSchedule, caption, ytTitle };
+
+if (require.main === module) {
+  main().catch((e) => {
+    console.error(e instanceof Stop ? `\n✗ ${e.message}` : `\n✗ Unerwarteter Fehler: ${e.stack || e}`);
+    process.exit(e instanceof Stop ? 3 : 1);
+  });
+}

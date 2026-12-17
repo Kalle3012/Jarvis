@@ -5,8 +5,10 @@ Aus einer kurzen Szenen-Beschreibung (JSON) entsteht ein fertiges MP4 mit Animat
 
 Kanal-Konzept: **„Was dir keiner erklärt“**, kurze Erklärvideos zu wechselnden Themen (Geld, KI & Tech, Lernen, Kopf, Aktuelles). Welche Themen kommen, entscheiden jede Woche die Zahlen der letzten Videos und aktuelle Trends.
 
+- **Einrichtung (einmalig):** [`SETUP.md`](SETUP.md)
 - Strategie und Entscheidungs-Regeln: [`content/strategie.md`](content/strategie.md)
 - Wöchentlicher Ablauf (Zahlen → Auswertung → Trends → neue Woche): [`content/wochen-ablauf.md`](content/wochen-ablauf.md)
+- Auftrag des automatischen Wochen-Laufs: [`content/wochen-auftrag.md`](content/wochen-auftrag.md)
 
 ## Ordner
 
@@ -19,13 +21,20 @@ engine/            Video-Engine
   render.js          Rendert JSON → MP4 + Cover-JPG
 content/
   strategie.md       Themenbereiche, Wochen-Mix, Kennzahlen, Regeln, Themen-Speicher
-  wochen-ablauf.md   Anleitung für den automatischen Wochen-Lauf
-  woche-01/          7 Szenen-Beschreibungen + posting.json (Texte, Hashtags, Titel)
+  wochen-ablauf.md   Anleitung für den automatischen Wochen-Lauf (jeden Mittwoch)
+  wochen-auftrag.md  Auftragstext des geplanten Wochen-Laufs
+  woche-01/          7 Szenen-Beschreibungen + posting.json (Texte, Hashtags, Titel, Uhrzeiten)
+  woche-02/          feste Termine der nächsten Woche (z. B. Vorsätze am 30.12.)
   reserve/           Fertige Szenen für Fortsetzungen, wenn ein Bereich gut läuft
-output/woche-01/     Fertige Videos (.mp4) und Cover (.jpg)
+output/
+  woche-01/          Fertige Videos (.mp4), Cover (.jpg), uebersicht.jpg
+  profil/            Profilbild und YouTube-Banner
 scripts/
   render-woche.sh    Rendert alle Videos einer Woche parallel
   preview.js         Schnelle Vorschau als Kontaktbogen
+  buffer.js          Plant eine Woche über Buffer auf Instagram, TikTok und YouTube
+  auswertung.py      Bewertet die Zahlen einer Woche nach den Regeln der Strategie
+  profil.js          Erzeugt Profilbild und Banner neu
 ```
 
 ## Benutzen
@@ -63,11 +72,27 @@ Jedes Video hat `series` (Themenbereich, oben links), `partLabel` (oben rechts),
 
 ## Posten
 
-Geplant ist das Posten über **Buffer**. Buffer ist offizieller Partner von Instagram, TikTok und YouTube, und die kostenlose Version reicht für 3 Kanäle. Texte, Hashtags und YouTube-Titel für jedes Video stehen in `content/woche-01/posting.json`.
+Gepostet wird über **Buffer** (offizieller Partner von Instagram, TikTok und YouTube; der kostenlose Plan reicht für 3 Kanäle).
+Einrichtung: [`SETUP.md`](SETUP.md). Der API-Schlüssel steht nie im Code oder im Repo: In der Cloud-Sitzung setzt der Netzwerk-Proxy ihn ein, lokal kommt er aus `BUFFER_API_KEY`.
 
-Einmalige Einrichtung (ca. 10 Minuten):
-1. Kostenloses Konto bei buffer.com anlegen.
-2. Instagram (Business- oder Creator-Konto), TikTok und YouTube verbinden.
-3. Unter developers.buffer.com einen API-Schlüssel erstellen und Claude über das sichere Formular geben, nicht in den Chat.
+```bash
+node scripts/buffer.js check                                   # Kanäle gefunden? Probleme?
+node scripts/buffer.js test                                    # Entwurf je Kanal anlegen und löschen (veröffentlicht nichts)
+node scripts/buffer.js plan     woche-01 --start 2026-12-18    # Zeitplan ansehen
+node scripts/buffer.js schedule woche-01 --start 2026-12-18    # einplanen (--dry-run, --only 1,3, --plattform ig,tt,yt)
+node scripts/buffer.js status   woche-01                       # geplant / gepostet / Fehler, mit Links
+node scripts/buffer.js delete   woche-01 --only 4              # geplante Posts wieder entfernen
+```
 
-Danach plant Claude die Videos automatisch für 18:00 Uhr ein.
+- Uhrzeit, Zeitzone und Feiertags-Uhrzeiten stehen in `posting.json` (`uhrzeit`, `zeitzone`, `feiertage`).
+- Videos werden zu Buffer hochgeladen. Geht das nicht, nimmt das Skript die öffentliche GitHub-URL, fest auf einen Commit.
+- Erneutes Ausführen erzeugt keine Dubletten (`buffer-status.json` und Abgleich mit der Buffer-Warteschlange).
+
+## Auswerten
+
+```bash
+python3 scripts/auswertung.py woche-01                # liest content/woche-01/zahlen.json
+python3 scripts/auswertung.py woche-02 --mit woche-01 # inkl. Nachzügler der Vorwoche
+```
+
+Ergebnis: `auswertung.md` (Rangliste, Top/Flop, Bereiche, ausgelöste Regeln, Vorschlag für die nächsten 7 Videos) und `auswertung.json`.

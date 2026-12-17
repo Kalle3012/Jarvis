@@ -80,16 +80,16 @@
     },
     {
       "tag": 6,
-      "bereich": "Kopf",
-      "video": "06-vorsaetze.mp4",
-      "youtube_titel": "Neujahrsvorsätze: Der Trick, damit sie wirklich halten #shorts",
-      "text": "Dein Vorsatz für 2027 soll diesmal halten? 🎯\nGewohnheiten brauchen im Schnitt 66 Tage, nicht 21. Und Wenn-Dann-Pläne helfen deutlich.\n\nWas ist dein Vorsatz? Schreib ihn in die Kommentare 👇",
+      "bereich": "Geld",
+      "video": "06-etf.mp4",
+      "youtube_titel": "Was ist ein ETF? Einfach erklärt in 30 Sekunden #shorts",
+      "text": "Was ist eigentlich ein ETF? 🧺\nStatt einer einzigen Aktie kaufst du einen ganzen Korb voller Firmen.\n\nWelchen Begriff soll ich als Nächstes erklären? 👇\n\nKeine Anlageberatung. Kurse können schwanken.",
       "hashtags": [
-        "#neujahrsvorsätze",
-        "#gewohnheiten",
-        "#motivation",
-        "#psychologie",
-        "#wissen"
+        "#etf",
+        "#aktien",
+        "#investieren",
+        "#finanzen",
+        "#finanzwissen"
       ]
     },
     {
@@ -107,5 +107,12 @@
       "bereich": "Geld"
     }
   ],
-  "hinweis": "Reihenfolge abwechselnd nach Themenbereichen. Der Morgen-Teaser am Ende jedes Videos zeigt auf das Video des nächsten Tages, also bitte in dieser Reihenfolge posten."
+  "hinweis": "Reihenfolge abwechselnd nach Themenbereichen. Der Morgen-Teaser am Ende jedes Videos zeigt auf das nächste Video, also in dieser Reihenfolge posten. An Feiertagen wird mittags gepostet (siehe feiertage).",
+  "feiertage": {
+    "12-24": "12:00",
+    "12-25": "12:00",
+    "12-26": "12:00",
+    "12-31": "12:00",
+    "01-01": "14:00"
+  }
 }

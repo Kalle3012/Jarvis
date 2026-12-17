@@ -1,7 +1,7 @@
 {
-  "id": "06-vorsaetze",
+  "id": "vorsaetze",
   "series": "Kopf",
-  "partLabel": "Folge 6",
+  "partLabel": "Folge ?",
   "accent": "#C792EA",
   "seed": 606,
   "cover": 2.4,
@@ -75,10 +75,10 @@
       "dur": 3.8,
       "kicker": "Morgen",
       "lines": [
-        "*1.000 €*",
-        "steuerfrei –",
-        "so geht's"
+        "NÄCHSTES THEMA",
+        "HIER EINTRAGEN"
       ]
     }
-  ]
+  ],
+  "_hinweis": "Fester Termin: 30.12.2026 (vor Silvester). partLabel und den Morgen-Teaser (cta.lines) beim Planen von Woche 2 anpassen."
 }
