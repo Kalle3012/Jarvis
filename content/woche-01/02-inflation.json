@@ -1,0 +1,105 @@
+{
+  "id": "02-inflation",
+  "series": "Geld-Wissen",
+  "part": 2,
+  "seed": 22,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir die Schule nicht beibringt",
+      "lines": [
+        "Dein Geld wird",
+        "#weniger wert#,",
+        "auch wenn du",
+        "*nichts* ausgibst."
+      ]
+    },
+    {
+      "type": "counter",
+      "dur": 4.8,
+      "label": "10.000 € auf dem Girokonto. Nach *10 Jahren* kaufst du davon nur noch so viel wie heute mit:",
+      "from": 10000,
+      "to": 8203,
+      "suffix": " €",
+      "color": "bad",
+      "countDur": 1.8,
+      "sub": "Bei *2 %* Inflation pro Jahr – genau das Ziel der Europäischen Zentralbank."
+    },
+    {
+      "type": "text",
+      "dur": 4.0,
+      "kicker": "Warum?",
+      "size": "l",
+      "lines": [
+        "Fast alles wird",
+        "jedes Jahr ein",
+        "bisschen *teurer*."
+      ],
+      "sub": "Dein Kontostand bleibt gleich – aber du bekommst weniger dafür."
+    },
+    {
+      "type": "bars",
+      "dur": 5.2,
+      "title": "Was von 10.000 € nach 10 Jahren bleibt",
+      "items": [
+        {
+          "label": "0 %",
+          "value": 10000,
+          "text": "10.000 €",
+          "color": "#3DDC97"
+        },
+        {
+          "label": "2 %",
+          "value": 8203,
+          "text": "8.203 €",
+          "color": "#F5B942"
+        },
+        {
+          "label": "3 %",
+          "value": 7441,
+          "text": "7.441 €",
+          "color": "#FF9F5C"
+        },
+        {
+          "label": "5 %",
+          "value": 6139,
+          "text": "6.139 €",
+          "color": "#FF5C6C"
+        }
+      ],
+      "axis": "Inflation pro Jahr",
+      "note": "Zum Vergleich: 2022 lag die Inflation in Deutschland bei fast 7 %."
+    },
+    {
+      "type": "list",
+      "dur": 4.8,
+      "title": "Was du dagegen tun kannst:",
+      "items": [
+        {
+          "icon": "cross",
+          "text": "Geld auf 0-%-Konten liegen lassen"
+        },
+        {
+          "icon": "check",
+          "text": "Notgroschen aufs *Tagesgeld* mit Zinsen"
+        },
+        {
+          "icon": "check",
+          "text": "Langfristiges Geld breit *investieren*, z. B. mit ETFs"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Teil 3 · morgen",
+      "lines": [
+        "Die *72er-Regel*:",
+        "Wann sich dein",
+        "Geld verdoppelt"
+      ]
+    }
+  ]
+}

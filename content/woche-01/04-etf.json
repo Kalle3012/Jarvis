@@ -1,0 +1,81 @@
+{
+  "id": "04-etf",
+  "series": "Geld-Wissen",
+  "part": 4,
+  "seed": 44,
+  "cover": 2.2,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.4,
+      "kicker": "Was dir die Schule nicht beibringt",
+      "lines": [
+        "Was ist ein *ETF*?",
+        "Erklärt in",
+        "30 Sekunden."
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.0,
+      "kicker": "Stell dir vor",
+      "lines": [
+        "Du kaufst die Aktie",
+        "von *einer* Firma.",
+        "Geht sie pleite,",
+        "ist dein Geld #weg#."
+      ]
+    },
+    {
+      "type": "dots",
+      "dur": 6.4,
+      "title": "Ein ETF ist ein *Korb* voller Aktien:",
+      "count": 160,
+      "cols": 16,
+      "seed": 4,
+      "label": "z. B. MSCI World: über *1.000 Firmen* in einem Paket",
+      "failText": "Eine Firma fällt aus? Im ETF merkst du das *kaum*.",
+      "failAt": 3.6
+    },
+    {
+      "type": "list",
+      "dur": 5.0,
+      "title": "Warum ETFs so beliebt sind:",
+      "items": [
+        {
+          "icon": "check",
+          "text": "Breit gestreut – weniger Risiko durch einzelne Firmen"
+        },
+        {
+          "icon": "check",
+          "text": "Günstig: oft unter *0,3 %* Kosten pro Jahr"
+        },
+        {
+          "icon": "check",
+          "text": "Sparplan schon mit *kleinen Beträgen*"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.0,
+      "kicker": "Aber ehrlich",
+      "lines": [
+        "Kurse *schwanken* –",
+        "auch mal heftig.",
+        "ETFs sind für",
+        "*viele Jahre* gedacht."
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Teil 5 · morgen",
+      "lines": [
+        "Versteckte Kosten:",
+        "So verlierst du",
+        "#47.000 €#"
+      ]
+    }
+  ]
+}

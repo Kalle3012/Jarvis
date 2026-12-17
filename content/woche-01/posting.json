@@ -1,0 +1,57 @@
+{
+  "woche": "woche-01",
+  "uhrzeit": "18:00",
+  "zeitzone": "Europe/Berlin",
+  "plattformen": ["instagram", "tiktok", "youtube"],
+  "posts": [
+    {
+      "tag": 1,
+      "video": "01-zinseszins.mp4",
+      "youtube_titel": "Mit 18 vs. mit 30 anfangen: 272.000 € Unterschied #shorts",
+      "text": "Gleicher Sparplan, gleiche Rate – und trotzdem 272.000 € Unterschied. 😳\nDer einzige Unterschied: wann man anfängt.\n\nWie alt warst du, als du angefangen hast zu sparen? 👇\n\nBeispielrechnung mit 7 % pro Jahr, keine Anlageberatung.",
+      "hashtags": ["#zinseszins", "#finanzen", "#sparen", "#geldanlage", "#finanzwissen"]
+    },
+    {
+      "tag": 2,
+      "video": "02-inflation.mp4",
+      "youtube_titel": "Warum dein Geld auf dem Konto jedes Jahr weniger wert wird #shorts",
+      "text": "Du gibst nichts aus – und trotzdem wird dein Geld weniger wert. 📉\nAus 10.000 € werden bei 2 % Inflation in 10 Jahren gefühlt nur 8.203 €.\n\nWo parkst du dein Erspartes gerade? 👇\n\nKeine Anlageberatung.",
+      "hashtags": ["#inflation", "#geld", "#sparen", "#finanzen", "#finanzwissen"]
+    },
+    {
+      "tag": 3,
+      "video": "03-72er-regel.mp4",
+      "youtube_titel": "Die 72er-Regel: So weißt du sofort, wann sich dein Geld verdoppelt #shorts",
+      "text": "Mit einer einzigen Zahl weißt du, wann sich dein Geld verdoppelt. 🧠\n72 ÷ Zinssatz = Jahre bis zum Doppelten.\n\nHast du die Quizfrage richtig? Schreib deine Antwort in die Kommentare 👇\n\nFaustregel, keine Anlageberatung.",
+      "hashtags": ["#72erregel", "#zinseszins", "#finanzen", "#geldanlage", "#finanzwissen"]
+    },
+    {
+      "tag": 4,
+      "video": "04-etf.mp4",
+      "youtube_titel": "Was ist ein ETF? Einfach erklärt in 30 Sekunden #shorts",
+      "text": "Was ist eigentlich ein ETF? 🧺\nStatt einer einzigen Aktie kaufst du einen ganzen Korb voller Firmen.\n\nWelchen Begriff soll ich als Nächstes erklären? 👇\n\nKeine Anlageberatung. Kurse können schwanken.",
+      "hashtags": ["#etf", "#aktien", "#investieren", "#finanzen", "#finanzwissen"]
+    },
+    {
+      "tag": 5,
+      "video": "05-gebuehren.mp4",
+      "youtube_titel": "1,3 % Gebühren = 47.702 € weniger: So teuer sind Fondskosten #shorts",
+      "text": "1,3 % klingt harmlos. Über 30 Jahre sind das 47.702 €. 💸\nAchte auf die laufenden Kosten (TER) – sie fressen auch deine Zinsen.\n\nWusstest du, was dein Fonds im Jahr kostet? 👇\n\nBeispielrechnung mit 7 % pro Jahr vor Kosten, keine Anlageberatung.",
+      "hashtags": ["#etf", "#fonds", "#gebühren", "#geldanlage", "#finanzwissen"]
+    },
+    {
+      "tag": 6,
+      "video": "06-notgroschen.mp4",
+      "youtube_titel": "Erst der Notgroschen, dann investieren – so viel brauchst du #shorts",
+      "text": "Bevor du den ersten Euro investierst, brauchst du das hier: einen Notgroschen. 🛟\n3 bis 6 Monatsausgaben auf dem Tagesgeld.\n\nHast du schon einen Notgroschen? Ja oder nein? 👇\n\nKeine Anlageberatung.",
+      "hashtags": ["#notgroschen", "#sparen", "#tagesgeld", "#finanzen", "#finanzwissen"]
+    },
+    {
+      "tag": 7,
+      "video": "07-steuerfrei.mp4",
+      "youtube_titel": "1.000 € Kapitalerträge steuerfrei: Freistellungsauftrag in 2 Minuten #shorts",
+      "text": "Bis 1.000 € Kapitalerträge im Jahr sind steuerfrei – aber nur mit Freistellungsauftrag. 🧾\nDauert 2 Minuten in deiner Banking-App.\n\nSchick das jemandem, der das noch nicht gemacht hat 👇\n\nKeine Steuer- oder Anlageberatung.",
+      "hashtags": ["#steuern", "#freistellungsauftrag", "#sparen", "#finanzen", "#finanzwissen"]
+    }
+  ]
+}

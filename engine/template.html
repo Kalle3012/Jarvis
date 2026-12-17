@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Jarvis Video-Engine</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="bg">
+    <div class="glow" id="glow"></div>
+    <div class="grid" id="grid"></div>
+    <div id="particles"></div>
+  </div>
+
+  <div id="hud">
+    <div class="chip" id="seriesChip"><span class="dot"></span><span id="series"></span></div>
+    <div class="chip part" id="part"></div>
+    <div id="progress"><div id="progressFill"></div></div>
+  </div>
+
+  <div id="mascot">
+    <svg viewBox="0 0 100 100" width="150" height="150" aria-hidden="true">
+      <defs>
+        <radialGradient id="coinGrad" cx="35%" cy="30%" r="75%">
+          <stop offset="0" stop-color="#FFE7A3"/>
+          <stop offset=".55" stop-color="#F5B942"/>
+          <stop offset="1" stop-color="#C4841A"/>
+        </radialGradient>
+      </defs>
+      <ellipse cx="50" cy="96" rx="26" ry="3.5" fill="#000" opacity=".35" id="shadow"/>
+      <g id="coin">
+        <circle cx="50" cy="48" r="42" fill="url(#coinGrad)" stroke="#A86F12" stroke-width="3"/>
+        <circle cx="50" cy="48" r="33" fill="none" stroke="#FFF3CC" stroke-opacity=".55" stroke-width="2.2"/>
+        <g id="eyes">
+          <rect x="34" y="36" width="9" height="14" rx="4.5" fill="#2A1A05"/>
+          <rect x="57" y="36" width="9" height="14" rx="4.5" fill="#2A1A05"/>
+          <circle cx="40.5" cy="39.5" r="1.8" fill="#fff"/>
+          <circle cx="63.5" cy="39.5" r="1.8" fill="#fff"/>
+        </g>
+        <path d="M38 58 Q50 68 62 58" stroke="#2A1A05" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="30" cy="57" r="4" fill="#FF8A65" opacity=".45"/>
+        <circle cx="70" cy="57" r="4" fill="#FF8A65" opacity=".45"/>
+      </g>
+    </svg>
+  </div>
+
+  <div id="scenes"></div>
+</div>
+<script src="engine.js"></script>
+</body>
+</html>

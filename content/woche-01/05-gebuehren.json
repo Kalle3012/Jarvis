@@ -1,0 +1,132 @@
+{
+  "id": "05-gebuehren",
+  "series": "Geld-Wissen",
+  "part": 5,
+  "seed": 55,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir die Schule nicht beibringt",
+      "lines": [
+        "Nur *1,3 %*",
+        "Unterschied.",
+        "Am Ende fehlen",
+        "dir #47.702 €#."
+      ]
+    },
+    {
+      "type": "compare",
+      "dur": 6.0,
+      "title": "200 € im Monat, 30 Jahre lang:",
+      "items": [
+        {
+          "name": "Günstiger ETF",
+          "initial": "E",
+          "detail": "0,2 % Kosten pro Jahr",
+          "value": 226684,
+          "color": "#3DDC97"
+        },
+        {
+          "name": "Teurer Fonds",
+          "initial": "F",
+          "detail": "1,5 % Kosten pro Jahr",
+          "value": 178982,
+          "color": "#FF5C6C"
+        }
+      ],
+      "result": "Unterschied: *47.702 €*",
+      "note": "Annahme: 7 % Rendite pro Jahr vor Kosten. Keine Garantie."
+    },
+    {
+      "type": "line",
+      "dur": 5.4,
+      "title": "Die Lücke wächst jedes Jahr",
+      "series": [
+        {
+          "name": "ETF (0,2 %)",
+          "color": "#3DDC97",
+          "points": [
+            0,
+            14248,
+            34046,
+            61554,
+            99777,
+            152888,
+            226684
+          ]
+        },
+        {
+          "name": "Fonds (1,5 %)",
+          "color": "#FF5C6C",
+          "points": [
+            0,
+            13790,
+            31814,
+            55370,
+            86157,
+            126394,
+            178982
+          ],
+          "area": false,
+          "labelDy": 200
+        }
+      ],
+      "xlabels": [
+        "0",
+        "5",
+        "10",
+        "15",
+        "20",
+        "25",
+        "30 J."
+      ],
+      "gap": "−47.702 €",
+      "gapX": 40,
+      "drawStart": 0.5,
+      "drawDur": 2.8,
+      "gapY": 190
+    },
+    {
+      "type": "text",
+      "dur": 4.2,
+      "kicker": "Warum so viel?",
+      "lines": [
+        "Gebühren nehmen",
+        "dir jedes Jahr Geld –",
+        "und damit auch die",
+        "*Zinsen darauf*."
+      ]
+    },
+    {
+      "type": "list",
+      "dur": 5.0,
+      "title": "Darauf achten:",
+      "items": [
+        {
+          "icon": "check",
+          "text": "*TER* = laufende Kosten. Je kleiner, desto besser"
+        },
+        {
+          "icon": "check",
+          "text": "Ausgabeaufschlag? Meist *vermeidbar*"
+        },
+        {
+          "icon": "cross",
+          "text": "Nichts kaufen, was du nicht verstehst"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Teil 6 · morgen",
+      "lines": [
+        "Das brauchst du",
+        "*bevor* du",
+        "investierst"
+      ]
+    }
+  ]
+}

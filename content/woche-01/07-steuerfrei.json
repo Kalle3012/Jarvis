@@ -1,0 +1,97 @@
+{
+  "id": "07-steuerfrei",
+  "series": "Geld-Wissen",
+  "part": 7,
+  "seed": 77,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir die Schule nicht beibringt",
+      "lines": [
+        "Viele zahlen",
+        "Steuern, die sie",
+        "sich *sparen*",
+        "*könnten.*"
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.4,
+      "kicker": "Sparerpauschbetrag",
+      "size": "l",
+      "lines": [
+        "Bis *1.000 €*",
+        "Kapitalerträge",
+        "im Jahr sind",
+        "steuerfrei."
+      ],
+      "sub": "Zinsen, Dividenden, Kursgewinne. Verheiratet: *2.000 €*."
+    },
+    {
+      "type": "text",
+      "dur": 3.6,
+      "kicker": "Der Haken",
+      "lines": [
+        "Das klappt nur mit",
+        "*Freistellungsauftrag*",
+        "bei deiner Bank."
+      ]
+    },
+    {
+      "type": "compare",
+      "dur": 6.0,
+      "title": "Beispiel: 800 € Gewinn im Jahr",
+      "items": [
+        {
+          "name": "Mit Freistellungsauftrag",
+          "initial": "✓",
+          "detail": "Bank zieht nichts ab",
+          "value": 0,
+          "suffix": " € Steuern",
+          "color": "#3DDC97"
+        },
+        {
+          "name": "Ohne",
+          "initial": "✗",
+          "detail": "Bank zieht automatisch ab",
+          "value": 211,
+          "suffix": " € Steuern",
+          "color": "#FF5C6C"
+        }
+      ],
+      "result": "^211 €^ mehr für dich – jedes Jahr",
+      "note": "Abgeltungsteuer + Soli = 26,375 %. Sonst gibt's das Geld nur über die Steuererklärung zurück."
+    },
+    {
+      "type": "list",
+      "dur": 5.2,
+      "title": "So geht's:",
+      "items": [
+        {
+          "icon": "1",
+          "text": "In der Banking-App nach *Freistellungsauftrag* suchen"
+        },
+        {
+          "icon": "2",
+          "text": "Betrag eintragen – alle Banken zusammen max. *1.000 €*"
+        },
+        {
+          "icon": "3",
+          "text": "Fertig. Dauert *2 Minuten*."
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Folge für mehr",
+      "lines": [
+        "Jeden Tag",
+        "neues",
+        "*Geld-Wissen*."
+      ]
+    }
+  ]
+}

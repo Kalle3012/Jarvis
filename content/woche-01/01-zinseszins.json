@@ -1,0 +1,132 @@
+{
+  "id": "01-zinseszins",
+  "series": "Geld-Wissen",
+  "part": 1,
+  "seed": 11,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "size": "l",
+      "kicker": "Was dir die Schule nicht beibringt",
+      "lines": [
+        "Beide sparen",
+        "100 € im Monat.",
+        "Lisa hat später",
+        "*272.000 € mehr.*"
+      ]
+    },
+    {
+      "type": "compare",
+      "dur": 6.0,
+      "title": "Der einzige Unterschied:",
+      "items": [
+        {
+          "name": "Lisa · startet mit *18*",
+          "initial": "L",
+          "detail": "100 € im Monat bis 67",
+          "value": 471865,
+          "color": "#F5B942"
+        },
+        {
+          "name": "Tom · startet mit *30*",
+          "initial": "T",
+          "detail": "100 € im Monat bis 67",
+          "value": 199625,
+          "color": "#7C8CFF"
+        }
+      ],
+      "result": "Lisa: *+272.240 €*",
+      "note": "Annahme: 7 % Rendite pro Jahr, z. B. breiter Aktien-ETF. Keine Garantie."
+    },
+    {
+      "type": "text",
+      "dur": 3.6,
+      "kicker": "Das Verrückte",
+      "lines": [
+        "Lisa zahlt nur",
+        "*14.400 € mehr* ein."
+      ],
+      "sub": "Den Rest erledigt der *Zinseszins*."
+    },
+    {
+      "type": "line",
+      "dur": 5.2,
+      "title": "So wächst Lisas Geld",
+      "series": [
+        {
+          "name": "Depotwert",
+          "color": "#F5B942",
+          "points": [
+            0,
+            10775,
+            28076,
+            55858,
+            100471,
+            172109,
+            287144,
+            471865
+          ]
+        },
+        {
+          "name": "Selbst eingezahlt",
+          "color": "#8C96B8",
+          "dashed": true,
+          "points": [
+            0,
+            8400,
+            16800,
+            25200,
+            33600,
+            42000,
+            50400,
+            58800
+          ],
+          "labelDy": 100
+        }
+      ],
+      "xlabels": [
+        "18",
+        "25",
+        "32",
+        "39",
+        "46",
+        "53",
+        "60",
+        "67"
+      ],
+      "drawStart": 0.5,
+      "drawDur": 2.8
+    },
+    {
+      "type": "counter",
+      "dur": 4.2,
+      "label": "Um aufzuholen, müsste Tom jeden Monat",
+      "to": 236,
+      "suffix": " €",
+      "color": "acc",
+      "sub": "einzahlen – statt 100 €."
+    },
+    {
+      "type": "text",
+      "dur": 3.4,
+      "size": "l",
+      "lines": [
+        "*Wann* du anfängst,",
+        "ist wichtiger als",
+        "*wie viel* du sparst."
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Teil 2 · morgen",
+      "lines": [
+        "Warum dein",
+        "Sparbuch dich",
+        "#ärmer# macht"
+      ]
+    }
+  ]
+}
