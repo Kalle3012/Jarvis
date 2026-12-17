@@ -1,14 +1,13 @@
 {
   "id": "04-etf",
-  "series": "Geld-Wissen",
-  "part": 4,
+  "series": "Geld",
   "seed": 44,
   "cover": 2.2,
   "scenes": [
     {
       "type": "hook",
       "dur": 3.4,
-      "kicker": "Was dir die Schule nicht beibringt",
+      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Was ist ein *ETF*?",
         "Erklärt in",
@@ -70,12 +69,15 @@
     {
       "type": "cta",
       "dur": 3.8,
-      "kicker": "Teil 5 · morgen",
+      "kicker": "Morgen",
       "lines": [
         "Versteckte Kosten:",
         "So verlierst du",
         "#47.000 €#"
-      ]
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
     }
-  ]
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Reserve"
 }

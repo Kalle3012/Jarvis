@@ -1,14 +1,13 @@
 {
-  "id": "02-inflation",
-  "series": "Geld-Wissen",
-  "part": 2,
+  "id": "04-inflation",
+  "series": "Geld",
   "seed": 22,
   "cover": 2.4,
   "scenes": [
     {
       "type": "hook",
       "dur": 3.6,
-      "kicker": "Was dir die Schule nicht beibringt",
+      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Dein Geld wird",
         "#weniger wert#,",
@@ -94,12 +93,15 @@
     {
       "type": "cta",
       "dur": 3.8,
-      "kicker": "Teil 3 · morgen",
+      "kicker": "Morgen",
       "lines": [
-        "Die *72er-Regel*:",
-        "Wann sich dein",
-        "Geld verdoppelt"
-      ]
+        "Handy über Nacht",
+        "laden – *ja* oder",
+        "*nein*?"
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
     }
-  ]
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Folge 4"
 }

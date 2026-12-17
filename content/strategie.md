@@ -1,81 +1,77 @@
-# Content-Strategie: „Geld-Wissen“
+# Content-Strategie: „Was dir keiner erklärt“
 
-## Kurzfassung
+## Grundidee
 
-| | Entscheidung |
-|---|---|
-| Nische | Finanzwissen für junge Leute (ca. 16–30), deutschsprachig |
-| Serie | „Was dir die Schule nicht beibringt“, jedes Video ist ein Teil |
-| Format | Hochkant 9:16, 1080×1920, 25–30 Sekunden |
-| Plattformen | Instagram Reels, TikTok, YouTube Shorts (dasselbe Video) |
-| Rhythmus | 1 Video pro Tag, 18:00 Uhr, 7 pro Woche |
-| Machart | Animierte Grafiken, Text, eigens erzeugte Musik, ohne Gesicht und ohne Stimme |
-| Werkzeug | Jarvis-Video-Engine (dieses Repo); Posten über Buffer |
+Kein fester Themen-Kanal, sondern eine **Marke für kurze Erklärvideos**. Welche Themen kommen, entscheiden jede Woche zwei Dinge:
 
-## Warum diese Nische?
+1. **Die Zahlen:** Was von unseren Videos läuft?
+2. **Die Trends:** Was interessiert die Leute gerade (Jahreszeit, News, Plattform-Trends)?
 
-1. **Themen bleiben aktuell.** Zinseszins, ETFs oder Inflation sind in einem Jahr noch genauso relevant. Jedes Video kann lange Aufrufe sammeln.
-2. **Viel Werbegeld.** Finanz-Themen haben bei YouTube eine der höchsten Werbe-Vergütungen.
-3. **Passt zur Machart.** Zahlen, Diagramme und Vergleiche lassen sich ohne Kamera besser animieren als filmen.
-4. **Echter Nutzen statt Masse.** Jedes Video erklärt genau eine Sache mit nachgerechneten Zahlen. So wirkt es nicht wie massenhaft erzeugter KI-Inhalt, den YouTube nicht mehr bezahlt.
+Damit der Kanal trotzdem wiedererkennbar bleibt, bleibt die Verpackung gleich: Design, Glühbirnen-Maskottchen, der Satz „Was dir keiner erklärt“ und der Aufbau jedes Videos. Nur die Farbe wechselt je nach Themenbereich.
 
-## Aufbau jedes Videos
+## Themenbereiche (Start-Auswahl)
 
-1. **Hook (0–3 s):** Überraschende Zahl oder Behauptung, sofort lesbar.
-2. **Beweis (3–20 s):** Vergleich, Diagramm oder Zähler, der es zeigt.
-3. **Einordnung (20–25 s):** Ein Satz zum Merken.
-4. **Abschluss (letzte 4 s):** Ankündigung von Teil N+1 morgen, Aufforderung zu Folgen und Speichern, Hinweis „Keine Anlageberatung“.
-
-Die Ankündigung des nächsten Teils sorgt dafür, dass Leute weitere Videos schauen und folgen.
-
-## Regeln
-
-- **Jede Zahl wird nachgerechnet.** Annahmen (z. B. 7 % Rendite) stehen im Video.
-- **Keine Kauf-Empfehlungen** für einzelne Aktien oder Produkte. Nur Wissen und Rechenbeispiele.
-- **Jedes Video enthält den Hinweis „Keine Anlageberatung“.**
-- **Nur eigene Musik** (vom Generator), damit es keine Urheberrechts-Sperren gibt.
-- Beim Posten in der App ein **Cover-Bild** setzen (liegt als .jpg neben jedem Video).
-
-## Woche 1
-
-| Tag | Thema | Kernzahl |
+| Bereich | Farbe | Beispiele |
 |---|---|---|
-| 1 | Zinseszins: mit 18 vs. mit 30 anfangen | +272.240 € |
-| 2 | Inflation frisst das Girokonto | 10.000 € → 8.203 € |
-| 3 | Die 72er-Regel | 72 ÷ Zins = Jahre |
-| 4 | ETF in 30 Sekunden | über 1.000 Firmen |
-| 5 | Gebühren: 0,2 % vs. 1,5 % | −47.702 € |
-| 6 | Notgroschen | 3–6 Monatsausgaben |
-| 7 | Sparerpauschbetrag / Freistellungsauftrag | 1.000 € steuerfrei |
+| Geld | Gold | Zinseszins, Inflation, Steuern, ETFs |
+| KI & Tech | Cyan | KI-Fakes erkennen, Handy-Mythen, nützliche Funktionen |
+| Lernen | Grün | Lerntechniken, Prüfungen, Konzentration |
+| Kopf | Violett | Gewohnheiten, Psychologie, Motivation |
+| Aktuell | wechselnd | Was gerade in den News oder auf den Plattformen läuft |
 
-## Themen-Speicher für die nächsten Wochen
+Bereiche dürfen dazukommen oder wegfallen, je nachdem, was die Zahlen sagen.
 
-Bei Themen mit „(prüfen)“ ändern sich die Zahlen jährlich. Sie werden vor dem Video neu nachgeschlagen.
+## Wochen-Mix
 
-- 50/30/20-Regel: so teilst du dein Gehalt auf
-- Abo-Falle: 6 kleine Abos = über 600 € im Jahr
-- Dispo vs. Ratenkredit: was wirklich teurer ist
-- „Buy now, pay later“: wo der Haken ist
-- Tagesgeld vs. Festgeld
-- Cost-Average-Effekt beim Sparplan
-- Aktie vs. Anleihe vs. ETF
-- Was ist eine Dividende?
-- Schufa: was drinsteht und wie du sie kostenlos abfragst
-- Erster Job: von Brutto zu Netto (prüfen)
-- Steuererklärung als Azubi oder Student: Geld zurück
-- Minijob-Grenze (prüfen)
-- Lifestyle-Inflation: mehr verdienen, trotzdem pleite
-- Rentenlücke: warum die gesetzliche Rente nicht reicht (prüfen)
-- Vermögenswirksame Leistungen: Geld vom Chef
-- Kreditkarte vs. Debitkarte
-- Meme-Coins und FOMO: warum 90 % verlieren (Quellen prüfen)
-- Rebalancing einfach erklärt
-- Autokredit: was ein Auto wirklich kostet
-- Warum „Zeit im Markt“ wichtiger ist als „Timing“
+**Woche 1 (noch keine Daten): breit testen.**
+3× Geld, 1× KI & Tech, 1× Tech & Alltag, 1× Lernen, 1× Kopf. Saisonal: Neujahrsvorsätze und Freistellungsauftrag fürs neue Jahr.
 
-## Erfolg messen (ab Woche 2)
+**Ab Woche 2: nach Zahlen gewichten.**
+- **ca. 50 % Gewinner:** Fortsetzungen und neue Blickwinkel zu den Themen und Formaten, die am besten liefen.
+- **ca. 30 % Trends:** was gerade aktuell ist und zu einem Bereich passt.
+- **ca. 20 % Experimente:** neuer Bereich, neues Format oder neue Art von Hook.
 
-- **Durchschauquote** (wie viel vom Video im Schnitt gesehen wird). Ziel: über 70 %. Liegt sie darunter, ist der Hook zu schwach.
-- **Speicherungen und Teilen.** Bei Lern-Inhalten das stärkste Signal.
-- **Neue Follower pro Video.**
-- Was am besten läuft, bekommt eine Fortsetzung mit neuem Blickwinkel.
+## Woran wir messen, was „läuft“
+
+Bewertet wird jedes Video **72 Stunden nach dem Posten**, auf allen drei Plattformen zusammen:
+
+| Kennzahl | Warum | Gewicht |
+|---|---|---|
+| Durchschauquote (Ø gesehener Anteil) | Wichtigstes Signal für den Algorithmus | 40 % |
+| Teilen + Speichern pro 1.000 Aufrufe | Zeigt echten Nutzen | 30 % |
+| Neue Follower pro 1.000 Aufrufe | Zeigt, ob das Thema Fans bringt | 20 % |
+| Aufrufe im Vergleich zum Median | Reichweite | 10 % |
+
+**Entscheidungs-Regeln:**
+- **Top 2 der Woche:** bekommen nächste Woche eine Fortsetzung oder einen neuen Blickwinkel.
+- **Bereich zwei Wochen in Folge im unteren Drittel:** Anteil halbieren. Nach drei Wochen ersetzen.
+- **Durchschauquote unter 50 %:** Hook war zu schwach. Gleiches Thema mit neuem Hook neu testen.
+- **Ein Ausreißer (über 3× Median):** sofort eine Serie daraus machen (3 Folgen).
+
+## Regeln für jedes Video
+
+- **Fakten nachprüfen**, Zahlen nachrechnen, Studien mit Quelle nennen.
+- **Keine Kauf-Empfehlungen** bei Geld-Themen, immer mit Hinweis „Keine Anlageberatung“.
+- **Keine Gesundheits- oder Rechtsberatung.** Nur allgemeines Wissen mit seriöser Quelle.
+- **Ehrlich bleiben:** lieber „es gibt keinen sicheren Trick“ als ein falsches Versprechen.
+- **Nur eigene Musik** (Generator), damit es keine Urheberrechts-Sperren gibt.
+- Am Ende ein **Teaser auf das Video von morgen**, damit Leute folgen.
+
+## Aufbau jedes Videos (25–30 Sekunden)
+
+1. **Hook (0–3 s):** überraschende Zahl, Frage oder Behauptung.
+2. **Erklärung (3–20 s):** Vergleich, Diagramm, Liste oder Quiz.
+3. **Merksatz (20–25 s).**
+4. **Abschluss:** „Morgen: …“, Folgen, Speichern.
+
+## Themen-Speicher
+
+**Geld:** 72er-Regel ✓, ETF ✓, Gebühren ✓, Notgroschen ✓ (fertig in `content/reserve/`); 50/30/20-Regel, Abo-Falle, Dispo vs. Ratenkredit, „Buy now, pay later“, Schufa, Brutto/Netto (prüfen)
+
+**KI & Tech:** Deepfake-Anrufe erkennen, KI im Alltag (5 sinnvolle Einsätze), Passwörter und 2FA, Phishing-SMS erkennen, versteckte Handy-Funktionen
+
+**Lernen:** Pomodoro-Technik, Feynman-Methode, Handy beim Lernen (Studien), Schlaf und Gedächtnis
+
+**Kopf:** Prokrastination, Zeigarnik-Effekt, Dunning-Kruger, warum Social Media süchtig macht, Ankereffekt beim Einkaufen
+
+**Saisonal:** Januar: Vorsätze, Steuererklärung startet · Februar: Valentinstag-Psychologie · Frühling: Zeugnisse und Prüfungen · Sommer: Urlaub und Geld · November: Black-Friday-Tricks

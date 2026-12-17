@@ -1,14 +1,13 @@
 {
   "id": "05-gebuehren",
-  "series": "Geld-Wissen",
-  "part": 5,
+  "series": "Geld",
   "seed": 55,
   "cover": 2.4,
   "scenes": [
     {
       "type": "hook",
       "dur": 3.6,
-      "kicker": "Was dir die Schule nicht beibringt",
+      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Nur *1,3 %*",
         "Unterschied.",
@@ -121,12 +120,15 @@
     {
       "type": "cta",
       "dur": 3.8,
-      "kicker": "Teil 6 · morgen",
+      "kicker": "Morgen",
       "lines": [
         "Das brauchst du",
         "*bevor* du",
         "investierst"
-      ]
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
     }
-  ]
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Reserve"
 }

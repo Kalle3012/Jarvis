@@ -1,14 +1,13 @@
 {
   "id": "07-steuerfrei",
-  "series": "Geld-Wissen",
-  "part": 7,
+  "series": "Geld",
   "seed": 77,
   "cover": 2.4,
   "scenes": [
     {
       "type": "hook",
       "dur": 3.6,
-      "kicker": "Was dir die Schule nicht beibringt",
+      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Viele zahlen",
         "Steuern, die sie",
@@ -88,10 +87,13 @@
       "dur": 3.8,
       "kicker": "Folge für mehr",
       "lines": [
-        "Jeden Tag",
-        "neues",
-        "*Geld-Wissen*."
-      ]
+        "Jeden Tag Wissen,",
+        "das dir *keiner*",
+        "*erklärt*."
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
     }
-  ]
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Folge 7"
 }

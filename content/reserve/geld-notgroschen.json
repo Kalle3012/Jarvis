@@ -1,14 +1,13 @@
 {
   "id": "06-notgroschen",
-  "series": "Geld-Wissen",
-  "part": 6,
+  "series": "Geld",
   "seed": 66,
   "cover": 2.4,
   "scenes": [
     {
       "type": "hook",
       "dur": 3.6,
-      "kicker": "Was dir die Schule nicht beibringt",
+      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Bevor du *1 €*",
         "investierst,",
@@ -70,12 +69,15 @@
     {
       "type": "cta",
       "dur": 3.8,
-      "kicker": "Teil 7 · morgen",
+      "kicker": "Morgen",
       "lines": [
         "*1.000 €*",
         "steuerfrei –",
         "so geht's"
-      ]
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
     }
-  ]
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Reserve"
 }

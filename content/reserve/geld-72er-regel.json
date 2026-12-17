@@ -1,14 +1,13 @@
 {
   "id": "03-72er-regel",
-  "series": "Geld-Wissen",
-  "part": 3,
+  "series": "Geld",
   "seed": 33,
   "cover": 2.4,
   "scenes": [
     {
       "type": "hook",
       "dur": 3.6,
-      "kicker": "Was dir die Schule nicht beibringt",
+      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Mit *einer* Zahl",
         "weißt du, wann",
@@ -87,11 +86,14 @@
     {
       "type": "cta",
       "dur": 3.8,
-      "kicker": "Teil 4 · morgen",
+      "kicker": "Morgen",
       "lines": [
         "*ETFs* erklärt",
         "in 30 Sekunden"
-      ]
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
     }
-  ]
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Reserve"
 }

@@ -3,7 +3,10 @@
 Jarvis baut animierte Erklärvideos für Instagram Reels, TikTok und YouTube Shorts, ohne Kamera und ohne Schnittprogramm.
 Aus einer kurzen Szenen-Beschreibung (JSON) entsteht ein fertiges MP4 mit Animationen, eigener Musik, Soundeffekten und einem Cover-Bild.
 
-Erster Kanal: **„Geld-Wissen“**, eine Finanz-Serie für junge Leute. Strategie und Entscheidungen stehen in [`content/strategie.md`](content/strategie.md).
+Kanal-Konzept: **„Was dir keiner erklärt“**, kurze Erklärvideos zu wechselnden Themen (Geld, KI & Tech, Lernen, Kopf, Aktuelles). Welche Themen kommen, entscheiden jede Woche die Zahlen der letzten Videos und aktuelle Trends.
+
+- Strategie und Entscheidungs-Regeln: [`content/strategie.md`](content/strategie.md)
+- Wöchentlicher Ablauf (Zahlen → Auswertung → Trends → neue Woche): [`content/wochen-ablauf.md`](content/wochen-ablauf.md)
 
 ## Ordner
 
@@ -15,8 +18,10 @@ engine/            Video-Engine
   music.py           Musik- und Soundeffekt-Generator (lizenzfrei, synthetisch)
   render.js          Rendert JSON → MP4 + Cover-JPG
 content/
-  strategie.md       Nische, Format, Regeln, Themen-Speicher
+  strategie.md       Themenbereiche, Wochen-Mix, Kennzahlen, Regeln, Themen-Speicher
+  wochen-ablauf.md   Anleitung für den automatischen Wochen-Lauf
   woche-01/          7 Szenen-Beschreibungen + posting.json (Texte, Hashtags, Titel)
+  reserve/           Fertige Szenen für Fortsetzungen, wenn ein Bereich gut läuft
 output/woche-01/     Fertige Videos (.mp4) und Cover (.jpg)
 scripts/
   render-woche.sh    Rendert alle Videos einer Woche parallel
@@ -40,8 +45,8 @@ node scripts/preview.js content/woche-01/01-zinseszins.json vorschau.png
 
 ## Szenentypen
 
-Jedes Video ist eine Liste von Szenen mit `type` und `dur` (Sekunden). Im Text färben Markierungen Wörter ein:
-`*gold*`, `#rot#`, `^grün^`. Ein geschütztes Leerzeichen (`\u00a0`) hält z. B. „100 €“ zusammen.
+Jedes Video hat `series` (Themenbereich, oben links), `partLabel` (oben rechts), `accent` (Farbe) und eine Liste von Szenen mit `type` und `dur` (Sekunden). Im Text färben Markierungen Wörter ein:
+`*Akzentfarbe*`, `#rot#`, `^grün^`. Ein geschütztes Leerzeichen (`\u00a0`) hält z. B. „100 €“ zusammen.
 
 | Typ | Wofür | Wichtige Felder |
 |---|---|---|

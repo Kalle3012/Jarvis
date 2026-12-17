@@ -463,8 +463,9 @@
     const words = wordsInto(box, sc.lines, 'line');
     const btn = h('div', 'follow', rich(sc.button || '+ Folgen'));
     const save = h('div', 'save', ICON.bookmark + `<span>${rich(sc.save || 'Speichern, damit du es nicht vergisst')}</span>`);
-    const disc = h('div', 'disclaimer', rich(sc.disclaimer || 'Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert.'));
-    box.append(btn, save, disc);
+    const disc = h('div', 'disclaimer', rich(sc.disclaimer || ''));
+    box.append(btn, save);
+    if (sc.disclaimer) box.append(disc);
     el.append(box);
     const wordEnd = 0.25 + Math.max(0, words.length - 1) * 0.08 + 0.42;
     return {
@@ -477,7 +478,7 @@
         btn.style.opacity = cl(q * 1.6);
         btn.style.transform = `scale(${(0.7 + 0.3 * b) * pulse})`;
         fadeUp(save, lt, end + 0.4, 0.4);
-        fadeUp(disc, lt, end + 0.6, 0.4);
+        if (sc.disclaimer) fadeUp(disc, lt, end + 0.6, 0.4);
       },
     };
   };
@@ -489,7 +490,7 @@
   window.loadSpec = function (spec) {
     SPEC = spec;
     if (spec.accent) document.documentElement.style.setProperty('--acc', spec.accent);
-    $('series').textContent = spec.series || 'Geld-Wissen';
+    $('series').textContent = spec.series || 'Wissen';
     $('part').textContent = spec.partLabel || ('Teil ' + (spec.part || 1));
     const root = $('scenes');
     let t = 0;
@@ -549,6 +550,8 @@
     const bob = Math.sin(t * 2.2) * 6 - jump * 26;
     $('coin').style.transform = `translateY(${bob}px) rotate(${Math.sin(t * 1.3) * 5}deg) scale(${1 + jump * 0.06})`;
     $('shadow').setAttribute('opacity', (0.35 - jump * 0.15).toFixed(3));
+    const halo = $('halo');
+    if (halo) halo.setAttribute('opacity', (0.55 + 0.25 * Math.sin(t * 2.6) + jump * 0.6).toFixed(3));
     const bl = (t % 3.4);
     $('eyes').style.transform = `scaleY(${bl < 0.12 ? 0.12 : 1})`;
     // Hintergrund

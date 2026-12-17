@@ -1,0 +1,83 @@
+{
+  "id": "05-handy-akku",
+  "series": "Tech & Alltag",
+  "partLabel": "Folge 5",
+  "accent": "#5FD4F4",
+  "seed": 505,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": [
+        "Lädst du dein",
+        "Handy *über Nacht*?",
+        "Das solltest",
+        "du wissen."
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.2,
+      "kicker": "Mythos",
+      "size": "l",
+      "lines": [
+        "„Akku erst",
+        "ganz #leer#",
+        "machen.“"
+      ],
+      "sub": "Falsch. Das galt für alte Akkus – heutige Lithium-Akkus mögen das nicht."
+    },
+    {
+      "type": "text",
+      "dur": 3.8,
+      "kicker": "Was wirklich schadet",
+      "size": "l",
+      "lines": [
+        "*Hitze* und",
+        "lange Zeit",
+        "bei *100 %*."
+      ]
+    },
+    {
+      "type": "list",
+      "dur": 5.4,
+      "title": "So hält dein Akku länger:",
+      "items": [
+        {
+          "icon": "check",
+          "text": "*Optimiertes Laden* (iPhone) bzw. *Akkuschutz* (Android) an"
+        },
+        {
+          "icon": "check",
+          "text": "Am besten zwischen *20 und 80 %*"
+        },
+        {
+          "icon": "cross",
+          "text": "Beim Laden unters *Kissen* oder in die Sonne"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 3.6,
+      "kicker": "Also: über Nacht laden?",
+      "size": "xl",
+      "lines": [
+        "Mit Akkuschutz:",
+        "^kein Problem.^"
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Morgen",
+      "lines": [
+        "Der Trick, damit",
+        "dein *Vorsatz*",
+        "wirklich hält"
+      ]
+    }
+  ]
+}

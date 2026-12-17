@@ -1,7 +1,6 @@
 {
   "id": "01-zinseszins",
-  "series": "Geld-Wissen",
-  "part": 1,
+  "series": "Geld",
   "seed": 11,
   "cover": 2.4,
   "scenes": [
@@ -9,7 +8,7 @@
       "type": "hook",
       "dur": 3.6,
       "size": "l",
-      "kicker": "Was dir die Schule nicht beibringt",
+      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Beide sparen",
         "100 € im Monat.",
@@ -121,12 +120,14 @@
     {
       "type": "cta",
       "dur": 3.8,
-      "kicker": "Teil 2 · morgen",
+      "kicker": "Morgen",
       "lines": [
-        "Warum dein",
-        "Sparbuch dich",
-        "#ärmer# macht"
-      ]
+        "Ist das Foto",
+        "*echt* oder *KI*?"
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
     }
-  ]
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Folge 1"
 }

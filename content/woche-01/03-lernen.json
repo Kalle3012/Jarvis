@@ -1,0 +1,94 @@
+{
+  "id": "03-lernen",
+  "series": "Lernen",
+  "partLabel": "Folge 3",
+  "accent": "#3DDC97",
+  "seed": 303,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": [
+        "Stundenlang lernen",
+        "und nichts bleibt?",
+        "Dann machst du",
+        "*diesen Fehler*."
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 3.8,
+      "kicker": "Der Fehler",
+      "size": "l",
+      "lines": [
+        "Nur *durchlesen*",
+        "und markieren."
+      ],
+      "sub": "Fühlt sich produktiv an – bleibt aber kaum hängen."
+    },
+    {
+      "type": "text",
+      "dur": 4.0,
+      "kicker": "Besser: Active Recall",
+      "size": "l",
+      "lines": [
+        "Buch zu.",
+        "Und dich *selbst*",
+        "*abfragen*."
+      ],
+      "sub": "Jedes Mal, wenn du dich erinnern musst, wird das Wissen stärker."
+    },
+    {
+      "type": "bars",
+      "dur": 5.2,
+      "title": "Was nach einer Woche noch hängen bleibt:",
+      "items": [
+        {
+          "label": "4× lesen",
+          "value": 40,
+          "text": "40 %",
+          "color": "#8C96B8"
+        },
+        {
+          "label": "lesen + abfragen",
+          "value": 61,
+          "text": "61 %",
+          "color": "#3DDC97"
+        }
+      ],
+      "axis": "Anteil der Inhalte, an die man sich erinnert",
+      "note": "Studie: Roediger & Karpicke, Washington University, 2006"
+    },
+    {
+      "type": "list",
+      "dur": 5.0,
+      "title": "So geht's:",
+      "items": [
+        {
+          "icon": "1",
+          "text": "Kapitel lesen, dann Buch *zu*"
+        },
+        {
+          "icon": "2",
+          "text": "Alles aufschreiben, was du *noch weißt*"
+        },
+        {
+          "icon": "3",
+          "text": "Lücken prüfen – in *2–3 Tagen* wiederholen"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Morgen",
+      "lines": [
+        "Warum dein Geld",
+        "auf dem Konto",
+        "#weniger# wird"
+      ]
+    }
+  ]
+}

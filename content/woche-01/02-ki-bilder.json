@@ -1,0 +1,90 @@
+{
+  "id": "02-ki-bilder",
+  "series": "KI & Tech",
+  "partLabel": "Folge 2",
+  "accent": "#5FD4F4",
+  "seed": 202,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": [
+        "Ist das Foto *echt*",
+        "oder *KI*?",
+        "4 Checks, die",
+        "wirklich helfen."
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.2,
+      "kicker": "Ehrlich gesagt",
+      "size": "l",
+      "lines": [
+        "Einen *sicheren*",
+        "Trick gibt es",
+        "nicht mehr."
+      ],
+      "sub": "KI-Bilder werden jedes Jahr besser. Diese Checks helfen trotzdem:"
+    },
+    {
+      "type": "list",
+      "dur": 5.4,
+      "title": "Schau genau hin:",
+      "items": [
+        {
+          "icon": "1",
+          "text": "*Schrift* im Bild: Schilder, Logos, Etiketten"
+        },
+        {
+          "icon": "2",
+          "text": "*Licht und Schatten*: passen sie zusammen?"
+        },
+        {
+          "icon": "3",
+          "text": "*Kleine Details*: Ohrringe, Brillen, Finger, Zähne"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "dur": 5.0,
+      "title": "Der stärkste Check:",
+      "items": [
+        {
+          "icon": "4",
+          "text": "*Quelle* prüfen: Wer hat es zuerst gepostet?"
+        },
+        {
+          "icon": "check",
+          "text": "*Bilder-Rückwärtssuche*, z. B. mit Google Lens"
+        },
+        {
+          "icon": "check",
+          "text": "*KI-Hinweis* der App beachten"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 3.4,
+      "kicker": "Merke dir",
+      "size": "xl",
+      "lines": [
+        "Erst *prüfen*,",
+        "dann teilen."
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Morgen",
+      "lines": [
+        "Warum du",
+        "*falsch* lernst"
+      ]
+    }
+  ]
+}
