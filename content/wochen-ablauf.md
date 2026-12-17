@@ -5,6 +5,7 @@ Diese Anleitung befolgt Claude jede Woche. Sie ist so geschrieben, dass eine neu
 **Rhythmus:** Eine Woche läuft von **Freitag bis Donnerstag** (Woche 1: Fr 18.12. bis Do 24.12.2026).
 Am Mittwochabend wird die nächste Woche gebaut und eingeplant, also die Woche, die zwei Tage später am Freitag beginnt.
 Ab Woche 2 gibt es **2 Videos pro Tag (14 pro Woche)**: um 12:00 und um 18:00 Uhr.
+**YouTube erlaubt über Buffer nur 1 Video pro Tag.** Darum bekommt das 12-Uhr-Video in `posting.json` das Feld `"plattformen": ["instagram", "tiktok"]`, und YouTube zeigt jeden Tag das 18-Uhr-Video.
 
 | Woche | Zeitraum | Uhrzeiten |
 |---|---|---|

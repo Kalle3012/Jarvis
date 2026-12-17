@@ -210,6 +210,72 @@
       "variante": "voll",
       "medien": "upload",
       "angelegt": "2026-12-17T23:12:13.693Z"
+    },
+    "2@1200:instagram": {
+      "id": "6b246f0d4487d8c969093238",
+      "tag": 2,
+      "channel": "instagram",
+      "dueAt": "2026-12-19T11:00:00.000Z",
+      "video": "08-feynman.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-17T23:23:58.150Z"
+    },
+    "2@1200:tiktok": {
+      "id": "6b246f0e9ad967ec1ed8839a",
+      "tag": 2,
+      "channel": "tiktok",
+      "dueAt": "2026-12-19T11:00:00.000Z",
+      "video": "08-feynman.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-17T23:23:58.474Z"
+    },
+    "3@1200:instagram": {
+      "id": "6b246f10fe56bf747cd30659",
+      "tag": 3,
+      "channel": "instagram",
+      "dueAt": "2026-12-20T11:00:00.000Z",
+      "video": "09-paket-sms.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-17T23:24:01.142Z"
+    },
+    "3@1200:tiktok": {
+      "id": "6b246f1151188606e6fc09c1",
+      "tag": 3,
+      "channel": "tiktok",
+      "dueAt": "2026-12-20T11:00:00.000Z",
+      "video": "09-paket-sms.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-17T23:24:01.487Z"
+    },
+    "4@1200:instagram": {
+      "id": "6b246f13c0c7ba1de160e2f2",
+      "tag": 4,
+      "channel": "instagram",
+      "dueAt": "2026-12-21T11:00:00.000Z",
+      "video": "10-ankereffekt.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-17T23:24:04.171Z"
+    },
+    "4@1200:tiktok": {
+      "id": "6b246f14fe56bf747cd3065c",
+      "tag": 4,
+      "channel": "tiktok",
+      "dueAt": "2026-12-21T11:00:00.000Z",
+      "video": "10-ankereffekt.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-17T23:24:04.658Z"
     }
   },
   "start": "2026-12-18"

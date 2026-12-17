@@ -287,7 +287,7 @@ async function createWithFallbacks(variants) {
 }
 function isValidation(msg) {
   if (!msg) return true;
-  return !/limit|quota|upgrade|plan|paused|disconnected|reconnect|permission|not allowed/i.test(msg);
+  return !/limit|quota|maximum|upgrade|plan|paused|disconnected|reconnect|permission|not allowed|allows/i.test(msg);
 }
 
 async function uploadVideo(file, cfg) {
@@ -547,6 +547,7 @@ async function cmdSchedule(woche, opt) {
     if (!fs.existsSync(path.join(ROOT, it.videoRel))) { console.log(`✗ ${label}: Video fehlt (${it.videoRel})`); summary.fehler++; continue; }
     if (Date.parse(it.dueAt) < Date.now() + MIN_LEAD_MS) { console.log(`– ${label}: Zeitpunkt ist vorbei, übersprungen`); summary.uebersprungen++; continue; }
     for (const svc of active) {
+      if (Array.isArray(it.plattformen) && !it.plattformen.map((x) => ALIAS[x] || x).includes(svc)) continue;
       const key = `${postKey(it)}:${svc}`;
       const chId = cfg.channels[svc].id;
       const rec = st.posts[key];

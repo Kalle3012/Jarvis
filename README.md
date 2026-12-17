@@ -85,6 +85,7 @@ node scripts/buffer.js delete   woche-01 --only 4              # geplante Posts 
 ```
 
 - Uhrzeit, Zeitzone und Feiertags-Uhrzeiten stehen in `posting.json` (`uhrzeit`, `zeitzone`, `feiertage`). Ein Post mit eigenem Feld `uhrzeit` bekommt genau diese Zeit, so sind 2 Videos pro Tag möglich (12:00 und 18:00).
+- Feld `plattformen` je Post schränkt die Kanäle ein (YouTube erlaubt über Buffer nur 1 Video pro Tag).
 - Kostenloser Buffer-Plan: max. 10 geplante Posts pro Kanal. Was nicht passt, meldet das Skript als „übersprungen“, der Sonntags-Lauf plant es nach.
 - Videos werden zu Buffer hochgeladen. Geht das nicht, nimmt das Skript die öffentliche GitHub-URL, fest auf einen Commit.
 - Erneutes Ausführen erzeugt keine Dubletten (`buffer-status.json` und Abgleich mit der Buffer-Warteschlange).
