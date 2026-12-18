@@ -88,7 +88,7 @@ Checkliste, Mythos-Check, Experiment, Quiz, Warnung, Zahl-Schock … (Feld `form
   Lautschrift-Tricks der alten Stimme (`LEXIKON`, z. B. „Mütos“) nicht verwenden.
 - **Keine Abkürzungen** wie „z. B.“ oder „u. a.“ im Sprechtext (gesprochen: „zum Beispiel“). In `lines`/`sub` sind sie erlaubt.
 - Kurze, gesprochene Sätze. Ein Gedanke pro Satz. Ein Abschnitt = ein Satz oder zwei kurze.
-- Ca. 95–115 Wörter pro Video (≈ 42–50 Sekunden).
+- Ca. 175–195 Wörter pro Video (≈ 60–70 Sekunden). **Unter 60 Sekunden bricht `render-woche.sh` ab.**
 
 ### Zeitangaben (`at`)
 
@@ -150,3 +150,33 @@ Die Szenen halten das selbst ein und verkleinern zu lange Texte. Trotzdem jeden 
    Nach einer Lexikon-Änderung `VOICE_VERSION` in `voice.py` hochzählen oder den alten Eintrag im Stimmen-Cache
    (`~/.cache/jarvis/voice/*.json`, Feld `heard`) löschen, sonst wird die alte Aufnahme wiederverwendet.
 3. Lautheit −14 LUFS (steht in der Ausgabe von `render.js`).
+
+## Bau-Videos (ohne Stimme)
+
+Ein Haus entsteht Schritt für Schritt in 3D (three.js, MIT-Lizenz, liegt in `bau/vendor/`), mit Bagger, Kran, Schritt-Karten,
+Bau-Fakten, Steinzähler und Abendlicht. Ton: Musik aus `engine/music.py` plus Baustellen-Geräusche, Lautheit −14 LUFS.
+
+```bash
+node studio/render-bau.js content/woche-YY/bau-0N-name.json --sheet k.jpg --every 4   # Kontaktbogen (Sekunden)
+node studio/render-bau.js content/woche-YY/bau-0N-name.json output/woche-YY/bau-0N-name.mp4 --workers 4
+```
+
+Die Spec-Datei (`"studio": "bau"`):
+
+| Feld | Bedeutung |
+|---|---|
+| `id`, `seed` | Name (= Dateiname) und Zufallszahl (Nachbarhäuser, Pflanzen, Farbnuancen) |
+| `ort` | `luecke` (Baulücke zwischen Reihenhäusern), `wiese` (freistehend), `winter` (freistehend, Schnee und Schneefall) |
+| `haus.breite`, `haus.tiefe` | Meter, wird auf 0,5 m gerundet. Baulücke: 4,5–7 m breit |
+| `haus.geschosse` | 1–3 |
+| `haus.dach` | `flach` (mit Attika) oder `sattel` (Giebel, Dachstuhl, Ziegel) |
+| `haus.wand` | `block` (Kalksandstein), `ziegel`, `beton` |
+| `haus.fassade`, `haus.akzent` | `weiss`, `creme`, `sand`, `grau`, `anthrazit`, `holz`, `ziegel`, `salbei`, `terrakotta`, `blau` oder ein Farbwert; `keine` = Mauerwerk bleibt sichtbar |
+| `pool` | `true`: Schritt „Pool bauen“ (nur freistehend) |
+| `titel`, `untertitel` | Titel-Karte am Anfang und im Abendbild; max. 22 Zeichen pro Zeile, `*Wort*` = Textmarker |
+| `fakten` | `{ "<Schritt-ID>": "Text" }`, max. 110 Zeichen, nur geprüfte Fakten. Schritt-IDs: `raeumen`, `aushub`, `fundament`, `mauern0`…, `decke0`…, `dachplatte<n>`, `attika`, `giebel`, `dachstuhl`, `dach`, `fenster`, `fassade`, `garten`, `pool` |
+| `ende` | `{ "kicker": "Folg für mehr", "lines": ["Morgen:", "ein *Tiny House*."] }` |
+| `bagger`, `kran`, `schneefall` | `false` schaltet Bagger, Kran oder Schneefall ab |
+
+Das Skript warnt (und bricht ohne `--allow-warnings` ab) bei unter 60 s, zu langen Titelzeilen oder Fakten.
+Länge je nach Haus 65–85 s. Rendern dauert ca. 8–12 Minuten pro Video (Software-Grafik, kein Grafikchip nötig).

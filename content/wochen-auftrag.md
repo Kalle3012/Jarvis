@@ -1,8 +1,8 @@
 # Aufträge der automatischen Läufe
 
 Hier stehen die Auftragstexte der geplanten Läufe. Jeder Lauf ist eine neue Sitzung ohne Vorwissen.
-- **Wochen-Lauf:** jeden Mittwoch um 19:43 Uhr. Baut die nächste Woche (14 Videos) und plant sie ein.
-- **Tages-Check:** jeden Abend um 21:13 Uhr außer mittwochs. Plant nach, holt Zahlen, beantwortet Kommentare (`tages-check.md`).
+- **Wochen-Lauf:** jeden Mittwoch um 19:43 Uhr. Baut die nächste Woche (14 Erklär-Videos + 7 Bau-Videos) und plant sie ein.
+- **Tages-Check:** jeden Abend um 19:47 Uhr außer mittwochs (vor dem 21-Uhr-Bau-Video). Plant nach, holt Zahlen, beantwortet Kommentare (`tages-check.md`).
 
 Ändert sich ein Ablauf, hier, in `wochen-ablauf.md` bzw. `tages-check.md` und im Auftrag des geplanten Laufs anpassen.
 
@@ -31,7 +31,8 @@ Du entscheidest selbst, planst selbst und führst selbst aus. Der Nutzer will am
    - Status der laufenden Woche.
    - Zahlen holen mit `node scripts/buffer.js stats` (laufende und vorige Woche), Kommentare beantworten und Wünsche sammeln (Schritt 1b).
    - Auswertung mit `python3 scripts/auswertung.py`, Trends.
-   - 14 neue Videos planen (2 pro Tag, 12:00 und 18:00), darin eine 3-teilige Serie und, wenn passend, ein Zuschauer-Wunsch.
+   - 14 neue Erklär-Videos planen (2 pro Tag, 12:00 und 18:00, je mindestens 60 s), darin eine 3-teilige Serie und, wenn passend, ein Zuschauer-Wunsch.
+   - 7 Bau-Videos planen (jeden Abend 21:00, nur Instagram + TikTok), kein Haus zweimal gleich.
    - Bauen, prüfen (Aussprache einzelner Sätze schnell mit `studio/probe.py`), rendern, Texte schreiben, über Buffer einplanen.
    - Was wegen des Buffer-Limits nicht passt, plant der Tages-Check nach.
 4. Arbeite auf dem Branch `claude/upbeat-ptolemy-sm8se1` (Standard-Branch des Repos), committe und pushe dorthin. Keinen Pull Request erstellen.

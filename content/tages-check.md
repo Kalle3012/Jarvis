@@ -1,6 +1,6 @@
-# Täglicher Check (jeden Abend um 21:13, außer Mittwoch)
+# Täglicher Check (jeden Abend um 19:47, außer Mittwoch)
 
-Ein kurzer Lauf, der jeden Abend nach dem 18-Uhr-Post prüft, ob alles läuft, Lücken in Buffer auffüllt, die Zahlen holt und Kommentare beantwortet.
+Ein kurzer Lauf, der jeden Abend nach dem 18-Uhr-Post und vor dem 21-Uhr-Bau-Video prüft, ob alles läuft, Lücken in Buffer auffüllt, die Zahlen holt und Kommentare beantwortet.
 **Mittwochs** macht das der Wochen-Lauf mit (`wochen-ablauf.md`, Schritt 0 und 1), darum gibt es mittwochs keinen Tages-Check.
 
 Alle Befehle laufen im Repo-Ordner. Den Buffer-Schlüssel setzt der Netzwerk-Proxy ein, er steht nirgends im Code.
@@ -20,7 +20,8 @@ node scripts/buffer.js schedule woche-XX --start <ihr Freitag>    # füllt freie
 node scripts/buffer.js schedule woche-YY --start <ihr Freitag>    # nächste Woche, falls schon geplant
 ```
 
-- Jeden Tag gehen 2 Posts pro Kanal raus, dadurch werden in Buffer 2 Plätze frei. `schedule` füllt sie auf.
+- Jeden Tag gehen bis zu 3 Posts pro Kanal raus (Instagram und TikTok: 12, 18 und 21 Uhr; YouTube: 1), dadurch werden in Buffer Plätze frei. `schedule` füllt sie in Zeitreihenfolge auf.
+  Wichtig: Das Bau-Video des Abends (21 Uhr) muss nach dem Lauf geplant sein. Fehlt es, ist das die erste Lücke, die geschlossen wird.
   Was nicht passt, meldet es als „übersprungen“. Das ist normal, der nächste Check plant es ein.
 - Steht ein Post auf `error`: die Meldung lesen und die Ursache beheben.
   Liegt der Termin noch in der Zukunft, neu einplanen mit `--only <Tag>`. Liegt er in der Vergangenheit, nicht nachholen, sondern im Bericht nennen.
@@ -90,5 +91,5 @@ git commit -m "Videos von woche-(XX-1) nach Veröffentlichung aus dem Arbeitssta
 - Committen und pushen (Branch `claude/upbeat-ptolemy-sm8se1`): `buffer-status.json`, `zahlen.json`, `kommentare-log.json`, `themen-wuensche.md`, ggf. `fehler-log.md`.
   Wurde der Push abgelehnt, weil gleichzeitig ein anderer Lauf gepusht hat: `git pull --no-rebase`, dann erneut pushen.
 - Bericht auf Deutsch, **nur ein Satz**, wenn alles läuft, z. B.:
-  „Läuft: heute 2 Videos online, 5 Kommentare beantwortet, 4 Posts nachgeplant.“
+  „Läuft: heute 3 Videos online, 5 Kommentare beantwortet, 4 Posts nachgeplant.“
   Ausführlicher nur, wenn etwas schiefging, ein Video außergewöhnlich gut läuft oder der Nutzer etwas tun muss.

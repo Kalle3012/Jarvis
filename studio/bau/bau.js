@@ -432,7 +432,7 @@ function buildWorld(spec) {
     for (let k = 0; k < 16; k++) cues.push({ t: s.t0 + 0.3 + k * (s.t1 - s.t0 - 1.0) / 16, type: 'swish', gain: 0.5 });
   });
   // 2) Baugrube
-  step('aushub', 'Baugrube ausheben', 4, s => {
+  step('aushub', 'Baugrube ausheben', 5, s => {
     pit.anim = 'sink'; pit.sy0 = 1.2; pit.size = [pitW, 0.62, pitD]; pit.pos = [0, -1.26 + 0.31, hz]; pit.t0 = s.t0 + 0.3; pit.dur = s.t1 - s.t0 - 0.8;
     cues.push({ t: s.t0 + 0.3, type: 'rumble', dur: s.t1 - s.t0 - 0.6, gain: 0.8 });
   });
@@ -767,6 +767,194 @@ function buildWorld(spec) {
   return { P, steps, cues, counts, duration, intro, dusk, end, lights, roofTop, yTop, pool, warnings: [] };
 }
 
+
+// ------------------------------------------------------------------ Baumaschinen (Bagger, Kran)
+// Wenige bewegte Objekte: normale Meshes in Gruppen, Stellung rein aus t berechnet.
+const RIGS = [];
+const RIGMAT = {
+  yellow: new THREE.MeshStandardMaterial({ color: '#f2b705', roughness: 0.5, metalness: 0.15 }),
+  dark: new THREE.MeshStandardMaterial({ color: '#2a2c30', roughness: 0.8 }),
+  steel: new THREE.MeshStandardMaterial({ color: '#8d9399', roughness: 0.45, metalness: 0.5 }),
+  glass: new THREE.MeshStandardMaterial({ color: '#7f9db0', roughness: 0.1, metalness: 0.3 }),
+  white: new THREE.MeshStandardMaterial({ color: '#eef0f2', roughness: 0.6 }),
+  concrete: new THREE.MeshStandardMaterial({ color: '#a9a59c', roughness: 0.9 }),
+  cable: new THREE.MeshStandardMaterial({ color: '#222', roughness: 0.6 }),
+};
+const RIGBOX = new THREE.BoxGeometry(1, 1, 1);
+function rbox(parent, mat, size, pos, rot) {
+  const m = new THREE.Mesh(RIGBOX, mat);
+  m.scale.set(...size); m.position.set(...pos);
+  if (rot) m.rotation.set(...rot);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+// Stab von a nach b (für Gitter)
+function strut(parent, mat, a, b, th) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+  const m = new THREE.Mesh(RIGBOX, mat);
+  const len = A.distanceTo(B);
+  m.scale.set(th, th, len);
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  m.lookAt(B.x + parent.position.x * 0, B.y, B.z);
+  m.castShadow = true;
+  parent.add(m);
+  // lookAt arbeitet in Weltkoordinaten; Gruppen stehen beim Bauen im Ursprung, darum passt es
+  return m;
+}
+
+function makeExcavator() {
+  const g = new THREE.Group();
+  for (const sx of [-1, 1]) {
+    rbox(g, RIGMAT.dark, [0.42, 0.5, 2.3], [sx * 0.62, 0.25, 0]);
+    for (let i = 0; i < 5; i++) rbox(g, RIGMAT.steel, [0.44, 0.18, 0.18], [sx * 0.62, 0.12, -0.9 + i * 0.45], [Math.PI / 4, 0, 0]);
+  }
+  const turret = new THREE.Group(); turret.position.y = 0.55; g.add(turret);
+  rbox(turret, RIGMAT.yellow, [1.5, 0.62, 1.7], [0, 0.31, 0.15]);
+  rbox(turret, RIGMAT.dark, [1.5, 0.5, 0.42], [0, 0.3, 1.0]);
+  rbox(turret, RIGMAT.yellow, [0.85, 1.0, 0.95], [-0.3, 1.12, -0.2]);
+  rbox(turret, RIGMAT.glass, [0.72, 0.62, 0.03], [-0.3, 1.22, -0.68]);
+  rbox(turret, RIGMAT.glass, [0.03, 0.55, 0.7], [-0.73, 1.2, -0.2]);
+  const boom = new THREE.Group(); boom.position.set(0.32, 0.55, -0.7); turret.add(boom);
+  rbox(boom, RIGMAT.yellow, [0.24, 0.3, 2.0], [0, 0, -1.0]);
+  const stick = new THREE.Group(); stick.position.set(0, 0, -2.0); boom.add(stick);
+  rbox(stick, RIGMAT.yellow, [0.2, 0.22, 1.45], [0, 0, -0.72]);
+  const bucket = new THREE.Group(); bucket.position.set(0, 0, -1.45); stick.add(bucket);
+  rbox(bucket, RIGMAT.dark, [0.6, 0.42, 0.5], [0, -0.12, -0.18]);
+  for (let i = 0; i < 4; i++) rbox(bucket, RIGMAT.steel, [0.08, 0.08, 0.16], [-0.22 + i * 0.147, -0.36, -0.38]);
+  scene.add(g);
+  return { g, turret, boom, stick, bucket };
+}
+
+function makeCrane(H, jibL, cjL, wallCol) {
+  const g = new THREE.Group();
+  const tower = new THREE.Group(); g.add(tower);
+  const a = 0.6, sec = 1.5, nSec = Math.max(4, Math.round(H / sec));
+  const Ht = nSec * sec;
+  rbox(tower, RIGMAT.concrete, [2.2, 0.5, 2.2], [0, 0.25, 0]);
+  for (const [x, z] of [[-a, -a], [a, -a], [a, a], [-a, a]]) rbox(tower, RIGMAT.yellow, [0.1, Ht, 0.1], [x, 0.5 + Ht / 2, z]);
+  for (let i = 0; i < nSec; i++) {
+    const y0 = 0.5 + i * sec, y1 = y0 + sec;
+    const faces = [[[-a, -a], [a, -a]], [[a, -a], [a, a]], [[a, a], [-a, a]], [[-a, a], [-a, -a]]];
+    faces.forEach(([p, q], k) => {
+      const flip = (i + k) % 2;
+      strut(tower, RIGMAT.yellow, [p[0], flip ? y0 : y1, p[1]], [q[0], flip ? y1 : y0, q[1]], 0.06);
+    });
+  }
+  const top = 0.5 + Ht;
+  const slew = new THREE.Group(); slew.position.y = top; g.add(slew);
+  rbox(slew, RIGMAT.yellow, [1.4, 0.5, 1.4], [0, 0.25, 0]);
+  rbox(slew, RIGMAT.white, [0.9, 1.0, 1.0], [0.95, 0.6, 0.3]);
+  rbox(slew, RIGMAT.glass, [0.03, 0.6, 0.8], [1.41, 0.7, 0.3]);
+  rbox(slew, RIGMAT.yellow, [0.12, 2.4, 0.12], [0, 1.7, 0]);
+  // Ausleger (nach +z) und Gegenausleger (nach -z), dreieckiges Gitter
+  const jb = 0.45, jh = 0.75, y0 = 0.55;
+  for (const sx of [-1, 1]) rbox(slew, RIGMAT.yellow, [0.08, 0.08, jibL + cjL], [sx * jb, y0, (jibL - cjL) / 2]);
+  rbox(slew, RIGMAT.yellow, [0.08, 0.08, jibL + cjL], [0, y0 + jh, (jibL - cjL) / 2]);
+  for (let z = -cjL; z < jibL - 0.01; z += 1.0) {
+    for (const sx of [-1, 1]) strut(slew, RIGMAT.yellow, [sx * jb, y0, z], [0, y0 + jh, z + 0.5], 0.05);
+    for (const sx of [-1, 1]) strut(slew, RIGMAT.yellow, [0, y0 + jh, z + 0.5], [sx * jb, y0, z + 1.0], 0.05);
+  }
+  // Abspannung zur Turmspitze
+  strut(slew, RIGMAT.steel, [0, 2.9, 0], [0, y0 + jh, jibL * 0.7], 0.04);
+  strut(slew, RIGMAT.steel, [0, 2.9, 0], [0, y0 + jh, -cjL + 0.4], 0.04);
+  // Gegengewicht
+  rbox(slew, RIGMAT.concrete, [1.3, 0.9, 1.4], [0, y0 - 0.3, -cjL + 0.9]);
+  // Laufkatze, Seil, Haken, Last
+  const trolley = new THREE.Group(); trolley.position.set(0, y0 - 0.1, jibL * 0.6); slew.add(trolley);
+  rbox(trolley, RIGMAT.dark, [0.8, 0.2, 0.6], [0, 0, 0]);
+  const rope = rbox(trolley, RIGMAT.cable, [0.03, 1, 0.03], [0, -0.5, 0]);
+  const hook = new THREE.Group(); trolley.add(hook);
+  rbox(hook, RIGMAT.dark, [0.3, 0.35, 0.3], [0, 0, 0]);
+  rbox(hook, RIGMAT.steel, [1.0, 0.12, 1.0], [0, -0.75, 0]);
+  for (let i = 0; i < 4; i++) rbox(hook, new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.9 }), [0.92, 0.22, 0.92], [0, -0.58 + i * 0.23, 0]);
+  for (const [x, z] of [[-0.45, -0.45], [0.45, -0.45], [0.45, 0.45], [-0.45, 0.45]]) strut(hook, RIGMAT.cable, [0, 0, 0], [x, -0.7, z], 0.02);
+  scene.add(g);
+  return { g, tower, slew, trolley, rope, hook, top, Ht };
+}
+
+function buildRigs(W) {
+  const { P, steps } = W;
+  const S = id => steps.find(s => s.id === id);
+  const rae = S('raeumen'), aus = S('aushub'), fun = S('fundament');
+  const luecke = P.ort === 'luecke';
+  // Bagger: kommt von der Straße, räumt von vorne nach hinten, hebt die Grube aus, fährt wieder weg
+  if (rae && aus && fun && W.spec.bagger !== false) {
+    const ex = makeExcavator();
+    const sc = luecke ? 1.0 : 1.25;
+    ex.g.scale.setScalar(sc);
+    const zStreet = P.PD / 2 + 4.5, zFront = P.PD / 2 - 1.2 * sc;
+    const zDig = P.zB - 1.5 * sc;                     // gräbt von hinten, Blick zur Kamera
+    const xLane = 0;
+    const pitD = P.D + 0.8, pit0 = aus.t0 + 0.3, pitDur = aus.t1 - aus.t0 - 0.8;
+    const tOut0 = aus.t1 - 1.7, tOut1 = fun.t0 + 0.35;
+    RIGS.push(t => {
+      const g = ex.g;
+      g.visible = t > rae.t0 - 0.9 && t < tOut1 + 0.1;
+      if (!g.visible) return;
+      let z, rotY = 0, swing = 0, boomA = 0.35, stickA = -1.25, bucketA = -0.5;
+      if (t < rae.t0 + 0.4) z = lerp(zStreet, zFront, eInOut(clamp((t - rae.t0 + 0.9) / 1.3)));
+      else if (t < rae.t1 - 0.2) {
+        const p = clamp((t - rae.t0 - 0.4) / (rae.t1 - rae.t0 - 1.0));
+        z = lerp(zFront, zDig, p);
+        const ph = t * 4.2;
+        boomA = 0.25 + 0.15 * Math.sin(ph); stickA = -1.4 + 0.35 * Math.sin(ph + 1.2); bucketA = -0.6 + 0.5 * Math.sin(ph + 2.2);
+        swing = 0.25 * Math.sin(t * 1.7);
+      } else if (t < tOut0) {
+        z = zDig;
+        rotY = Math.PI * eInOut(clamp((t - rae.t1 + 0.2) / 0.9));   // umdrehen
+        const ph = Math.max(0, t - aus.t0 - 0.2) * 3.4;
+        const dig = clamp((t - aus.t0 - 0.2) / 0.3);
+        boomA = lerp(0.35, 0.45 + 0.3 * Math.sin(ph), dig); stickA = lerp(-1.25, -1.0 - 0.5 * Math.sin(ph + 0.9), dig);
+        bucketA = lerp(-0.5, -0.3 - 0.7 * Math.sin(ph + 1.8), dig);
+        swing = 0.5 * Math.sin(ph * 0.5) * dig;
+      } else {
+        rotY = Math.PI;
+        z = lerp(zDig, zStreet + 7, eInOut(clamp((t - tOut0) / (tOut1 - tOut0))));
+      }
+      // durch die Grube: Bagger folgt dem Boden nach unten
+      const depth = 0.58 * clamp((t - pit0) / pitDur);
+      const inside = clamp((pitD / 2 + 0.4 - Math.abs(z - P.hz)) / 0.8);
+      g.position.set(xLane, -depth * inside, z);
+      g.rotation.y = rotY;
+      ex.turret.rotation.y = swing;
+      ex.boom.rotation.x = boomA; ex.stick.rotation.x = stickA; ex.bucket.rotation.x = bucketA;
+      g.rotation.x = 0.015 * Math.sin(t * 9);
+    });
+  }
+  // Turmdrehkran: steht hinter dem Haus, von den Wänden bis zum Dach
+  const m0 = S('mauern0');
+  const roofEnd = steps.filter(s => ['dach', 'attika', 'dachplatte' + (P.n - 1)].includes(s.id)).map(s => s.t1).sort((a, b) => b - a)[0];
+  if (m0 && roofEnd && W.spec.kran !== false) {
+    const H = W.roofTop + 4.5;
+    const tx = luecke ? 0 : -P.W / 2 + 0.6, tz = P.zB - (luecke ? 1.6 : 2.2);
+    const jibL = Math.max(9, P.D + 4), cjL = 4.5;
+    const cr = makeCrane(H, jibL, cjL, P.wallCol);
+    cr.g.position.set(tx, 0, tz);
+    const tIn = m0.t0 - 1.2, tOut = roofEnd + 0.1;
+    // Richtung zur Hausmitte; beim Auf- und Abbauen zeigt der Ausleger nach hinten (vom Haus weg)
+    const baseAng = Math.atan2(0 - tx, P.hz - tz);
+    const sinkH = cr.top + 5;
+    RIGS.push(t => {
+      const g = cr.g;
+      g.visible = t > tIn && t < tOut + 1.7;
+      if (!g.visible) return;
+      const up = eOut(clamp((t - tIn) / 1.0)), down = eInOut(clamp((t - tOut - 0.6) / 1.0));
+      g.position.y = -(1 - up) * sinkH - down * sinkH;
+      const turn = eInOut(clamp((t - tIn - 1.0) / 0.6)) * (1 - eInOut(clamp((t - tOut) / 0.6)));
+      const work = baseAng + 0.35 * Math.sin(t * 0.33) - 0.15;
+      cr.slew.rotation.y = lerp(baseAng + Math.PI, work, turn);
+      const r = jibL * (0.45 + 0.25 * (0.5 + 0.5 * Math.sin(t * 0.55)));
+      cr.trolley.position.z = lerp(2.5, r, turn);
+      const drop = lerp(1.5, 2.0 + (cr.top - W.roofTop - 1.5) * (0.5 + 0.5 * Math.sin(t * 0.8 + 1.0)), turn);
+      cr.rope.scale.y = drop; cr.rope.position.y = -drop / 2;
+      cr.hook.position.y = -drop - 0.15;
+      cr.hook.rotation.y = 0.3 * Math.sin(t * 0.6);
+    });
+  }
+}
+function updateRigs(t) { for (const f of RIGS) f(t); }
+
 // ------------------------------------------------------------------ Kamera
 // Drohnen-Blick schräg von vorne. Am Anfang näher dran (Details), mit wachsendem Haus weiter weg,
 // das Haus sitzt im unteren Teil des Bildes (oben liegen die Karten).
@@ -896,6 +1084,7 @@ window.loadBau = (spec) => {
   if (tl.some(l => l.replace(/[*#^]/g, '').length > 22)) warnings.push('Titelzeile zu lang (max. 22 Zeichen)');
   for (const [k, v] of Object.entries(spec.fakten || {})) if (String(v).length > 110) warnings.push(`Fakt "${k}" zu lang (max. 110 Zeichen)`);
   setupSnow(spec.schneefall ?? W.P.ort === 'winter', 0, W.P.hz, spec.seed || 1);
+  buildRigs(W);
   STATE = W;
   window.seek(0);
   // Cover/Vorschaubild: fertiges Haus am Abend mit Titel
@@ -910,6 +1099,7 @@ window.seek = (t) => {
   if (!W) return;
   updateParts(t);
   updateSnow(t);
+  updateRigs(t);
   setLight(W, t);
   cameraAt(W, t);
   setUI(W, t);

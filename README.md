@@ -4,7 +4,8 @@ Jarvis baut animierte Erklärvideos für Instagram Reels, TikTok und YouTube Sho
 Aus einem Sprechtext mit Szenen-Beschreibung (JSON) entsteht ein fertiges MP4 mit **deutscher Sprecher-Stimme**, Wort-für-Wort-Untertiteln, Notizbuch-Animationen, eigener Musik, Soundeffekten und einem Cover-Bild.
 Alles läuft kostenlos und lokal: Sprecher-Stimme mit Qwen3-TTS (Apache 2.0), Wort-Zeiten mit wav2vec2 (Apache 2.0), Aussprache-Prüfung mit Whisper (MIT), keine Abos, keine API-Kosten.
 
-Kanal-Konzept: **„Was dir keiner erklärt“**, kurze Erklärvideos zu wechselnden Themen (Geld, KI & Tech, Lernen, Kopf, Aktuelles). Welche Themen kommen, entscheiden jede Woche die Zahlen der letzten Videos und aktuelle Trends.
+Kanal-Konzept: **„Was dir keiner erklärt“**, Erklärvideos (mindestens 60 Sekunden) zu wechselnden Themen (Geld, KI & Tech, Lernen, Kopf, Aktuelles). Welche Themen kommen, entscheiden jede Woche die Zahlen der letzten Videos und aktuelle Trends.
+Dazu jeden Abend ein **Bau-Video**: Ein Haus entsteht Stein für Stein in 3D, mit Bagger, Kran, Bau-Fakten und Musik, ohne Stimme. Takt: 3 Videos pro Tag (12, 18 und 21 Uhr).
 
 - **Einrichtung (einmalig):** [`SETUP.md`](SETUP.md)
 - Strategie und Entscheidungs-Regeln: [`content/strategie.md`](content/strategie.md)
@@ -27,7 +28,9 @@ studio/            Video-Studio mit Stimme (aktuell, Anleitung: studio/README.md
   scenes.js          Szenentypen (Vergleich, Kurve, Balken, Liste, Quiz, Mythos …)
   mascot.js          Sprechende Glühbirne (Mund folgt der Stimme)
   icons.js           Handgezeichnete Icons
-  render-woche.sh    Rendert und prüft alle Videos einer Woche
+  render-woche.sh    Rendert und prüft alle Videos einer Woche (Erklär- und Bau-Videos)
+  bau/               Bau-Videos: 3D-Baustelle (bau.js, three.js in vendor/), Karten (bau.html, bau.css)
+  render-bau.js      Bau-Spec → Bilder → Musik + Baustellen-Geräusche → MP4 + Cover
   requirements.txt   Python-Pakete (pip install -r studio/requirements.txt)
 engine/            Alte Engine ohne Stimme (nur noch music.py wird benutzt: Musik und Soundeffekte)
 content/
@@ -37,7 +40,7 @@ content/
   tages-check.md     Anleitung für den täglichen Check (außer mittwochs)
   themen-wuensche.md Themenwünsche aus den Kommentaren (ohne Namen)
   kommentare-log.json beantwortete Kommentare (nur ID und unsere Antwort)
-  woche-01/          10 Studio-Specs + posting.json (Texte, Hashtags, Titel, Uhrzeiten); v1/ = alte Fassungen
+  woche-01/          10 Studio-Specs, 5 Bau-Specs (bau-*.json) + posting.json (Texte, Hashtags, Titel, Uhrzeiten); v1/ = alte Fassungen
   woche-02/          feste Termine der nächsten Woche (z. B. Vorsätze am 30.12.)
   reserve/           Fertige Szenen für Fortsetzungen, wenn ein Bereich gut läuft
 output/
