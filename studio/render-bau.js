@@ -130,7 +130,7 @@ async function main() {
     const part = path.join(tmp, `part${w}.mp4`);
     parts[w] = part;
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps),
+      '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-r', String(fps),
       '-profile:v', 'high', '-level', '4.1', '-g', String(fps * 2), part], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise((res, rej) => ff.on('close', c => (c === 0 ? res() : rej(new Error('ffmpeg Exit ' + c)))));
     for (let f = a; f < b; f++) {
