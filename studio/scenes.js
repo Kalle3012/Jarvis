@@ -25,17 +25,37 @@
   S.hook = {
     mascot: 'hero',
     build(ctx, sc, U) {
-      U.kicker(ctx, sc.kicker === undefined ? 'Was dir keiner erklärt' : sc.kicker, 0);
-      const size = { xl: 118, l: 100, m: 86, s: 74 }[sc.size || 'l'];
+      // Frage aus den Kommentaren: Kärtchen oben statt Kicker, ohne Benutzernamen (Datenschutz)
+      let headTop = 390;
+      if (sc.kommentar) {
+        const card = U.h('div', 'cmt',
+          `<div class="cmt-top"><svg class="cmt-av" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="#E6E8F2" stroke="#1E2140" stroke-width="3"/>` +
+          `<circle cx="26" cy="21" r="8" fill="#9EA3C0"/><path d="M11 43 Q26 27 41 43" fill="#9EA3C0"/></svg>` +
+          `<span>${U.rich(sc.kommentarLabel || 'Frage aus den Kommentaren')}</span></div>` +
+          `<div class="cmt-txt">${U.rich(sc.kommentar)}</div>`);
+        ctx.el.appendChild(card);
+        U.fitBox(card.querySelector('.cmt-txt'), XW - 70, 180, 34);
+        card.dataset.base = 'rotate(-1.5deg)';
+        ctx.A(card, 'pop', 0, 0.35);
+        headTop = card.offsetTop + card.offsetHeight + 46;
+      } else {
+        U.kicker(ctx, sc.kicker === undefined ? 'Was dir keiner erklärt' : sc.kicker, 0);
+      }
+      let size = { xl: 118, l: 100, m: 86, s: 74 }[sc.size || (sc.kommentar ? 'm' : 'l')];
       const head = U.h('div', 'head');
       head.style.fontSize = size + 'px';
       (sc.lines || []).forEach((ln, i) => {
         const l = U.h('span', 'ln', U.rich(ln));
         head.appendChild(l);
       });
-      place(head, X0, 390, XW);
+      place(head, X0, headTop, XW);
       ctx.el.appendChild(head);
       head.querySelectorAll('.ln').forEach(l => U.fit(l, XW, 60));
+      // über dem Maskottchen enden (Glühbirne beginnt bei y ≈ 850)
+      for (let g = 0; g < 20 && headTop + head.offsetHeight > 860 && size > 56; g++) {
+        size -= 4; head.style.fontSize = size + 'px';
+        head.querySelectorAll('.ln').forEach(l => { l.style.fontSize = ''; U.fit(l, XW, 50); });
+      }
       // Zeilen erscheinen sofort, die letzte(n) ggf. mit dem Wort (sc.reveal)
       head.querySelectorAll('.ln').forEach((l, i) => {
         const at = (sc.reveal || {})[i];
@@ -49,6 +69,7 @@
         b.style.background = ctx.pillar.mk;
         ctx.el.appendChild(b);
         b.dataset.base = 'rotate(4deg)';
+        if (sc.kommentar) b.style.top = '226px'; // sitzt dann wie ein Sticker auf der Ecke des Kommentar-Kärtchens
         ctx.A(b, 'pop', 0, 0.35);
       }
       if (sc.icon) {

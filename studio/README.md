@@ -93,7 +93,7 @@ Ein Wort, das es nicht gibt, oder ein Abschnitt, der fehlt, bricht das Rendern m
 
 | Typ | Wofür | Wichtige Felder |
 |---|---|---|
-| `hook` | Einstieg, steht ab Bild 1 | `lines` (2–4 kurze Zeilen), `size` xl/l/m/s, `kicker` (Standard „Was dir keiner erklärt“), `icon`, `iconX/Y` |
+| `hook` | Einstieg, steht ab Bild 1 | `lines` (2–4 kurze Zeilen), `size` xl/l/m/s, `kicker` (Standard „Was dir keiner erklärt“), `icon`, `iconX/Y`, `kommentar` (Zuschauerfrage als Kärtchen oben, ersetzt den Kicker; max. ca. 80 Zeichen, **ohne Benutzernamen**), `kommentarLabel` (Standard „Frage aus den Kommentaren“) |
 | `text` | Aussage | `kicker`, `lines`, `size`, `sub`, `icon`, `at` (je Zeile), `stamp`, `note` |
 | `big` | eine große Zahl | `label`, `value` oder `count` `{from,to,suffix,dur}`, `color` red/green/plain, `sub`, `icon`, `annot` `{text, below:true, at}`. Runterzählen zur Stimme: `count.at` (Start, vorher steht `from`) und `count.until` (Ende = Zielwort) |
 | `versus` | zwei Zettel im Vergleich | `items` `[{name, icon, color, detail, value, suffix, at, valueAt}]`, `valueAt`, `result`, `note` |

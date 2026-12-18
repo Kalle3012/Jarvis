@@ -10,7 +10,9 @@ Kein fester Themen-Kanal, sondern eine **Marke für kurze Erklärvideos**. Welch
 Damit der Kanal trotzdem wiedererkennbar bleibt, bleibt die Verpackung gleich: Notizbuch-Look (Papier, handgezeichnete Icons, Textmarker), die sprechende Glühbirne, die Stimme, der Satz „Was dir keiner erklärt“ und Wort-für-Wort-Untertitel.
 Abwechslung kommt über drei Hebel, damit es nicht nach Standard-Vorlage aussieht:
 - **Farbe und Papier je Bereich:** Geld gelb auf Karo, KI & Tech blau auf Punkten, Lernen grün auf Karo, Tech & Alltag türkis auf Punkten, Kopf pink auf liniert, Aktuell orange auf Karo.
-- **Format je Video:** Vergleich, Rechen-Beispiel, Mythos-Check mit Stempel, Checkliste, Quiz mit Countdown, Experiment, Warnung, Schritt-für-Schritt. Keine zwei gleichen Formate direkt hintereinander.
+- **Format je Video:** Vergleich, Rechen-Beispiel, Mythos-Check mit Stempel, Checkliste, Quiz mit Countdown, Experiment, Warnung, Schritt-für-Schritt, Zuschauerfrage. Keine zwei gleichen Formate direkt hintereinander.
+- **Zuschauerfrage:** Eine echte Frage aus den Kommentaren (`themen-wuensche.md`) wird im Hook als Kommentar-Kärtchen gezeigt (`"kommentar": "…"`, in eigenen Worten gekürzt, nie mit Benutzernamen).
+  Sprechtext beginnt z. B. mit „Jemand hat gefragt: …“. Höchstens 1–2 pro Woche, nur mit echter Frage, nie erfunden. Zeigt allen, dass Kommentare gelesen werden, und bringt neue Kommentare.
 - **Szenen-Mix:** große Zahl, Kurve, Balken, Zettel-Vergleich, Liste, Ablauf, Icons. Jedes Video nutzt mindestens 4 verschiedene Szenentypen.
 
 **Jedes Video hat eine Sprecher-Stimme.** Ein Video ohne Stimme wird nicht gepostet.
