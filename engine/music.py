@@ -157,6 +157,60 @@ def sfx_riser(rng, dur):
     return s * e * 0.22
 
 
+def sfx_scribble(rng, dur):
+    """Stift auf Papier: gefiltertes Rauschen mit unregelmäßigen Strichen."""
+    dur = max(0.15, dur)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    band = fft_filter(rng.standard_normal(n), lo=1600, hi=6500, order=2)
+    k = int(dur * 11) + 3
+    pts = rng.uniform(0.25, 1.0, k)
+    pts[rng.random(k) < 0.3] *= 0.15            # kurze Absetzer
+    am = np.interp(t, np.linspace(0, dur, k), pts)
+    am = fft_filter(am, hi=25)
+    return band * np.clip(am, 0, None) * env(n, 0.02, 0.06) * 0.2
+
+
+def sfx_swipe(rng):
+    """Papier gleitet: weicher, kurzer Luftzug."""
+    d = 0.46
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal(n)
+    lo = fft_filter(noise, lo=250, hi=1800)
+    hi = fft_filter(noise, lo=1800, hi=5000)
+    sw = np.clip(t / d, 0, 1)
+    e = np.sin(np.pi * sw) ** 2.2
+    return (lo * (1 - sw) * 0.9 + hi * sw * 0.5) * e * 0.32
+
+
+def sfx_marker(rng):
+    """Textmarker-Strich: kurzes, helles Wischen."""
+    d = 0.3
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    s = fft_filter(rng.standard_normal(n), lo=2200, hi=5200, order=3)
+    s += 0.25 * np.sin(2 * np.pi * (2900 + 400 * t / d) * t) * fft_filter(rng.standard_normal(n), hi=60)
+    e = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.8
+    return s * e * 0.14
+
+
+def sfx_stamp(rng):
+    """Stempel: dumpfer Schlag + Papier."""
+    d = 0.5
+    t = np.arange(int(d * SR)) / SR
+    f = 70 + 120 * np.exp(-t * 40)
+    thud = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 18)
+    slap = fft_filter(rng.standard_normal(len(t)), lo=300, hi=3500) * np.exp(-t * 45)
+    return (thud * 0.9 + slap * 0.5) * 0.75
+
+
+def sfx_click():
+    d = 0.06
+    t = np.arange(int(d * SR)) / SR
+    return (np.sin(2 * np.pi * 1600 * t) * np.exp(-t * 120) + np.sin(2 * np.pi * 3400 * t) * np.exp(-t * 200) * 0.4) * 0.3
+
+
 # ---------------- Song ----------------
 
 PROGRESSIONS = [
@@ -174,7 +228,7 @@ CHORD = {
 PENTA = [0, 3, 5, 7, 10]
 
 
-def song(dur, seed):
+def song(dur, seed, calm=False):
     rng = np.random.default_rng(seed)
     key = 45 + int(rng.integers(0, 12))          # Grundton (A2..G#3)
     if key > 51:
@@ -266,24 +320,24 @@ def song(dur, seed):
     rev_l = fft_convolve(send, ir_l)[:n]
     rev_r = fft_convolve(send, ir_r)[:n]
 
-    L = drums * 0.62 + pads_l + bass + lead * 0.9 + rev_l * 0.5
-    R = drums * 0.62 + pads_r + bass + lead * 0.75 + rev_r * 0.5
+    dg = 0.36 if calm else 0.62
+    L = drums * dg + pads_l + bass + lead * 0.9 + rev_l * 0.5
+    R = drums * dg + pads_r + bass + lead * 0.75 + rev_r * 0.5
     return np.stack([L, R], axis=1)[: int(dur * SR)], {"bpm": bpm, "key": key}
 
 
-def render(dur, cues, seed):
-    music, info = song(dur, seed)
-    music *= 0.5
+def effects(n, cues, seed):
     rng = np.random.default_rng(seed + 99)
-    fx = np.zeros((len(music), 2))
+    fx = np.zeros((n, 2))
     for c in cues:
         typ, t = c["type"], float(c["t"])
-        if typ == "whoosh":
-            s = sfx_whoosh(rng)
-            t -= 0.28  # Höhepunkt genau beim Szenenwechsel
+        g = float(c.get("gain", 1.0))
+        if typ in ("whoosh", "swipe"):
+            s = sfx_whoosh(rng) * 1.4 if typ == "whoosh" else sfx_swipe(rng)
+            t -= 0.28 if typ == "whoosh" else 0.2  # Höhepunkt genau beim Szenenwechsel
             pan = np.linspace(0.3, 0.7, len(s))
-            for ch, g in ((0, 1 - pan), (1, pan)):
-                tmp = np.zeros(len(music)); add(tmp, s * g * 1.4, t); fx[:, ch] += tmp
+            for ch, gg in ((0, 1 - pan), (1, pan)):
+                tmp = np.zeros(n); add(tmp, s * gg * g, t); fx[:, ch] += tmp
             continue
         if typ == "ding":
             s = sfx_ding()
@@ -295,23 +349,53 @@ def render(dur, cues, seed):
             s = sfx_impact(rng)
         elif typ == "riser":
             s = sfx_riser(rng, float(c.get("dur", 1.5)))
+        elif typ == "scribble":
+            s = sfx_scribble(rng, float(c.get("dur", 0.5)))
+        elif typ == "marker":
+            s = sfx_marker(rng)
+        elif typ == "stamp":
+            s = sfx_stamp(rng)
+        elif typ == "click":
+            s = sfx_click()
         else:
             continue
-        tmp = np.zeros(len(music)); add(tmp, s, t)
+        tmp = np.zeros(n); add(tmp, s * g, t)
         fx[:, 0] += tmp; fx[:, 1] += tmp
-    mix = music + fx * 0.8
+    return fx
+
+
+def finish(mix, fade_out=1.2):
     mix[:, 0] = fft_filter(mix[:, 0], lo=30)
     mix[:, 1] = fft_filter(mix[:, 1], lo=30)
-    # Ein- und Ausblenden
     n = len(mix)
-    fade_in, fade_out = int(0.03 * SR), int(1.2 * SR)
+    fade_in, fo = int(0.03 * SR), int(fade_out * SR)
     mix[:fade_in] *= np.linspace(0, 1, fade_in)[:, None]
-    mix[n - fade_out:] *= np.linspace(1, 0, fade_out)[:, None] ** 1.5
+    mix[n - fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
+    return mix
+
+
+def render(dur, cues, seed):
+    music, info = song(dur, seed)
+    music *= 0.5
+    fx = effects(len(music), cues, seed)
+    mix = finish(music + fx * 0.8)
     # Sanfter Limiter
     mix /= max(1e-9, np.max(np.abs(mix)))
     mix = np.tanh(mix * 1.6) / np.tanh(1.6)
     mix /= max(1e-9, np.max(np.abs(mix))) / 0.89
     return mix, info
+
+
+def render_stems(dur, cues, seed, calm=False):
+    """Musik und Effekte getrennt (für das Studio: Musik wird unter der Stimme abgesenkt)."""
+    music, info = song(dur, seed, calm=calm)
+    music = finish(music)
+    music /= max(1e-9, np.max(np.abs(music)))
+    music = np.tanh(music * 1.4) / np.tanh(1.4)
+    music *= 0.89 / max(1e-9, np.max(np.abs(music)))
+    fx = finish(effects(len(music), cues, seed), fade_out=0.05)
+    fx = np.clip(fx, -0.98, 0.98)
+    return music, fx, info
 
 
 def write_wav(path, data):
@@ -328,10 +412,22 @@ def main():
     ap.add_argument("--dur", type=float, required=True)
     ap.add_argument("--cues", required=True)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out", help="fertige Mischung (Musik + Effekte)")
+    ap.add_argument("--stems", help="Ordner: schreibt music.wav und fx.wav getrennt")
+    ap.add_argument("--calm", action="store_true", help="ruhigere Drums (unter Sprache)")
     a = ap.parse_args()
     with open(a.cues, encoding="utf-8") as f:
         cues = json.load(f)
+    if a.stems:
+        import os
+        os.makedirs(a.stems, exist_ok=True)
+        music, fx, info = render_stems(a.dur, cues, a.seed, calm=a.calm)
+        write_wav(os.path.join(a.stems, "music.wav"), music)
+        write_wav(os.path.join(a.stems, "fx.wav"), fx)
+        print(json.dumps({"stems": a.stems, "dur": a.dur, **info}))
+        return
+    if not a.out:
+        ap.error("--out oder --stems angeben")
     mix, info = render(a.dur, cues, a.seed)
     write_wav(a.out, mix)
     print(json.dumps({"out": a.out, "dur": a.dur, **info}))

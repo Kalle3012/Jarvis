@@ -4,3 +4,5 @@ __pycache__/
 .DS_Store
 /tmp/
 config/buffer.json
+studio/__pycache__/
+output/studio-test/

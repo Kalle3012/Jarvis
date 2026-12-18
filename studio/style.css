@@ -1,0 +1,101 @@
+/* Studio-Look "Notizbuch": warmes Papier, Tinte, Textmarker, Kritzel-Icons. */
+:root {
+  --ink: #1E2140;
+  --ink2: #4A4F7A;
+  --paper: #FBF8F1;
+  --grid: #D2DEEB;
+  --mk: #FFD43B;       /* Textmarker der Rubrik */
+  --fc: #FFE27A;       /* Füllfarbe der Kritzel */
+  --red: #E5484D;
+  --redmk: #FFB4B6;
+  --green: #22A565;
+  --greenmk: #A6EDC2;
+  --boil: none;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+body { font-family: 'Nunito', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+
+/* ---------- Papier ---------- */
+#paper { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; background-color: var(--paper); }
+#paper.karo {
+  background-image: linear-gradient(var(--grid) 2px, transparent 2px), linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+  background-size: 54px 54px;
+}
+#paper.punkte {
+  background-image: radial-gradient(circle, var(--grid) 3.2px, transparent 3.8px);
+  background-size: 48px 48px;
+}
+#paper.liniert {
+  background-image: linear-gradient(transparent 58px, var(--grid) 58px, var(--grid) 60px);
+  background-size: 100% 60px;
+}
+#margin { position: absolute; top: 0; bottom: 0; left: 52px; width: 3px; background: #F2AFAF; display: none; }
+#paper.liniert + #margin { display: block; }
+#grain { position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .55; pointer-events: none; background-repeat: repeat; background-size: 540px 960px; }
+#vignette { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 80% 70% at 50% 42%, rgba(0,0,0,0) 55%, rgba(90,70,40,.13) 100%); }
+
+/* ---------- Ebenen ---------- */
+#layers { position: absolute; inset: 0; }
+.layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; visibility: hidden; will-change: transform, opacity; }
+.abs { position: absolute; }
+
+/* ---------- Schrift ---------- */
+.kicker { position: absolute; left: 70px; top: 292px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 66px;
+  color: var(--ink2); transform: rotate(-2deg); transform-origin: left center; white-space: nowrap; }
+.kicker .ul { position: absolute; left: -6px; right: -10px; bottom: -14px; height: 22px; }
+.title { position: absolute; left: 70px; width: 760px; top: 372px; font-weight: 900; font-size: 64px; line-height: 1.08; letter-spacing: -1px; }
+.head { font-weight: 900; line-height: 1.07; letter-spacing: -1.5px; }
+.head .ln { display: block; white-space: nowrap; }
+.hand { font-family: 'Caveat', cursive; font-weight: 700; color: var(--ink2); }
+.note { position: absolute; left: 70px; width: 860px; font-weight: 700; font-size: 32px; line-height: 1.3; color: #6B7092; }
+.sub { font-weight: 800; font-size: 54px; line-height: 1.22; color: var(--ink2); }
+
+/* Textmarker */
+.mk { background-repeat: no-repeat; background-position: 0 70%;
+  background-size: calc(var(--p, 1) * 100%) 72%;
+  background-image: var(--mkimg);
+  padding: 0 .1em; margin: 0 -.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mk.red { background-image: var(--mkimg-red); color: #B4232A; }
+.mk.green { background-image: var(--mkimg-green); }
+.strike { position: relative; display: inline-block; }
+.strike::after { content: ''; position: absolute; left: -4%; top: 52%; height: .1em; width: 108%; background: var(--red);
+  border-radius: .05em; transform: rotate(-4deg) scaleX(var(--p, 1)); transform-origin: left center; }
+.uline { position: relative; display: inline-block; }
+.uline svg { position: absolute; left: -2%; width: 104%; bottom: -.28em; height: .34em; overflow: visible; }
+
+/* ---------- Kritzel ---------- */
+svg.doodle { overflow: visible; display: block; }
+.doodle .s { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.doodle .s.thin { stroke-width: 5; }
+.doodle .f { fill: var(--fc); stroke: none; transform: translate(7px, 7px); }
+.doodle .f.nooff { transform: none; }
+.doodle .k { fill: var(--ink); stroke: none; }
+.doodle .w { fill: #fff; stroke: none; }
+.ink { filter: var(--boil); }
+
+/* Karten (Zettel mit Klebeband) */
+.card { position: absolute; background: #FFFEFB; border-radius: 10px;
+  box-shadow: 0 2px 0 rgba(30,33,64,.06), 0 14px 30px rgba(60,50,30,.12); }
+.card .tape { position: absolute; top: -22px; left: 50%; width: 150px; height: 44px; margin-left: -75px;
+  background: rgba(255, 236, 170, .78); transform: rotate(-3deg);
+  box-shadow: 0 1px 2px rgba(0,0,0,.06); clip-path: polygon(0 8%, 4% 0, 8% 10%, 13% 0, 100% 4%, 97% 92%, 93% 100%, 88% 90%, 84% 100%, 0 96%); }
+
+/* Untertitel */
+#captions { position: absolute; left: 60px; top: 1236px; width: 880px; height: 200px; pointer-events: none; }
+.cap { position: absolute; left: 0; top: 0; width: 100%; text-align: center; font-weight: 900; font-size: 74px; line-height: 1.16;
+  letter-spacing: -.5px; visibility: hidden; transform-origin: 50% 40%;
+  text-shadow: 0 0 5px var(--paper), 0 0 12px var(--paper), 0 0 22px var(--paper); }
+.cap .cw { display: inline-block; padding: 0 .09em; margin: 0 .03em; border-radius: .22em .4em .25em .38em; }
+.cap .cw.fut { opacity: .34; }
+.cap .cw.now { background-image: var(--mkimg); background-size: 100% 78%; background-position: 0 62%; background-repeat: no-repeat; text-shadow: none; }
+
+/* Maskottchen */
+#mascot { position: absolute; left: 0; top: 0; width: 300px; height: 360px; transform-origin: 150px 180px; pointer-events: none; }
+#mascot svg { overflow: visible; }
+
+/* Marke oben */
+#brand { position: absolute; left: 70px; top: 214px; font-weight: 900; font-size: 30px; letter-spacing: .5px; color: var(--ink2); opacity: 0; }

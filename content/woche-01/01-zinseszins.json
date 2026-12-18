@@ -1,77 +1,84 @@
 {
   "id": "01-zinseszins",
+  "studio": 2,
   "series": "Geld",
+  "format": "Vergleich",
   "seed": 11,
-  "cover": 2.4,
+  "partLabel": "Folge 1",
   "scenes": [
     {
       "type": "hook",
-      "dur": 3.6,
-      "size": "l",
-      "kicker": "Was dir keiner erklärt",
       "lines": [
-        "Beide sparen",
-        "100 € im Monat.",
-        "Lisa hat später",
-        "*272.000 € mehr.*"
-      ]
+        "Gleiche Sparrate.",
+        "Lisa hat am Ende",
+        "*272.000 €* mehr."
+      ],
+      "say": "Lisa und Tom sparen beide 100 € im Monat. Trotzdem hat Lisa am Ende 272.000 € mehr als Tom."
     },
     {
-      "type": "compare",
-      "dur": 6.0,
-      "title": "Der einzige Unterschied:",
+      "type": "versus",
+      "kicker": "Der einzige Unterschied",
+      "say": [
+        "Der einzige Unterschied: Lisa fängt mit 18 an. Tom erst mit 30.",
+        "Beide sparen bis 67, mit 7 % Rendite im Jahr.",
+        "Am Ende hat Lisa rund 472.000 €. Tom nur knapp 200.000."
+      ],
       "items": [
         {
-          "name": "Lisa · startet mit *18*",
-          "initial": "L",
-          "detail": "100 € im Monat bis 67",
+          "name": "Lisa",
+          "icon": "person:a",
+          "color": "#FFE07A",
+          "detail": "startet mit *18*",
           "value": 471865,
-          "color": "#F5B942"
+          "at": "w:Lisa@0"
         },
         {
-          "name": "Tom · startet mit *30*",
-          "initial": "T",
-          "detail": "100 € im Monat bis 67",
+          "name": "Tom",
+          "icon": "person:b",
+          "color": "#B5DCFF",
+          "detail": "startet mit *30*",
           "value": 199625,
-          "color": "#7C8CFF"
+          "at": "w:Tom@0"
         }
       ],
-      "result": "Lisa: *+272.240 €*",
-      "note": "Annahme: 7 % Rendite pro Jahr, z. B. breiter Aktien-ETF. Keine Garantie."
+      "valueAt": 2,
+      "note": "Annahme: 100 € pro Monat bis 67, 7 % pro Jahr (z. B. breiter Aktien-ETF). Keine Garantie."
     },
     {
-      "type": "text",
-      "dur": 3.6,
+      "type": "big",
       "kicker": "Das Verrückte",
-      "lines": [
-        "Lisa zahlt nur",
-        "*14.400 € mehr* ein."
+      "say": [
+        "Das Verrückte: Lisa zahlt nur 14.400 € mehr ein.",
+        "Den ganzen Rest erledigt der Zinseszins."
       ],
-      "sub": "Den Rest erledigt der *Zinseszins*."
+      "label": "Lisa zahlt nur",
+      "count": {
+        "to": 14400,
+        "suffix": " €",
+        "dur": 1.1
+      },
+      "at": "w:14.400",
+      "sub": "mehr ein als Tom.",
+      "annot": {
+        "text": "Den Rest macht\nder Zinseszins!",
+        "below": true,
+        "at": "w:Rest",
+        "size": 76
+      },
+      "icon": "coins"
     },
     {
-      "type": "line",
-      "dur": 5.2,
-      "title": "So wächst Lisas Geld",
+      "type": "chart",
+      "kicker": "So wächst Lisas Geld",
+      "say": [
+        "Denn deine Gewinne bringen selbst wieder Gewinne.",
+        "Am Anfang passiert kaum etwas. Aber am Ende explodiert die Kurve."
+      ],
       "series": [
         {
-          "name": "Depotwert",
-          "color": "#F5B942",
-          "points": [
-            0,
-            10775,
-            28076,
-            55858,
-            100471,
-            172109,
-            287144,
-            471865
-          ]
-        },
-        {
-          "name": "Selbst eingezahlt",
-          "color": "#8C96B8",
+          "name": "selbst eingezahlt",
           "dashed": true,
+          "stroke": "#8C93B5",
           "points": [
             0,
             8400,
@@ -81,10 +88,30 @@
             42000,
             50400,
             58800
+          ]
+        },
+        {
+          "name": "Depotwert",
+          "area": true,
+          "color": "#FFE07A",
+          "points": [
+            0,
+            10714,
+            27918,
+            55544,
+            99906,
+            171141,
+            285530,
+            471865
           ],
-          "labelDy": 100
+          "label": "471.865 €",
+          "labelX": 560,
+          "labelSize": 76
         }
       ],
+      "legend": true,
+      "drawAt": 0.2,
+      "until": "e:explodiert",
       "xlabels": [
         "18",
         "25",
@@ -95,39 +122,45 @@
         "60",
         "67"
       ],
-      "drawStart": 0.5,
-      "drawDur": 2.8
+      "xtitle": "Alter"
     },
     {
-      "type": "counter",
-      "dur": 4.2,
-      "label": "Um aufzuholen, müsste Tom jeden Monat",
-      "to": 236,
-      "suffix": " €",
-      "color": "acc",
-      "sub": "einzahlen – statt 100 €."
+      "type": "big",
+      "kicker": "Und Tom?",
+      "icon": "piggy",
+      "say": "Um das aufzuholen, müsste Tom jeden Monat 236 € sparen. Statt 100.",
+      "label": "Tom müsste jeden Monat",
+      "count": {
+        "from": 100,
+        "to": 236,
+        "suffix": " €",
+        "dur": 1.0
+      },
+      "color": "red",
+      "at": "w:236",
+      "sub": "sparen, statt ~100 €~."
     },
     {
       "type": "text",
-      "dur": 3.4,
+      "kicker": "Merke dir",
       "size": "l",
       "lines": [
         "*Wann* du anfängst,",
         "ist wichtiger als",
         "*wie viel* du sparst."
-      ]
+      ],
+      "say": "Heißt: Wann du anfängst, ist wichtiger als wie viel du sparst."
     },
     {
       "type": "cta",
-      "dur": 3.8,
       "kicker": "Morgen",
       "lines": [
         "Ist das Foto",
         "*echt* oder *KI*?"
       ],
-      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
+      "say": "Folg mir! Morgen: Ist das Foto echt oder KI?",
+      "buttonAt": "w:Folg",
+      "disclaimer": "Keine Anlageberatung. Beispielrechnung, Renditen sind nicht garantiert."
     }
-  ],
-  "accent": "#F5B942",
-  "partLabel": "Folge 1"
+  ]
 }
