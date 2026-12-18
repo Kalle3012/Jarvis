@@ -93,14 +93,14 @@ Ein Wort, das es nicht gibt, oder ein Abschnitt, der fehlt, bricht das Rendern m
 |---|---|---|
 | `hook` | Einstieg, steht ab Bild 1 | `lines` (2–4 kurze Zeilen), `size` xl/l/m/s, `kicker` (Standard „Was dir keiner erklärt“), `icon`, `iconX/Y` |
 | `text` | Aussage | `kicker`, `lines`, `size`, `sub`, `icon`, `at` (je Zeile), `stamp`, `note` |
-| `big` | eine große Zahl | `label`, `value` oder `count` `{from,to,suffix,dur}`, `color` red/green/plain, `sub`, `icon`, `annot` `{text, below:true, at}` |
+| `big` | eine große Zahl | `label`, `value` oder `count` `{from,to,suffix,dur}`, `color` red/green/plain, `sub`, `icon`, `annot` `{text, below:true, at}`. Runterzählen zur Stimme: `count.at` (Start, vorher steht `from`) und `count.until` (Ende = Zielwort) |
 | `versus` | zwei Zettel im Vergleich | `items` `[{name, icon, color, detail, value, suffix, at, valueAt}]`, `valueAt`, `result`, `note` |
 | `chart` | Linien-Diagramm | `series` `[{name, points, dashed, area, color, stroke, label}]`, `legend`, `xlabels`, `xtitle`, `drawAt`, `until` |
 | `bars` | Balken | `items` `[{label, value, text, color, at, valueAt, icon}]` (Balken wächst bei `at`, Zahl erscheint bei `valueAt`), `note` |
 | `list` | 2–4 Punkte nacheinander | `items` `[{icon: "1"/"check"/"cross"/Icon-Name, text, sub, at}]`, `offset` (Abschnitt für Punkt 1) |
 | `flow` | Schritte mit Pfeilen | `steps` `[{icon, text, sub, at, stamp}]` |
 | `icons` | Raster aus Icons | `items` `[{icon, text, at, cross, check}]`, `cols` |
-| `myth` | Mythos + Stempel | `quote`, `stamp` („Falsch“, „Stimmt“ mit `good:true`), `stampAt`, `sub` |
+| `myth` | Mythos + Stempel | `quote`, `stamp` („Falsch“, „Stimmt“ mit `good:true`), `stampAt`, `sub`, `subAt` |
 | `quiz` | Frage, Countdown, Auflösung | `question`, `options`, `correct`, `optAt`, `sub`; Denkpause über `pause` im 1. Abschnitt |
 | `dots` | Korb aus vielen Punkten | `cols`, `rows`, `label`, `failAt` (ein Punkt fällt raus) |
 | `cta` | Schluss | `kicker` („Morgen“ / „Folg für mehr“ / „Teilen hilft“), `lines`, `button`, `buttonAt`, `disclaimer` |
@@ -120,7 +120,8 @@ Die Szenen halten das selbst ein und verkleinern zu lange Texte. Trotzdem jeden 
 
 ## Qualitäts-Check vor dem Einplanen (Pflicht)
 
-1. Kontaktbogen ansehen: nichts abgeschnitten, nichts überlappt, Untertitel lesbar.
+1. Kontaktbogen ansehen: nichts abgeschnitten, nichts überlappt, Untertitel lesbar, kein leeres Bild länger als 2 Sekunden
+   (Grafiken mit `at` auf das erste passende Wort legen, nicht erst auf die Zahl).
 2. `check.py`: Die Stimme wird von einer Spracherkennung abgehört. Abschnitte mit `!!` anhören bzw. umformulieren
    oder ins Lexikon aufnehmen. Ziel: Wortfehler unter 5 %, Mischung (mit Musik) unter 12 %.
 3. Lautheit −14 LUFS (steht in der Ausgabe von `render.js`).

@@ -1,0 +1,84 @@
+{
+  "id": "vorsaetze",
+  "series": "Kopf",
+  "partLabel": "Folge ?",
+  "accent": "#C792EA",
+  "seed": 606,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": [
+        "Dein Vorsatz",
+        "für 2027 soll",
+        "*diesmal* halten?",
+        "Dann *so*:"
+      ]
+    },
+    {
+      "type": "counter",
+      "dur": 4.6,
+      "label": "So lange dauert es im Schnitt, bis etwas zur Gewohnheit wird:",
+      "to": 66,
+      "suffix": " Tage",
+      "color": "acc",
+      "sub": "Nicht 21 – das ist ein Mythos.",
+      "note": "Studie: University College London, 2010 (Spanne: 18 bis 254 Tage)"
+    },
+    {
+      "type": "text",
+      "dur": 4.6,
+      "kicker": "Der Trick: Wenn-Dann-Pläne",
+      "size": "m",
+      "lines": [
+        "Nicht: „mehr Sport“.",
+        "Sondern: *Wenn* ich",
+        "heimkomme, *dann*",
+        "ziehe ich direkt",
+        "Sportsachen an."
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 3.6,
+      "size": "m",
+      "lines": [
+        "Eine Auswertung",
+        "von *94 Studien* zeigt:",
+        "Solche Pläne",
+        "helfen *deutlich*."
+      ]
+    },
+    {
+      "type": "list",
+      "dur": 5.0,
+      "title": "Damit es klappt:",
+      "items": [
+        {
+          "icon": "check",
+          "text": "*Winzig* anfangen: 2 Minuten statt 1 Stunde"
+        },
+        {
+          "icon": "check",
+          "text": "An eine *feste Situation* koppeln"
+        },
+        {
+          "icon": "check",
+          "text": "Einmal ausgelassen? *Egal* – einfach weitermachen"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Morgen",
+      "lines": [
+        "NÄCHSTES THEMA",
+        "HIER EINTRAGEN"
+      ]
+    }
+  ],
+  "_hinweis": "Fester Termin: 30.12.2026 (vor Silvester). partLabel und den Morgen-Teaser (cta.lines) beim Planen von Woche 2 anpassen."
+}

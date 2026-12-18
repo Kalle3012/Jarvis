@@ -1,99 +1,131 @@
 {
-  "id": "03-72er-regel",
+  "id": "72er-regel",
+  "studio": 2,
   "series": "Geld",
+  "format": "Rechen-Trick",
   "seed": 33,
-  "cover": 2.4,
+  "partLabel": "Reserve",
   "scenes": [
     {
       "type": "hook",
-      "dur": 3.6,
-      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Mit *einer* Zahl",
-        "weißt du, wann",
-        "sich dein Geld",
-        "*verdoppelt*."
-      ]
+        "weißt du, wann sich",
+        "dein Geld *verdoppelt*."
+      ],
+      "icon": "coins",
+      "iconX": 90,
+      "iconY": 900,
+      "iconRot": -8,
+      "say": "Mit einer einzigen Zahl weißt du, wann sich dein Geld verdoppelt."
     },
     {
       "type": "text",
-      "dur": 3.8,
       "kicker": "Die 72er-Regel",
       "size": "l",
+      "icon": "percent",
       "lines": [
         "*72* ÷ Zinssatz",
         "= Jahre bis",
         "zum Doppelten"
+      ],
+      "say": [
+        "Das ist die {72er-Regel|Zweiundsiebziger-Regel}: Teile 72 durch deinen Zinssatz.",
+        "Das Ergebnis ist ungefähr die Zahl der Jahre, bis sich dein Geld verdoppelt."
       ]
     },
     {
       "type": "bars",
-      "dur": 5.4,
-      "title": "So lange dauert's bis zum Doppelten:",
+      "kicker": "Bis zum Doppelten",
       "items": [
         {
-          "label": "2 %",
+          "label": "2 %",
           "value": 36,
-          "text": "36 J.",
-          "color": "#FF9F5C"
+          "text": "36 J.",
+          "color": "#FFCC9C",
+          "at": 0,
+          "valueAt": "w:36"
         },
         {
-          "label": "4 %",
+          "label": "4 %",
           "value": 18,
-          "text": "18 J.",
-          "color": "#F5B942"
+          "text": "18 J.",
+          "color": "#FFE07A",
+          "at": 1,
+          "valueAt": "w:18"
         },
         {
-          "label": "7 %",
+          "label": "7 %",
           "value": 10.3,
-          "text": "≈ 10 J.",
-          "color": "#9BE07A"
+          "text": "≈ 10 J.",
+          "color": "#C8EBA0",
+          "at": 2,
+          "valueAt": "w:10"
         },
         {
-          "label": "10 %",
+          "label": "10 %",
           "value": 7.2,
-          "text": "≈ 7 J.",
-          "color": "#3DDC97"
+          "text": "≈ 7 J.",
+          "color": "#B4F0C3",
+          "at": 3,
+          "valueAt": "w:7@3"
         }
       ],
-      "axis": "Zinsen bzw. Rendite pro Jahr",
-      "note": "Faustregel für Zinseszins – keine Garantie für Renditen."
+      "note": "Faustregel. Genau gerechnet: 35, 17,7, 10,2 und 7,3 Jahre.",
+      "say": [
+        "Bei 2 % Zinsen dauert es 36 Jahre.",
+        "Bei 4 % nur noch 18 Jahre.",
+        "Bei 7 % gut 10 Jahre.",
+        "Und bei 10 % nur gut 7 Jahre."
+      ]
     },
     {
       "type": "quiz",
-      "dur": 4.8,
-      "question": "Und bei *8 %*?",
+      "kicker": "Kurzes Quiz",
+      "question": "Und bei *8 %*?",
+      "correct": 1,
       "options": [
         "6 Jahre",
         "9 Jahre",
         "12 Jahre"
       ],
-      "correct": 1,
-      "revealAt": 2.6,
-      "sub": "72 ÷ 8 = *9 Jahre*"
-    },
-    {
-      "type": "text",
-      "dur": 4.2,
-      "kicker": "Klappt auch rückwärts",
-      "lines": [
-        "Bei #3 % Inflation#",
-        "ist dein Geld nach",
-        "*24 Jahren* nur noch",
-        "halb so viel wert."
+      "optAt": [
+        "w:6",
+        "w:9",
+        "w:12"
+      ],
+      "sub": "72 ÷ 8 = *9 Jahre*",
+      "say": [
+        {
+          "t": "Und bei 8 %? 6, 9 oder 12 Jahre?",
+          "pause": 1.6
+        },
+        "Richtig: 9 Jahre. Denn 72 geteilt durch 8 ist 9."
       ]
     },
     {
-      "type": "cta",
-      "dur": 3.8,
-      "kicker": "Morgen",
+      "type": "text",
+      "kicker": "Klappt auch rückwärts",
+      "icon": "chartDown",
       "lines": [
-        "*ETFs* erklärt",
-        "in 30 Sekunden"
+        "Bei #3 % Inflation#",
+        "ist dein Geld nach",
+        "*24 Jahren* nur noch",
+        "halb so viel wert."
       ],
-      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
+      "say": "Und es klappt auch rückwärts: Bei 3 % Inflation ist dein Geld nach 24 Jahren nur noch halb so viel wert."
+    },
+    {
+      "type": "cta",
+      "kicker": "Folg für mehr",
+      "lines": [
+        "Jeden Tag Wissen,",
+        "das dir *keiner*",
+        "*erklärt*."
+      ],
+      "say": "Folg mir für mehr Wissen, das dir keiner erklärt.",
+      "buttonAt": "w:Folg",
+      "disclaimer": "Keine Anlageberatung. Beispielrechnung, Renditen sind nicht garantiert."
     }
-  ],
-  "accent": "#F5B942",
-  "partLabel": "Reserve"
+  ]
 }

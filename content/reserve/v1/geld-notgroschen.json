@@ -1,0 +1,83 @@
+{
+  "id": "06-notgroschen",
+  "series": "Geld",
+  "seed": 66,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": [
+        "Bevor du *1 €*",
+        "investierst,",
+        "brauchst du",
+        "*das hier*."
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 3.8,
+      "kicker": "Der Notgroschen",
+      "size": "l",
+      "lines": [
+        "*3 bis 6*",
+        "Monatsausgaben",
+        "auf Tagesgeld."
+      ]
+    },
+    {
+      "type": "counter",
+      "dur": 4.6,
+      "label": "Beispiel: 1.200 € Ausgaben im Monat. Dein Notgroschen:",
+      "to": 3600,
+      "suffix": " €",
+      "color": "good",
+      "sub": "mindestens – ideal bis *7.200 €*."
+    },
+    {
+      "type": "list",
+      "dur": 4.8,
+      "title": "Wofür?",
+      "items": [
+        {
+          "icon": "check",
+          "text": "Auto oder Handy kaputt"
+        },
+        {
+          "icon": "check",
+          "text": "Jobverlust oder Jobwechsel"
+        },
+        {
+          "icon": "check",
+          "text": "Hohe Nachzahlung, z. B. Nebenkosten"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 4.6,
+      "kicker": "Ohne Notgroschen",
+      "lines": [
+        "musst du im Notfall",
+        "#mit Verlust#",
+        "verkaufen – oder",
+        "in den Dispo."
+      ],
+      "sub": "Dispozinsen liegen oft *über 10 %*."
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Morgen",
+      "lines": [
+        "*1.000 €*",
+        "steuerfrei –",
+        "so geht's"
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
+    }
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Reserve"
+}

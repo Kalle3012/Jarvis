@@ -1,0 +1,99 @@
+{
+  "id": "03-72er-regel",
+  "series": "Geld",
+  "seed": 33,
+  "cover": 2.4,
+  "scenes": [
+    {
+      "type": "hook",
+      "dur": 3.6,
+      "kicker": "Was dir keiner erklärt",
+      "lines": [
+        "Mit *einer* Zahl",
+        "weißt du, wann",
+        "sich dein Geld",
+        "*verdoppelt*."
+      ]
+    },
+    {
+      "type": "text",
+      "dur": 3.8,
+      "kicker": "Die 72er-Regel",
+      "size": "l",
+      "lines": [
+        "*72* ÷ Zinssatz",
+        "= Jahre bis",
+        "zum Doppelten"
+      ]
+    },
+    {
+      "type": "bars",
+      "dur": 5.4,
+      "title": "So lange dauert's bis zum Doppelten:",
+      "items": [
+        {
+          "label": "2 %",
+          "value": 36,
+          "text": "36 J.",
+          "color": "#FF9F5C"
+        },
+        {
+          "label": "4 %",
+          "value": 18,
+          "text": "18 J.",
+          "color": "#F5B942"
+        },
+        {
+          "label": "7 %",
+          "value": 10.3,
+          "text": "≈ 10 J.",
+          "color": "#9BE07A"
+        },
+        {
+          "label": "10 %",
+          "value": 7.2,
+          "text": "≈ 7 J.",
+          "color": "#3DDC97"
+        }
+      ],
+      "axis": "Zinsen bzw. Rendite pro Jahr",
+      "note": "Faustregel für Zinseszins – keine Garantie für Renditen."
+    },
+    {
+      "type": "quiz",
+      "dur": 4.8,
+      "question": "Und bei *8 %*?",
+      "options": [
+        "6 Jahre",
+        "9 Jahre",
+        "12 Jahre"
+      ],
+      "correct": 1,
+      "revealAt": 2.6,
+      "sub": "72 ÷ 8 = *9 Jahre*"
+    },
+    {
+      "type": "text",
+      "dur": 4.2,
+      "kicker": "Klappt auch rückwärts",
+      "lines": [
+        "Bei #3 % Inflation#",
+        "ist dein Geld nach",
+        "*24 Jahren* nur noch",
+        "halb so viel wert."
+      ]
+    },
+    {
+      "type": "cta",
+      "dur": 3.8,
+      "kicker": "Morgen",
+      "lines": [
+        "*ETFs* erklärt",
+        "in 30 Sekunden"
+      ],
+      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
+    }
+  ],
+  "accent": "#F5B942",
+  "partLabel": "Reserve"
+}

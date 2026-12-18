@@ -1,84 +1,119 @@
 {
   "id": "vorsaetze",
+  "studio": 2,
   "series": "Kopf",
-  "partLabel": "Folge ?",
-  "accent": "#C792EA",
+  "format": "Anleitung",
   "seed": 606,
-  "cover": 2.4,
+  "partLabel": "Folge ?",
+  "_hinweis": "Fester Termin: 30.12.2026 (vor Silvester). Beim Planen von Woche 2 Dateinamen mit Nummer vergeben (z. B. 05-vorsaetze.json), partLabel setzen und den CTA bei Bedarf auf einen Morgen-Teaser ändern.",
   "scenes": [
     {
       "type": "hook",
-      "dur": 3.6,
-      "kicker": "Was dir keiner erklärt",
       "lines": [
         "Dein Vorsatz",
         "für 2027 soll",
-        "*diesmal* halten?",
-        "Dann *so*:"
+        "*diesmal* halten?"
+      ],
+      "icon": "target",
+      "iconX": 90,
+      "iconY": 900,
+      "iconRot": -8,
+      "say": "Dein Vorsatz für 2027 soll diesmal wirklich halten? Dann mach es so."
+    },
+    {
+      "type": "big",
+      "kicker": "Erst mal ehrlich",
+      "icon": "calendar",
+      "label": "Bis etwas zur Gewohnheit wird:",
+      "count": {
+        "from": 0,
+        "to": 66,
+        "suffix": " Tage",
+        "dur": 1.2
+      },
+      "at": "w:66",
+      "sub": "Nicht 21. Das ist ein *Mythos*.",
+      "subAt": 1,
+      "note": "Im Schnitt, je nach Person 18 bis 254 Tage. Studie: Lally u. a., University College London, 2010.",
+      "say": [
+        "Bis etwas zur Gewohnheit wird, dauert es im Schnitt 66 Tage.",
+        "Nicht 21, wie oft behauptet wird. Das ist ein Mythos."
       ]
     },
     {
-      "type": "counter",
-      "dur": 4.6,
-      "label": "So lange dauert es im Schnitt, bis etwas zur Gewohnheit wird:",
-      "to": 66,
-      "suffix": " Tage",
-      "color": "acc",
-      "sub": "Nicht 21 – das ist ein Mythos.",
-      "note": "Studie: University College London, 2010 (Spanne: 18 bis 254 Tage)"
-    },
-    {
       "type": "text",
-      "dur": 4.6,
       "kicker": "Der Trick: Wenn-Dann-Pläne",
       "size": "m",
+      "icon": "pencil",
       "lines": [
         "Nicht: „mehr Sport“.",
         "Sondern: *Wenn* ich",
         "heimkomme, *dann*",
         "ziehe ich direkt",
         "Sportsachen an."
+      ],
+      "at": [
+        0,
+        1,
+        1.3,
+        1.6,
+        1.8
+      ],
+      "say": [
+        "Der Trick heißt Wenn-Dann-Plan. Also nicht einfach: mehr Sport.",
+        "Sondern: Wenn ich heimkomme, dann ziehe ich direkt meine Sportsachen an."
       ]
     },
     {
-      "type": "text",
-      "dur": 3.6,
-      "size": "m",
-      "lines": [
-        "Eine Auswertung",
-        "von *94 Studien* zeigt:",
-        "Solche Pläne",
-        "helfen *deutlich*."
-      ]
+      "type": "big",
+      "kicker": "Die Forschung",
+      "icon": "book",
+      "label": "Eine Auswertung von",
+      "value": "94 Studien",
+      "color": "plain",
+      "at": "w:94",
+      "sub": "Solche Pläne helfen *deutlich*.",
+      "subAt": "w:Solche",
+      "note": "Meta-Analyse: Gollwitzer & Sheeran, 2006.",
+      "say": "Eine Auswertung von 94 Studien zeigt: Solche Pläne helfen deutlich."
     },
     {
       "type": "list",
-      "dur": 5.0,
-      "title": "Damit es klappt:",
+      "kicker": "Damit es klappt",
       "items": [
         {
-          "icon": "check",
-          "text": "*Winzig* anfangen: 2 Minuten statt 1 Stunde"
+          "icon": "1",
+          "text": "*Winzig* anfangen",
+          "sub": "2 Minuten statt 1 Stunde"
         },
         {
-          "icon": "check",
-          "text": "An eine *feste Situation* koppeln"
+          "icon": "2",
+          "text": "An eine *feste Situation* koppeln",
+          "sub": "z. B. nach dem Zähneputzen"
         },
         {
-          "icon": "check",
-          "text": "Einmal ausgelassen? *Egal* – einfach weitermachen"
+          "icon": "3",
+          "text": "Mal ausgelassen? *Egal*.",
+          "sub": "Einfach weitermachen"
         }
+      ],
+      "say": [
+        "Damit es klappt:",
+        "Fang winzig an. Zwei Minuten statt einer Stunde.",
+        "Häng es an eine feste Situation, zum Beispiel nach dem Zähneputzen.",
+        "Und wenn du mal einen Tag auslässt: egal. Einfach weitermachen."
       ]
     },
     {
       "type": "cta",
-      "dur": 3.8,
-      "kicker": "Morgen",
+      "kicker": "Folg für mehr",
       "lines": [
-        "NÄCHSTES THEMA",
-        "HIER EINTRAGEN"
-      ]
+        "Jeden Tag Wissen,",
+        "das dir *keiner*",
+        "*erklärt*."
+      ],
+      "say": "Folg mir für mehr Wissen, das dir keiner erklärt. Und guten Rutsch!",
+      "buttonAt": "w:Folg"
     }
-  ],
-  "_hinweis": "Fester Termin: 30.12.2026 (vor Silvester). partLabel und den Morgen-Teaser (cta.lines) beim Planen von Woche 2 anpassen."
+  ]
 }

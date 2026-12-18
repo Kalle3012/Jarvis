@@ -1,83 +1,110 @@
 {
-  "id": "06-notgroschen",
+  "id": "notgroschen",
+  "studio": 2,
   "series": "Geld",
+  "format": "Regel",
   "seed": 66,
-  "cover": 2.4,
+  "partLabel": "Reserve",
   "scenes": [
     {
       "type": "hook",
-      "dur": 3.6,
-      "kicker": "Was dir keiner erklärt",
       "lines": [
-        "Bevor du *1 €*",
-        "investierst,",
-        "brauchst du",
-        "*das hier*."
-      ]
+        "Bevor du *1 €*",
+        "investierst, brauchst",
+        "du *das hier*."
+      ],
+      "icon": "piggy",
+      "iconX": 90,
+      "iconY": 900,
+      "iconRot": -8,
+      "say": "Bevor du auch nur einen Euro investierst, brauchst du das hier."
     },
     {
       "type": "text",
-      "dur": 3.8,
       "kicker": "Der Notgroschen",
       "size": "l",
+      "icon": "shield",
       "lines": [
         "*3 bis 6*",
         "Monatsausgaben",
         "auf Tagesgeld."
+      ],
+      "say": [
+        "Einen Notgroschen.",
+        "Das sind 3 bis 6 Monatsausgaben, sicher auf einem Tagesgeldkonto."
       ]
     },
     {
-      "type": "counter",
-      "dur": 4.6,
-      "label": "Beispiel: 1.200 € Ausgaben im Monat. Dein Notgroschen:",
-      "to": 3600,
-      "suffix": " €",
-      "color": "good",
-      "sub": "mindestens – ideal bis *7.200 €*."
+      "type": "big",
+      "kicker": "Beispiel",
+      "icon": "euro",
+      "label": "1.200 € Ausgaben im Monat:",
+      "count": {
+        "from": 0,
+        "to": 3600,
+        "suffix": " €",
+        "dur": 1.3
+      },
+      "color": "green",
+      "at": "w:3.600",
+      "sub": "mindestens. Ideal bis *7.200 €*.",
+      "subAt": "w:7.200",
+      "say": [
+        "Du gibst 1.200 € im Monat aus? Dann brauchst du mindestens 3.600 €.",
+        "Ideal sind bis zu 7.200 €."
+      ]
     },
     {
-      "type": "list",
-      "dur": 4.8,
-      "title": "Wofür?",
+      "type": "icons",
+      "kicker": "Wofür?",
+      "cols": 3,
       "items": [
         {
-          "icon": "check",
-          "text": "Auto oder Handy kaputt"
+          "icon": "phone",
+          "text": "Handy oder Auto *kaputt*"
         },
         {
-          "icon": "check",
-          "text": "Jobverlust oder Jobwechsel"
+          "icon": "box",
+          "text": "Job *weg*"
         },
         {
-          "icon": "check",
-          "text": "Hohe Nachzahlung, z. B. Nebenkosten"
+          "icon": "paper",
+          "text": "Hohe *Nachzahlung*"
         }
+      ],
+      "say": [
+        "Wofür? Wenn Handy oder Auto kaputtgehen.",
+        "Wenn du deinen Job verlierst.",
+        "Oder eine hohe Nachzahlung kommt."
       ]
     },
     {
       "type": "text",
-      "dur": 4.6,
       "kicker": "Ohne Notgroschen",
+      "icon": "warning",
       "lines": [
         "musst du im Notfall",
         "#mit Verlust#",
-        "verkaufen – oder",
+        "verkaufen oder",
         "in den Dispo."
       ],
-      "sub": "Dispozinsen liegen oft *über 10 %*."
+      "sub": "Dispozinsen liegen oft *über 10 %*.",
+      "say": [
+        "Ohne Notgroschen musst du im Notfall vielleicht mit Verlust verkaufen. Oder du rutschst in den Dispo.",
+        "Und dessen Zinsen liegen oft über 10 %."
+      ]
     },
     {
       "type": "cta",
-      "dur": 3.8,
-      "kicker": "Morgen",
+      "kicker": "Folg für mehr",
       "lines": [
-        "*1.000 €*",
-        "steuerfrei –",
-        "so geht's"
+        "Jeden Tag Wissen,",
+        "das dir *keiner*",
+        "*erklärt*."
       ],
-      "disclaimer": "Keine Anlageberatung. Beispielrechnungen, Renditen sind nicht garantiert."
+      "say": "Folg mir für mehr Wissen, das dir keiner erklärt.",
+      "buttonAt": "w:Folg",
+      "disclaimer": "Keine Anlageberatung. Beispielrechnung, Renditen sind nicht garantiert."
     }
-  ],
-  "accent": "#F5B942",
-  "partLabel": "Reserve"
+  ]
 }
