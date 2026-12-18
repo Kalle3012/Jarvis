@@ -232,8 +232,10 @@
       U.kicker(ctx, sc.kicker, 0.02);
       const items = sc.items || [];
       const cw = 405, gap = 50, top = Y0 + 20;
-      const chH = sc.result ? 560 : 610;
-      const barMax = sc.result ? 90 : 140;
+      // Ergebnis UND Fußnote: Zettel kürzer, damit beides darunter Platz hat (Untertitel ab y=1236)
+      const both = !!(sc.result && sc.note);
+      const chH = both ? 510 : sc.result ? 560 : 610;
+      const barMax = both ? 60 : sc.result ? 90 : 140;
       const maxV = Math.max(...items.map(it => it.value || 0), 1);
       items.forEach((it, i) => {
         const card = U.h('div', 'card');
@@ -279,7 +281,7 @@
       if (sc.result) {
         const r = U.h('div', 'head', U.rich(sc.result));
         Object.assign(r.style, { fontSize: '80px', textAlign: 'center' });
-        place(r, X0, top + chH + 36, XW);
+        place(r, X0, top + chH + (both ? 22 : 36), XW);
         ctx.el.appendChild(r);
         U.fit(r, XW, 44);
         const tr = ctx.T(sc.resultAt, ctx.speechEnd - 0.6);
@@ -287,7 +289,7 @@
         ctx.cue('ding', tr);
         ctx.marks(r, tr + 0.15, { noSync: true });
       }
-      U.note(ctx, sc.note, ctx.T(sc.noteAt, ctx.T(sc.valueAt, 2.0)), top + chH + 28);
+      U.note(ctx, sc.note, ctx.T(sc.noteAt, ctx.T(sc.valueAt, 2.0)), top + chH + (both ? 124 : 28));
     },
   };
 
@@ -581,7 +583,8 @@
       ctx.cue('ding', tReveal + 0.1);
       cards.forEach((c, i) => {
         if (i === ci) { ctx.A(c, 'fn', tReveal, 0.3, { fn: p => { c.style.background = p > 0 ? `color-mix(in srgb, #FFFEFB ${100 - 45 * p}%, var(--greenmk))` : ''; } }); return; }
-        ctx.A(c, 'fn', tReveal, 0.3, { fn: p => { c.style.opacity = (1 - 0.55 * p).toFixed(3); } });
+        // erst ab der Auflösung eingreifen – vorher steuert die Einblend-Animation die Deckkraft
+        ctx.A(c, 'fn', tReveal, 0.3, { fn: p => { if (p > 0) c.style.opacity = (1 - 0.55 * p).toFixed(3); } });
       });
       if (sc.sub) {
         const sb = U.h('div', 'sub', U.rich(sc.sub));

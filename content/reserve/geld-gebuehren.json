@@ -27,7 +27,7 @@
           "color": "#B4F0C3",
           "detail": "*0,2 %* Kosten",
           "value": 226684,
-          "at": "w:ETF",
+          "at": "w:sparst",
           "valueAt": "w:226.684"
         },
         {
@@ -36,7 +36,7 @@
           "color": "#FFB4B6",
           "detail": "*1,5 %* Kosten",
           "value": 178982,
-          "at": "w:Fonds",
+          "at": "w:Monat",
           "valueAt": "w:178.982"
         }
       ],
@@ -110,7 +110,8 @@
         {
           "icon": "check",
           "text": "*TER* = laufende Kosten",
-          "sub": "Je kleiner, desto besser"
+          "sub": "Je kleiner, desto besser",
+          "at": "w:achten"
         },
         {
           "icon": "check",
