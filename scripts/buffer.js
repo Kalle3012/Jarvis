@@ -9,7 +9,8 @@
 //   node scripts/buffer.js delete   woche-01             geplante Posts der Woche wieder löschen
 //   node scripts/buffer.js stats    woche-01             echte Zahlen je Post → content/woche-01/zahlen.json
 //   node scripts/buffer.js kommentare [--tage 7] [--json] offene Kommentare unter unseren Videos zeigen
-//   node scripts/buffer.js antworten datei.json          Antworten senden: [{"id": "...", "text": "..."}]
+//   node scripts/buffer.js antworten datei.json [--dry-run] Antworten senden: [{"id": "...", "text": "..."}]
+//                                                        (max. 20 pro 24 h, keine Links, kein Text 3× in 7 Tagen)
 //
 // Optionen für schedule/delete:
 //   --only 1,3          nur diese Tage (Feld "tag" in posting.json)
@@ -804,13 +805,22 @@ async function cmdAntworten(file, opt) {
   const items = readJson(file);
   const log = loadLog();
   const done = new Set(log.antworten.map((a) => a.id));
+  // Schutz vor Spam-Verdacht: höchstens MAX_PRO_TAG Antworten in 24 h, derselbe Text höchstens 2× in 7 Tagen
+  const MAX_PRO_TAG = Number(opt.max || 20);
+  const now = Date.now();
+  const norm = (t) => t.toLowerCase().replace(/[^a-zäöüß0-9]+/g, ' ').trim();
+  const letzte24 = () => log.antworten.filter((a) => now - Date.parse(a.zeit) < 864e5).length;
+  const benutzt = (t) => log.antworten.filter((a) => now - Date.parse(a.zeit) < 7 * 864e5 && norm(a.text) === norm(t)).length;
   let n = 0;
   for (const a of items) {
     const text = String(a.text || '').trim();
     if (!a.id || !text) continue;
     if (done.has(a.id)) { console.log(`= ${a.id}: schon beantwortet`); continue; }
     if (text.length > 300) { console.log(`✗ ${a.id}: Antwort zu lang (${text.length} Zeichen, max. 300)`); continue; }
-    if (opt['dry-run']) { console.log(`würde antworten auf ${a.id}: ${text}`); continue; }
+    if (/https?:\/\/|www\./i.test(text)) { console.log(`✗ ${a.id}: keine Links in Antworten`); continue; }
+    if (benutzt(text) >= 2) { console.log(`✗ ${a.id}: dieser Text wurde in 7 Tagen schon 2× benutzt – bitte anders formulieren`); continue; }
+    if (letzte24() >= MAX_PRO_TAG) { console.log(`– Tageslimit erreicht (${MAX_PRO_TAG} Antworten in 24 h). Rest morgen.`); break; }
+    if (opt['dry-run']) { log.antworten.push({ id: a.id, text, zeit: new Date().toISOString() }); n++; console.log(`würde antworten auf ${a.id}: ${text}`); continue; } // nur im Speicher
     const r = await gql(`mutation($input: ReplyToEngagementInput!) { replyToEngagement(input: $input) { __typename
         ... on ReplyToEngagementSuccess { engagement { id } } ... on LimitReachedError { message } ... on VoidMutationError { message } } }`,
       { input: { engagementId: a.id, engagementType: 'comment', text } });
@@ -822,7 +832,7 @@ async function cmdAntworten(file, opt) {
     n++;
     console.log(`✓ ${a.id}: beantwortet`);
   }
-  console.log(`${n} Antwort(en) gesendet.`);
+  console.log(opt['dry-run'] ? `${n} Antwort(en) würden gesendet (Probelauf).` : `${n} Antwort(en) gesendet.`);
 }
 
 // ---------------------------------------------------------------- main

@@ -55,12 +55,10 @@ Am besten frische Konten nur für diesen Kanal, damit die Algorithmen das Thema 
 3. Kommt eine Karte **„Netzwerk freigeben: api.buffer.com, uploads.buffer.com“**: auf **Erlauben** tippen.
    Sonst kann Claude Buffer nicht erreichen.
 
-## 4. Statistik verbinden (5 Min., empfohlen)
+## 4. Statistik (nichts zu tun)
 
-Damit Claude jede Woche sieht, was läuft:
-- In claude.ai: **Einstellungen → Konnektoren → Windsor.ai** hinzufügen und dort Instagram, TikTok und YouTube anmelden.
-- Vorher die Preise bei Windsor.ai ansehen. Ist es dir zu teuer, lass es weg. Dann schickst du Claude einmal pro Woche Screenshots der Statistik (Aufrufe, Wiedergabedauer, Teilen, Speichern, Follower). Das reicht auch.
-- Optional: **vidIQ** als Konnektor für Trend-Ideen.
+Claude holt die Zahlen jeder Woche kostenlos direkt aus Buffer (Aufrufe, Likes, Kommentare, Teilen, Speichern, Follower).
+Ein Zusatzdienst wie Windsor.ai ist nicht nötig. Liefert eine Plattform einen Wert nicht, kannst du Claude Screenshots schicken, muss aber nicht.
 
 ## 5. Kurz prüfen (3 Min.)
 
@@ -75,7 +73,7 @@ Dann macht Claude ohne weitere Fragen:
 3. `test`: je Kanal einen Entwurf anlegen und sofort wieder löschen. Es wird nichts veröffentlicht.
 4. Woche 1 einplanen: 10 Videos × 3 Plattformen = 30 Posts (7 um 18 Uhr, 3 Extra-Videos um 12 Uhr).
 5. Nach dem ersten Post (Freitag, kurz nach 18 Uhr) prüfen, ob er auf allen drei Plattformen online ist.
-6. Den wöchentlichen Lauf einrichten: jeden Mittwochabend Zahlen holen, auswerten, Trends prüfen, die nächsten 14 Videos (2 pro Tag) bauen und einplanen, dir einen kurzen Bericht schicken. Sonntags plant ein kurzer Lauf nach, was wegen des Buffer-Limits noch nicht passte.
+6. Den wöchentlichen Lauf einrichten: jeden Mittwochabend Zahlen holen, auswerten, Trends prüfen, die nächsten 14 Videos (2 pro Tag) bauen und einplanen, dir einen kurzen Bericht schicken. Dazu jeden Abend (außer mittwochs) ein kurzer Tages-Check: fehlende Posts nachplanen, Zahlen holen, Kommentare beantworten.
 
 ---
 

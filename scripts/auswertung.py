@@ -10,7 +10,7 @@ Format von zahlen.json (fehlende Werte: weglassen oder null, NIE schätzen):
 {
   "woche": "woche-01",
   "abgerufen": "2026-12-23T19:00:00+01:00",
-  "quelle": "Windsor.ai",
+  "quelle": "Buffer-API",               (schreibt: node scripts/buffer.js stats woche-01)
   "videos": [
     {
       "video": "01-zinseszins", "bereich": "Geld", "gepostet": "2026-12-18T18:00:00+01:00",

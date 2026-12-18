@@ -14,7 +14,8 @@ Ab Woche 2 gibt es **2 Videos pro Tag (14 pro Woche)**: um 12:00 und um 18:00 Uh
 | woche-03 | 01.–07.01.2027 | 01.01.: 14:00 + 19:00 · sonst 12:00 + 18:00 |
 | ab woche-04 | Fr–Do | 12:00 + 18:00 |
 
-**Buffer-Limit:** Der kostenlose Plan erlaubt höchstens 10 geplante Posts pro Kanal. Darum plant der Mittwochs-Lauf die ersten Tage ein, und ein kurzer **Sonntags-Lauf** plant den Rest nach (`buffer.js schedule` ist dafür gebaut: Was nicht passt, wird als „übersprungen“ gemeldet und beim nächsten Lauf ergänzt).
+**Buffer-Limit:** Der kostenlose Plan erlaubt höchstens 10 geplante Posts pro Kanal. Darum plant der Mittwochs-Lauf die ersten Tage ein, und der **Tages-Check** (jeden Abend außer mittwochs, `tages-check.md`) füllt die frei gewordenen Plätze auf (`buffer.js schedule` ist dafür gebaut: Was nicht passt, wird als „übersprungen“ gemeldet und beim nächsten Lauf ergänzt).
+Der Tages-Check holt auch die Zahlen und beantwortet Kommentare. Mittwochs übernimmt der Wochen-Lauf das (Schritt 0 bis 1b).
 
 Alle Befehle laufen im Repo-Ordner. `scripts/buffer.js` braucht keinen Schlüssel im Code: Der Netzwerk-Proxy der Cloud-Umgebung setzt ihn ein.
 
@@ -31,11 +32,25 @@ node scripts/buffer.js status woche-XX      # XX = laufende Woche
 
 ## 1. Zahlen holen
 
-- Für jedes Video der **laufenden und der vorigen Woche** pro Plattform (Instagram, TikTok, YouTube) erfassen:
-  Aufrufe, Durchschauquote (oder Ø Wiedergabedauer in Sekunden), Likes, Kommentare, Teilen, Speichern, neue Follower.
-- Quelle: Windsor.ai-Konnektor. Ist er nicht verbunden: Buffer-Statistik oder Screenshots, die der Nutzer geschickt hat.
-- Speichern in `content/woche-XX/zahlen.json`. Das Format steht oben in `scripts/auswertung.py`.
+Die Zahlen kommen kostenlos direkt aus Buffer (kein Zusatzdienst nötig):
+
+```bash
+node scripts/buffer.js stats woche-(XX-1)   # vorige Woche (Nachzügler, jetzt endgültig)
+node scripts/buffer.js stats woche-XX       # laufende Woche (Zwischenstand)
+```
+
+- Schreibt je Woche `content/woche-XX/zahlen.json` im Format von `scripts/auswertung.py`: pro Video und Plattform
+  Aufrufe, Likes, Kommentare, Teilen, Speichern, neue Follower, Reichweite, Ø Wiedergabe (falls Buffer sie liefert), Link zum Post.
+- Nur gesendete Posts zählen. Ist noch keiner gesendet, schreibt das Skript nichts.
+- Liefert eine Plattform einen Wert nicht (z. B. Ø Wiedergabe), fehlt er einfach. Die Rohdaten stehen im Feld `roh`.
+  Hat der Nutzer Screenshots geschickt, fehlende Werte daraus von Hand ergänzen.
 - **Fehlende Werte weglassen, nie schätzen oder erfinden.** Im Bericht sagen, was fehlt.
+- `zahlen.json` beider Wochen committen.
+
+## 1b. Kommentare beantworten und Wünsche sammeln
+
+Genau wie im Tages-Check, Schritt 3 und 4 (`content/tages-check.md`): offene Kommentare holen, nach den Regeln dort antworten,
+Themenwünsche in `content/themen-wuensche.md` eintragen, gemeldete Fehler prüfen (`content/fehler-log.md`).
 
 ## 2. Auswerten
 
@@ -59,6 +74,8 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 - Mix laut `auswertung.json` → `vorschlag_naechste_woche`: ca. 7 Gewinner-Fortsetzungen, 4 Trends, 3 Experimente.
 - Die Uhrzeit mit den besseren Zahlen (Tabelle „Uhrzeiten“ in der Auswertung) bekommt die stärksten Themen. Erst ab 3 Videos pro Uhrzeit ernst nehmen.
 - Regeln aus der Auswertung umsetzen: Top 2 bekommen eine Fortsetzung, schwache Hooks einen neuen Versuch, Ausreißer eine 3-teilige Serie.
+- `content/themen-wuensche.md` lesen: Passt ein Wunsch (oft gewünscht, seriös erklärbar), wird er eines der Videos. Im Post-Text dann „Ihr habt gefragt: …“, Status auf `geplant woche-YY` setzen.
+- `content/fehler-log.md` lesen (falls vorhanden): Derselbe Fehler darf nicht noch einmal passieren.
 - **Jede Woche eine 3-teilige Serie** an drei Tagen hintereinander um 18 Uhr (Regeln in `strategie.md` → Serien; Spec-Feld `"teil": "Teil 1/3"`).
 - Fertige Videos aus `content/reserve/` nutzen, wenn ihr Bereich gerade läuft (alle schon im Studio-Format mit Sprechtext): Datei nach `content/woche-YY/0N-name.json` verschieben, `id` gleich dem Dateinamen setzen, `partLabel` und CTA anpassen. Der Ordner `v1/` enthält nur alte Fassungen ohne Stimme, nicht benutzen.
 - Feste Termine beachten (siehe Tabelle oben). `content/woche-02/fix-vorsaetze.json` ist fertig (Studio-Format): umbenennen in `0N-vorsaetze.json`, `id` anpassen, in `posting.json` auf den 30.12., 18:00 legen.
@@ -98,7 +115,7 @@ Die alte Engine (`engine/render.js`, ohne Stimme) wird nicht mehr benutzt.
    ```
    - Videos werden direkt zu Buffer hochgeladen. Klappt das nicht, nimmt das Skript automatisch die öffentliche GitHub-URL (darum vorher pushen).
    - Lehnt Buffer ein einzelnes Feld ab, entfernt das Skript nur dieses Feld und versucht es erneut.
-   - Kostenloser Plan: max. 10 geplante Posts pro Kanal. Was nicht passt, wird als „übersprungen“ gemeldet und vom Sonntags-Lauf nachgeplant. Das ist normal und kein Fehler.
+   - Kostenloser Plan: max. 10 geplante Posts pro Kanal. Was nicht passt, wird als „übersprungen“ gemeldet und vom Tages-Check nachgeplant. Das ist normal und kein Fehler.
 4. `content/woche-YY/buffer-status.json` committen und pushen.
 
 ## 7. Bericht an den Nutzer
