@@ -20,9 +20,9 @@
     "akzent": "holz"
   },
   "fakten": {
-    "mauern0": "Ziegel sind gebrannter *Ton*, gebrannt bei rund *1.000 °C*.",
-    "dach": "Ein Satteldach hat meist *30 bis 45 Grad* Neigung.",
-    "pool": "Ein Pool mit *6 × 3 Metern* fasst rund *25.000 Liter* Wasser."
+    "mauern0": "Ziegel werden aus *Ton* gemacht und bei rund *1.000 °C* gebrannt.",
+    "dach": "Ein Satteldach ist meist *30 bis 50 Grad* steil.",
+    "pool": "Ein Pool mit *6 × 3 m* und 1,40 m Tiefe fasst rund *25.000 Liter*."
   },
   "ende": {
     "kicker": "Folg für mehr",

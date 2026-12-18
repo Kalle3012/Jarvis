@@ -19,9 +19,9 @@
     "akzent": "holz"
   },
   "fakten": {
-    "fundament": "Beton braucht rund *28 Tage*, bis er seine volle Festigkeit hat.",
+    "fundament": "Beton erreicht seine geplante Festigkeit erst nach rund *28 Tagen*.",
     "mauern0": "Kalksandstein besteht nur aus *Kalk, Sand und Wasser*.",
-    "attika": "Ein Flachdach ist nie ganz flach: Es braucht meist *2 % Gefälle*, damit Regen abläuft."
+    "attika": "Ein Flachdach hat meist rund *2 % Gefälle*, damit Regen abläuft."
   },
   "ende": {
     "kicker": "Folg für mehr",

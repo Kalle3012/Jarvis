@@ -135,6 +135,27 @@ function updateSnow(t) {
   snowMesh.instanceMatrix.needsUpdate = true;
 }
 
+// Spiegelungen: Fenster, Pool und Metall spiegeln einen Himmel (einmal berechnet, ändert die übrige Beleuchtung nicht)
+const ENV = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 128);
+  gr.addColorStop(0, '#6fa6dc'); gr.addColorStop(0.42, '#bcd8ef'); gr.addColorStop(0.5, '#eef2ee');
+  gr.addColorStop(0.52, '#8a8f80'); gr.addColorStop(1, '#5d6450');
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 128);
+  // ein paar helle Wolken, damit Glas lebendig wirkt
+  x.fillStyle = 'rgba(255,255,255,0.55)';
+  for (const [cx, cy, r] of [[40, 30, 14], [56, 34, 11], [150, 24, 16], [170, 28, 12], [215, 40, 10]]) { x.beginPath(); x.ellipse(cx, cy, r * 1.8, r * 0.7, 0, 0, 7); x.fill(); }
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const env = pm.fromEquirectangular(tex).texture;
+  pm.dispose();
+  return env;
+})();
+for (const m of [...GLASS, NWIN, POOL, MATS.water, MATS.metal]) { m.envMap = ENV; m.envMapIntensity = 0.9; m.needsUpdate = true; }
+
 // ------------------------------------------------------------------ Bauteile
 // Jedes Teil: { g, m, pos[x,y,z] (Mitte), size[sx,sy,sz], rot[x,y,z], color, t0, dur, anim, out, outDur, drop }
 let PARTS = [];
@@ -775,7 +796,7 @@ const RIGMAT = {
   yellow: new THREE.MeshStandardMaterial({ color: '#f2b705', roughness: 0.5, metalness: 0.15 }),
   dark: new THREE.MeshStandardMaterial({ color: '#2a2c30', roughness: 0.8 }),
   steel: new THREE.MeshStandardMaterial({ color: '#8d9399', roughness: 0.45, metalness: 0.5 }),
-  glass: new THREE.MeshStandardMaterial({ color: '#7f9db0', roughness: 0.1, metalness: 0.3 }),
+  glass: new THREE.MeshStandardMaterial({ color: '#7f9db0', roughness: 0.1, metalness: 0.3, envMap: ENV, envMapIntensity: 0.9 }),
   white: new THREE.MeshStandardMaterial({ color: '#eef0f2', roughness: 0.6 }),
   concrete: new THREE.MeshStandardMaterial({ color: '#a9a59c', roughness: 0.9 }),
   cable: new THREE.MeshStandardMaterial({ color: '#222', roughness: 0.6 }),
@@ -953,6 +974,68 @@ function buildRigs(W) {
     });
   }
 }
+// Bauarbeiter: laufen ihre Runde ums Haus (Baulücke: im Vorgarten), mit Helm und Warnweste, einer trägt einen Stein
+function makeWorker(vest, helmet, carry) {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: '#d9a77f', roughness: 0.7 });
+  const pants = new THREE.MeshStandardMaterial({ color: '#2c3e66', roughness: 0.8 });
+  const vestM = new THREE.MeshStandardMaterial({ color: vest, roughness: 0.6 });
+  const helmM = new THREE.MeshStandardMaterial({ color: helmet, roughness: 0.4 });
+  const legs = [-1, 1].map(sx => { const h = new THREE.Group(); h.position.set(sx * 0.1, 0.86, 0); g.add(h); rbox(h, pants, [0.15, 0.82, 0.17], [0, -0.41, 0]); rbox(h, RIGMAT.dark, [0.16, 0.1, 0.26], [0, -0.82, -0.04]); return h; });
+  rbox(g, pants, [0.36, 0.2, 0.22], [0, 0.92, 0]);
+  rbox(g, vestM, [0.42, 0.56, 0.25], [0, 1.28, 0]);
+  rbox(g, RIGMAT.white, [0.43, 0.05, 0.26], [0, 1.2, 0]);
+  rbox(g, RIGMAT.white, [0.43, 0.05, 0.26], [0, 1.36, 0]);
+  const arms = [-1, 1].map(sx => { const h = new THREE.Group(); h.position.set(sx * 0.27, 1.5, 0); g.add(h); rbox(h, pants, [0.11, 0.56, 0.12], [0, -0.28, 0]); rbox(h, skin, [0.1, 0.1, 0.1], [0, -0.6, 0]); return h; });
+  const head = new THREE.Mesh(GEO.sphere, skin); head.scale.setScalar(0.24); head.position.y = 1.7; head.castShadow = true; g.add(head);
+  const helm = new THREE.Mesh(GEO.sphere, helmM); helm.scale.set(0.3, 0.17, 0.3); helm.position.y = 1.79; helm.castShadow = true; g.add(helm);
+  rbox(g, helmM, [0.3, 0.02, 0.36], [0, 1.73, -0.04]);
+  let stone = null;
+  if (carry) stone = rbox(g, new THREE.MeshStandardMaterial({ color: carry, roughness: 0.9 }), [0.36, 0.22, 0.24], [0, 1.0, -0.32]);
+  scene.add(g);
+  return { g, legs, arms, stone };
+}
+function buildWorkers(W) {
+  const { P, steps } = W;
+  const S = id => steps.find(s => s.id === id);
+  const fun = S('fundament'), gar = S('garten');
+  if (!fun || !gar || W.spec.arbeiter === false) return;
+  const luecke = P.ort === 'luecke';
+  // Rundweg (geschlossenes Rechteck)
+  let pts;
+  if (luecke) {
+    const z0 = P.zF + 0.75, z1 = P.PD / 2 - 0.45, x0 = -P.W / 2 + 0.45, x1 = P.W / 2 - 0.45;
+    pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+  } else {
+    const m = 1.1, x0 = -P.W / 2 - m, x1 = P.W / 2 + m, z0 = P.zB - m, z1 = P.zF + m;
+    pts = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]];
+  }
+  const seg = pts.map((p, i) => { const q = pts[(i + 1) % pts.length]; return { p, q, len: Math.hypot(q[0] - p[0], q[1] - p[1]) }; });
+  const L = seg.reduce((a, b) => a + b.len, 0);
+  const at = d => { d = ((d % L) + L) % L; for (const sg of seg) { if (d <= sg.len) { const k = d / sg.len; return { x: lerp(sg.p[0], sg.q[0], k), z: lerp(sg.p[1], sg.q[1], k), dx: sg.q[0] - sg.p[0], dz: sg.q[1] - sg.p[1] }; } d -= sg.len; } return { x: pts[0][0], z: pts[0][1], dx: 1, dz: 0 }; };
+  const crew = [
+    { w: makeWorker('#ff7a1a', '#f4f4f0', P.wallCol), v: 1.0, off: 0 },
+    { w: makeWorker('#e8ff3a', '#f2b705', null), v: 1.25, off: L * 0.5 },
+  ];
+  const t0 = fun.t0 + 0.6, t1 = gar.t0 + 0.4;
+  RIGS.push(t => {
+    for (const c of crew) {
+      const k = Math.min(eOut(clamp((t - t0) / 0.35)), 1 - eInOut(clamp((t - t1) / 0.35)));
+      c.w.g.visible = k > 0.001;
+      if (!c.w.g.visible) continue;
+      const d = c.off + (t - t0) * c.v;
+      const a = at(d);
+      c.w.g.position.set(a.x, 0.05, a.z);
+      c.w.g.rotation.y = Math.atan2(-a.dx, -a.dz);       // Blickrichtung = Laufrichtung (Modell schaut nach -z)
+      c.w.g.scale.setScalar(k);
+      const ph = d * 4.4;
+      c.w.legs[0].rotation.x = 0.55 * Math.sin(ph); c.w.legs[1].rotation.x = -0.55 * Math.sin(ph);
+      if (c.w.stone) { c.w.arms[0].rotation.x = c.w.arms[1].rotation.x = 1.15; }
+      else { c.w.arms[0].rotation.x = -0.45 * Math.sin(ph); c.w.arms[1].rotation.x = 0.45 * Math.sin(ph); }
+      c.w.g.position.y = 0.05 + 0.03 * Math.abs(Math.sin(ph));
+    }
+  });
+}
 function updateRigs(t) { for (const f of RIGS) f(t); }
 
 // ------------------------------------------------------------------ Kamera
@@ -1085,6 +1168,7 @@ window.loadBau = (spec) => {
   for (const [k, v] of Object.entries(spec.fakten || {})) if (String(v).length > 110) warnings.push(`Fakt "${k}" zu lang (max. 110 Zeichen)`);
   setupSnow(spec.schneefall ?? W.P.ort === 'winter', 0, W.P.hz, spec.seed || 1);
   buildRigs(W);
+  buildWorkers(W);
   STATE = W;
   window.seek(0);
   // Cover/Vorschaubild: fertiges Haus am Abend mit Titel
