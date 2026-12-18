@@ -581,9 +581,10 @@ async function cmdTest() {
   if (cfg.problems.length) { for (const p of cfg.problems) console.log('  ! ' + p); }
   const services = SERVICES.filter((s) => cfg.channels[s]);
   if (!services.length) throw new Stop('Keine Kanäle verbunden – erst Instagram, TikTok und YouTube in Buffer verbinden.');
-  // Testvideo: das erste vorhandene Video der jüngsten Woche
-  const weeks = fs.readdirSync(path.join(ROOT, 'output')).filter((d) => d.startsWith('woche-')).sort();
-  const wk = weeks[weeks.length - 1];
+  // Testvideo: das erste vorhandene Video der jüngsten Woche, die noch Videos hat (fertige Wochen werden aufgeräumt)
+  const weeks = fs.readdirSync(path.join(ROOT, 'output')).filter((d) => d.startsWith('woche-')).sort().reverse();
+  const wk = weeks.find((w) => fs.readdirSync(path.join(ROOT, 'output', w)).some((f) => f.endsWith('.mp4')));
+  if (!wk) throw new Stop('Kein Video im Ordner output/ gefunden – für den Test wird ein fertiges MP4 gebraucht.');
   const vid = fs.readdirSync(path.join(ROOT, 'output', wk)).find((f) => f.endsWith('.mp4'));
   const file = path.join(ROOT, 'output', wk, vid);
   let asset, how;
@@ -661,8 +662,8 @@ async function cmdSchedule(woche, opt) {
   for (const it of s.items) {
     if (days && !days.includes(it.tag)) continue;
     const label = `Tag ${it.tag} ${berlin(it.dueAt, s.tz)} ${it.video}`;
-    if (!fs.existsSync(path.join(ROOT, it.videoRel))) { console.log(`✗ ${label}: Video fehlt (${it.videoRel})`); summary.fehler++; continue; }
     if (Date.parse(it.dueAt) < Date.now() + MIN_LEAD_MS) { console.log(`– ${label}: Zeitpunkt ist vorbei, übersprungen`); summary.uebersprungen++; continue; }
+    if (!fs.existsSync(path.join(ROOT, it.videoRel))) { console.log(`✗ ${label}: Video fehlt (${it.videoRel})`); summary.fehler++; continue; }
     for (const svc of active) {
       if (Array.isArray(it.plattformen) && !it.plattformen.map((x) => ALIAS[x] || x).includes(svc)) continue;
       const key = `${postKey(it)}:${svc}`;

@@ -38,7 +38,8 @@ content/
   woche-02/          feste Termine der nächsten Woche (z. B. Vorsätze am 30.12.)
   reserve/           Fertige Szenen für Fortsetzungen, wenn ein Bereich gut läuft
 output/
-  woche-01/          Fertige Videos (.mp4), Cover (.jpg)
+  woche-01/          Fertige Videos (.mp4), Cover (.jpg). Nach einer abgeschlossenen Woche werden die MP4s aus dem
+                     Arbeitsstand entfernt (bleiben in der Git-Historie und auf den Plattformen), damit das Repo klein bleibt.
   profil/            Profilbild und YouTube-Banner
 scripts/
   buffer.js          Plant über Buffer (Instagram, TikTok, YouTube), holt Zahlen, beantwortet Kommentare

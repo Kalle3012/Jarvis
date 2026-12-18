@@ -73,7 +73,19 @@ Wie geantwortet wird:
 - Gleiches Thema noch einmal gewünscht: die Zahl erhöhen.
 - Der Mittwochs-Lauf baut pro Woche ein Wunsch-Video ein, wenn ein Wunsch gut passt. Im Text steht dann „Ihr habt gefragt: …“.
 
-## 5. Abschluss
+## 5. Aufräumen (nur freitags)
+
+Die MP4s einer **abgeschlossenen Woche** werden aus dem Arbeitsstand entfernt, damit das Repo für die automatischen Läufe klein bleibt
+(jede Woche bringt ca. 350 MB Videos mit). Die Videos bleiben in der Git-Historie, in Buffer und auf den Plattformen. Cover-Bilder und `*.info.json` bleiben.
+
+Bedingung: Die Woche ist vorbei (ihr Donnerstag liegt zurück) und `status` zeigt nur noch `sent` (oder Fehler, die nicht mehr nachgeholt werden).
+
+```bash
+git rm -q output/woche-(XX-1)/*.mp4
+git commit -m "Videos von woche-(XX-1) nach Veröffentlichung aus dem Arbeitsstand entfernt (bleiben in der Historie)"
+```
+
+## 6. Abschluss
 
 - Committen und pushen (Branch `claude/upbeat-ptolemy-sm8se1`): `buffer-status.json`, `zahlen.json`, `kommentare-log.json`, `themen-wuensche.md`, ggf. `fehler-log.md`.
   Wurde der Push abgelehnt, weil gleichzeitig ein anderer Lauf gepusht hat: `git pull --no-rebase`, dann erneut pushen.

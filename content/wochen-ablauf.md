@@ -32,6 +32,8 @@ node scripts/buffer.js status woche-XX      # XX = laufende Woche
   (`node scripts/buffer.js schedule woche-XX --start <Freitag> --only <Tag>`). Doppelte Posts entstehen dabei nicht.
 - Liegt ein Termin schon in der Vergangenheit, nicht nachholen. Im Bericht erwähnen.
 - `buffer.js check` meldet getrennte Kanäle oder eine pausierte Warteschlange: im Bericht klar sagen, was der Nutzer in Buffer tun muss.
+- Repo-Größe prüfen: `gh api repos/Kalle3012/Jarvis --jq .size` (in KB). Über 4.000.000 (4 GB): im Bericht melden und eine Lösung vorschlagen
+  (GitHub empfiehlt Repos unter 5 GB; die MP4s fertiger Wochen räumt der Tages-Check freitags aus dem Arbeitsstand).
 
 ## 1. Zahlen holen
 
