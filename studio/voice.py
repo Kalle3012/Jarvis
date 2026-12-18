@@ -43,7 +43,7 @@ MODEL_NAME = "vits-piper-de_DE-thorsten-high"
 MODEL_URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/{MODEL_NAME}.tar.bz2"
 MODEL_DIR = os.path.join(CACHE, "tts", MODEL_NAME)
 ALIGN_MODEL = os.path.join(MODEL_DIR, "thorsten-align.onnx")
-VOICE_VERSION = "v1"  # bei Änderungen an Lexikon/Zahlen hochzählen -> Cache neu
+VOICE_VERSION = "v2"  # bei Änderungen an Lexikon/Zahlen hochzählen -> Cache neu
 
 # Standard-Sprechweise (zügig, aber deutlich)
 DEFAULTS = {"length_scale": 0.9, "noise_scale": 0.667, "noise_w_scale": 0.8}
@@ -335,6 +335,43 @@ def _cache_key(say, opts):
     return hashlib.sha1(raw.encode()).hexdigest()[:20]
 
 
+_ASR = None
+
+
+def _asr():
+    """Spracherkennung für die Auswahl der deutlichsten Aufnahme (falls verfügbar)."""
+    global _ASR
+    if _ASR is None:
+        try:
+            import check
+            _ASR = (check, check.asr_bereit())
+        except Exception as e:  # ohne Erkennung: einfach eine Aufnahme
+            _log("Hinweis: keine Spracherkennung für die Auswahl (" + str(e)[:80] + ")")
+            _ASR = False
+    return _ASR
+
+
+def synth_best(say, opts=None, takes=None):
+    """Spricht den Abschnitt mehrmals (die Stimme variiert leicht) und nimmt die
+    Aufnahme, die die Spracherkennung am besten versteht."""
+    takes = int(os.environ.get("JARVIS_VOICE_TAKES", "3")) if takes is None else takes
+    asr = _asr() if takes > 1 else False
+    best = None
+    for k in range(max(1, takes)):
+        audio, sr, words, info = synth(say, opts)
+        if not asr:
+            return audio, sr, words, dict(info, takes=1)
+        chk, rec = asr
+        audio = (np.clip(audio, -1, 1) * 32767).astype("<i2").astype(np.float32) / 32767  # wie im Cache
+        heard = chk.hoeren(rec, chk.to16k(audio, sr))
+        wer, diffs = chk.vergleich(say, heard)
+        if best is None or wer < best[0] - 1e-9:
+            best = (wer, (audio, sr, words, dict(info, takes=k + 1, asr_wer=round(wer, 3), heard=heard, diffs=diffs)))
+        if wer == 0:
+            break
+    return best[1]
+
+
 def synth_cached(say, opts=None):
     d = os.path.join(CACHE, "voice")
     os.makedirs(d, exist_ok=True)
@@ -347,7 +384,7 @@ def synth_cached(say, opts=None):
         with open(jpath, encoding="utf-8") as f:
             meta = json.load(f)
         return audio, sr, meta["words"], meta["info"]
-    audio, sr, words, info = synth(say, opts)
+    audio, sr, words, info = synth_best(say, opts)
     write_wav(wpath, audio, sr)
     with open(jpath, "w", encoding="utf-8") as f:
         json.dump({"words": words, "info": info}, f, ensure_ascii=False)

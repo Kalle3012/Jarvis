@@ -149,7 +149,15 @@
       }
       ctx.el.appendChild(wrap);
       U.fit(val, XW, 80);
-      const iconH = sc.icon ? (sc.iconSize || 220) : 0;
+      let iconH = sc.icon ? (sc.iconSize || 220) : 0;
+      // Alles muss in die Inhaltszone passen (darunter liegen die Untertitel)
+      const avail = (sc.note ? Y1 - 80 : Y1) - Y0;
+      let guard = 0;
+      while (wrap.offsetHeight + (iconH ? iconH - 10 : 0) > avail && guard++ < 40) {
+        if (iconH > 150) iconH -= 20;
+        else { const fs = parseFloat(val.style.fontSize); if (fs <= 110) break; val.style.fontSize = (fs - 10) + 'px'; }
+      }
+      if (wrap.offsetHeight + (iconH ? iconH - 10 : 0) > avail) U.warn(`Szene ${ctx.i + 1}: Inhalt zu hoch für die Inhaltszone`);
       centerBlock(wrap, Y0 + (iconH ? iconH - 10 : 0), sc.note ? Y1 - 80 : Y1);
       const t0 = ctx.T(sc.at, 0.1);
       if (wrap._label) ctx.A(wrap._label, 'up', ctx.T(sc.labelAt, 0.05), 0.4, { dist: 24 });
@@ -259,7 +267,7 @@
         ctx.cue('ding', tr);
         ctx.marks(r, tr + 0.15, { noSync: true });
       }
-      U.note(ctx, sc.note, ctx.T(sc.noteAt, 1.2), top + chH + 28);
+      U.note(ctx, sc.note, ctx.T(sc.noteAt, ctx.T(sc.valueAt, 2.0)), top + chH + 28);
     },
   };
 

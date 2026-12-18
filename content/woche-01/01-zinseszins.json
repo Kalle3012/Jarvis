@@ -46,9 +46,9 @@
     },
     {
       "type": "big",
-      "kicker": "Das Verrückte",
+      "kicker": "Das Irre",
       "say": [
-        "Das Verrückte: Lisa zahlt nur 14.400 € mehr ein.",
+        "Das Irre: Lisa zahlt nur 14.400 € mehr ein.",
         "Den ganzen Rest erledigt der Zinseszins."
       ],
       "label": "Lisa zahlt nur",
@@ -71,7 +71,7 @@
       "type": "chart",
       "kicker": "So wächst Lisas Geld",
       "say": [
-        "Denn deine Gewinne bringen selbst wieder Gewinne.",
+        "Der Trick: Deine Gewinne bringen selbst wieder Gewinne.",
         "Am Anfang passiert kaum etwas. Aber am Ende explodiert die Kurve."
       ],
       "series": [

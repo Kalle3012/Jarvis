@@ -339,7 +339,7 @@
         const flush = () => { if (cur.length) caps.push({ words: cur }); cur = []; len = 0; };
         words.forEach((w, k) => {
           const L = w.text.length;
-          if (cur.length && (len + 1 + L > 22 || cur.length >= 5)) flush();
+          if (cur.length && (len + 1 + L > 20 || cur.length >= 5)) flush();
           cur.push(w); len += (len ? 1 : 0) + L;
           const next = words[k + 1];
           if (/[.!?:;]["“”]?$/.test(w.text)) flush();

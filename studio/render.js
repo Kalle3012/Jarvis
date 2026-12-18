@@ -151,7 +151,7 @@ async function main() {
   const voice = path.join(tmp, 'voice.wav'), music = path.join(tmp, 'music.wav'), fx = path.join(tmp, 'fx.wav');
   const mv = measure(voice), mm = measure(music);
   const VOICE_TARGET = -16;                           // Sprache
-  const MUSIC_UNDER = Number(spec.musicUnder || 17);  // Musik so viele dB unter der Stimme (vor dem Ducking)
+  const MUSIC_UNDER = Number(spec.musicUnder || 14);  // Musik so viele dB unter der Stimme (vor dem Ducking)
   const gV = VOICE_TARGET - mv.I;
   const gM = VOICE_TARGET - MUSIC_UNDER - mm.I;
   const gF = Number(spec.fxGain || -8);
