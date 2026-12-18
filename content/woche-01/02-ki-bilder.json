@@ -59,6 +59,30 @@
       ]
     },
     {
+      "type": "icons",
+      "kicker": "Auch verdächtig",
+      "cols": 3,
+      "items": [
+        {
+          "icon": "person:a",
+          "text": "Haut wie *Plastik*"
+        },
+        {
+          "icon": "image",
+          "text": "*Hintergrund* verschwimmt"
+        },
+        {
+          "icon": "eye",
+          "text": "*Spiegelungen* passen nicht"
+        }
+      ],
+      "say": [
+        "Auch verdächtig: Haut, die so glatt aussieht wie Plastik.",
+        "Ein Hintergrund, in dem Menschen und Dinge verschwimmen.",
+        "Und Spiegelungen, zum Beispiel in Augen oder Fenstern, die nicht zusammenpassen."
+      ]
+    },
+    {
       "type": "flow",
       "kicker": "4. Der stärkste Check",
       "steps": [
@@ -80,7 +104,7 @@
       "say": [
         "Viertens, und das ist der stärkste Check: Prüf die Quelle. Wer hat das Bild zuerst gepostet?",
         "Mach eine Bilder-Rückwärtssuche, zum Beispiel mit Google Lens.",
-        "Und achte auf KI-Hinweise in der App."
+        "Und achte auf KI-Hinweise in der App. Instagram und TikTok kennzeichnen manche KI-Bilder."
       ]
     },
     {
@@ -91,7 +115,12 @@
         "Erst *prüfen*,",
         "dann teilen."
       ],
-      "say": "Merke dir: Erst prüfen, dann teilen."
+      "say": [
+        "Merke dir: Erst prüfen, dann teilen.",
+        "Denn ein falsches Bild ist schneller verbreitet als korrigiert.",
+        "Und im Zweifel: lieber nicht teilen."
+      ],
+      "sub": "Ein falsches Bild ist schneller *verbreitet* als korrigiert."
     },
     {
       "type": "cta",

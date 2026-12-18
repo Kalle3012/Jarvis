@@ -84,6 +84,23 @@
       ]
     },
     {
+      "type": "text",
+      "kicker": "Sogar Profis",
+      "size": "l",
+      "lines": [
+        "Selbst *Makler*",
+        "fallen darauf",
+        "rein."
+      ],
+      "icon": "house",
+      "sub": "Höherer Angebotspreis, höhere Schätzung. Die meisten bestritten den Einfluss.",
+      "note": "Northcraft & Neale (1987): Immobilienmakler schätzten dasselbe Haus je nach angegebenem Listenpreis unterschiedlich",
+      "say": [
+        "Und sogar Profis fallen darauf rein: In einem Versuch schätzten Immobilienmakler dasselbe Haus teurer, wenn der angegebene Preis höher war.",
+        "Die meisten sagten hinterher, der Preis habe sie gar nicht beeinflusst."
+      ]
+    },
+    {
       "type": "list",
       "kicker": "So nutzen Shops das",
       "items": [

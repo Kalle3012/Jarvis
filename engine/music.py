@@ -211,6 +211,99 @@ def sfx_click():
     return (np.sin(2 * np.pi * 1600 * t) * np.exp(-t * 120) + np.sin(2 * np.pi * 3400 * t) * np.exp(-t * 200) * 0.4) * 0.3
 
 
+# ---- Baustellen-Geräusche (für das Bau-Video-Format) ----
+
+def sfx_swish(rng):
+    """Kurzer Luftzug, z. B. wenn ein Busch verschwindet."""
+    d = 0.32
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    s = fft_filter(rng.standard_normal(n), lo=900 + rng.uniform(-200, 300), hi=4200, order=2)
+    e = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.6
+    return s * e * 0.22
+
+
+def sfx_rumble(rng, dur):
+    """Bagger: tiefes Motorbrummen mit leichtem Rütteln."""
+    dur = max(0.5, dur)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    f0 = 46 + 6 * np.sin(2 * np.pi * 0.35 * t)
+    motor = np.sin(2 * np.pi * np.cumsum(f0) / SR)
+    motor += 0.5 * np.sin(2 * np.pi * np.cumsum(f0 * 2.0) / SR)
+    motor *= 0.75 + 0.25 * np.sin(2 * np.pi * 11 * t)          # Zylinder-Takt
+    grit = fft_filter(rng.standard_normal(n), lo=120, hi=900) * 0.35
+    am = fft_filter(rng.uniform(0.4, 1.0, n), hi=3)
+    s = (motor * 0.55 + grit * am) * env(n, 0.4, 0.6)
+    return s * 0.5
+
+
+def sfx_pour(rng, dur):
+    """Beton fließt: dichtes, weiches Rauschen mit Blubbern."""
+    dur = max(0.5, dur)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    body = fft_filter(rng.standard_normal(n), lo=150, hi=1400, order=2)
+    k = int(dur * 9)
+    bub = np.zeros(n)
+    for _ in range(k):
+        i = int(rng.uniform(0, n - 4000))
+        bd = int(0.05 * SR)
+        tt = np.arange(bd) / SR
+        f = rng.uniform(160, 380)
+        bub[i:i + bd] += np.sin(2 * np.pi * f * tt * (1 + 3 * tt)) * np.exp(-tt * 60)
+    return (body * 0.6 + bub * 0.25) * env(n, 0.3, 0.5) * 0.4
+
+
+def sfx_clack(rng):
+    """Stein auf Stein: kurzer, harter Klick mit etwas Körper."""
+    d = 0.12
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    f = rng.uniform(900, 1500)
+    s = np.sin(2 * np.pi * f * t) * np.exp(-t * 70) * 0.6
+    s += np.sin(2 * np.pi * f * 2.4 * t) * np.exp(-t * 110) * 0.25
+    s += fft_filter(rng.standard_normal(n), lo=1500, hi=7000) * np.exp(-t * 150) * 0.5
+    return s * 0.35
+
+
+def sfx_thud(rng):
+    """Schweres Teil setzt auf: dumpfer Schlag."""
+    d = 0.45
+    n = int(d * SR)
+    t = np.arange(n) / SR
+    f = 55 + 90 * np.exp(-t * 30)
+    s = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 11)
+    s += fft_filter(rng.standard_normal(n), lo=200, hi=1800) * np.exp(-t * 40) * 0.35
+    return s * 0.6
+
+
+def sfx_knock(rng):
+    """Hammer auf Holz: zwei schnelle, trockene Schläge."""
+    d = 0.32
+    n = int(d * SR)
+    out = np.zeros(n)
+    for off in (0.0, 0.13):
+        i = int(off * SR)
+        m = n - i
+        t = np.arange(m) / SR
+        f = rng.uniform(380, 520)
+        hit = np.sin(2 * np.pi * f * t) * np.exp(-t * 55)
+        hit += fft_filter(rng.standard_normal(m), lo=800, hi=4000) * np.exp(-t * 120) * 0.6
+        out[i:] += hit * (1.0 if off == 0 else 0.7)
+    return out * 0.4
+
+
+def sfx_spray(rng, dur):
+    """Putzmaschine / Sprühen: gleichmäßiges Zischen, leicht pulsierend."""
+    dur = max(0.4, dur)
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    s = fft_filter(rng.standard_normal(n), lo=2500, hi=9000, order=2)
+    am = 0.7 + 0.3 * np.sin(2 * np.pi * 1.4 * t)
+    return s * am * env(n, 0.25, 0.4) * 0.12
+
+
 # ---------------- Song ----------------
 
 PROGRESSIONS = [
@@ -357,7 +450,22 @@ def effects(n, cues, seed):
             s = sfx_stamp(rng)
         elif typ == "click":
             s = sfx_click()
+        elif typ == "swish":
+            s = sfx_swish(rng)
+        elif typ == "rumble":
+            s = sfx_rumble(rng, float(c.get("dur", 2.0)))
+        elif typ == "pour":
+            s = sfx_pour(rng, float(c.get("dur", 2.0)))
+        elif typ == "clack":
+            s = sfx_clack(rng)
+        elif typ == "thud":
+            s = sfx_thud(rng)
+        elif typ == "knock":
+            s = sfx_knock(rng)
+        elif typ == "spray":
+            s = sfx_spray(rng, float(c.get("dur", 2.0)))
         else:
+            print(f"Warnung: unbekannter Effekt {typ!r} übersprungen", file=__import__("sys").stderr)
             continue
         tmp = np.zeros(n); add(tmp, s * g, t)
         fx[:, 0] += tmp; fx[:, 1] += tmp

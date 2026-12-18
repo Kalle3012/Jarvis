@@ -1,0 +1,33 @@
+{
+  "id": "bau-03-winter",
+  "studio": "bau",
+  "seed": 21,
+  "ort": "winter",
+  "titel": [
+    "Ein Haus bauen,",
+    "*mitten im Winter*"
+  ],
+  "untertitel": "Stein für Stein, bei Frost.",
+  "haus": {
+    "breite": 7,
+    "tiefe": 8,
+    "geschosse": 2,
+    "dach": "sattel",
+    "wand": "block",
+    "fassade": "holz",
+    "fenster": "gross",
+    "akzent": "anthrazit"
+  },
+  "fakten": {
+    "fundament": "Unter *5 °C* braucht frischer Beton Schutz, sonst härtet er schlecht aus.",
+    "dachstuhl": "Der Dachstuhl ist meist aus *Fichtenholz*.",
+    "fenster": "Neue Fenster haben heute meist *3 Scheiben* gegen Kälte."
+  },
+  "ende": {
+    "kicker": "Folg für mehr",
+    "lines": [
+      "Morgen:",
+      "*3 Etagen* auf 6 Metern."
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "bau-01-luecke",
+  "studio": "bau",
+  "seed": 3,
+  "ort": "luecke",
+  "titel": [
+    "Ein Haus in die",
+    "*schmalste* Lücke"
+  ],
+  "untertitel": "4,5 Meter breit. Stein für Stein.",
+  "haus": {
+    "breite": 4.5,
+    "tiefe": 9,
+    "geschosse": 2,
+    "dach": "flach",
+    "wand": "block",
+    "fassade": "weiss",
+    "fenster": "gross",
+    "akzent": "holz"
+  },
+  "fakten": {
+    "fundament": "Beton braucht rund *28 Tage*, bis er seine volle Festigkeit hat.",
+    "mauern0": "Kalksandstein besteht nur aus *Kalk, Sand und Wasser*.",
+    "attika": "Ein Flachdach ist nie ganz flach: Es braucht meist *2 % Gefälle*, damit Regen abläuft."
+  },
+  "ende": {
+    "kicker": "Folg für mehr",
+    "lines": [
+      "Morgen:",
+      "Bungalow *mit Pool*."
+    ]
+  }
+}

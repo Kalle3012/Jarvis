@@ -20,6 +20,21 @@
     },
     {
       "type": "text",
+      "kicker": "ETF heißt",
+      "size": "l",
+      "lines": [
+        "Exchange",
+        "Traded *Fund*"
+      ],
+      "icon": "chartUp",
+      "sub": "Ein *Fonds*, den du an der Börse kaufen kannst.",
+      "say": [
+        "ETF steht für Exchange Traded Fund.",
+        "Also ein Fonds, den du ganz normal an der Börse kaufen kannst."
+      ]
+    },
+    {
+      "type": "text",
       "kicker": "Stell dir vor",
       "lines": [
         "Du kaufst die Aktie",
@@ -90,6 +105,21 @@
       "say": [
         "Aber ehrlich: Die Kurse schwanken, auch mal heftig.",
         "ETFs sind für viele Jahre gedacht, nicht für schnelles Geld."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Gut zu wissen",
+      "size": "l",
+      "lines": [
+        "Breit heißt nicht:",
+        "überall *gleich viel*."
+      ],
+      "icon": "scale",
+      "sub": "Im MSCI World sind mehr als die Hälfte *US-Firmen*.",
+      "say": [
+        "Und gut zu wissen: Breit heißt nicht überall gleich viel.",
+        "Im MSCI World sind zum Beispiel mehr als die Hälfte Firmen aus den USA."
       ]
     },
     {

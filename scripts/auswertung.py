@@ -168,7 +168,7 @@ def main():
     ap.add_argument("--mit", action="append", default=[], help="weitere Woche(n), deren Videos mitbewertet werden")
     ap.add_argument("--datei", help="andere zahlen.json (zum Testen)")
     ap.add_argument("--ausgabe", help="anderer Ausgabeordner (zum Testen)")
-    ap.add_argument("--plaetze", type=int, default=14, help="Videos pro Woche (Standard 14 = 2 pro Tag)")
+    ap.add_argument("--plaetze", type=int, default=14, help="Erklär-Videos pro Woche (Standard 14 = 2 pro Tag; Bau-Videos kommen dazu)")
     a = ap.parse_args()
 
     quellen = [Path(a.datei)] if a.datei else [ROOT / "content" / a.woche / "zahlen.json"]
@@ -189,6 +189,16 @@ def main():
         print(f"Keine Zahlen gefunden ({', '.join(fehlend) or 'leer'}). Nichts auszuwerten.", file=sys.stderr)
         return 2
     jetzt = abgerufen or datetime.now(timezone.utc)
+    # Bau-Videos (ohne Stimme, eigenes Format) bekommen eine eigene Rangliste,
+    # damit sie die Regeln für die Erklär-Videos nicht verzerren.
+    bau_alle = [v for v in videos if ist_bau(v)]
+    videos = [v for v in videos if not ist_bau(v)]
+    for v in bau_alle:
+        g = zeit(v.get("gepostet"))
+        v["alter_h"] = round((jetzt - g).total_seconds() / 3600, 1) if g else None
+        v["reif"] = v["alter_h"] is not None and v["alter_h"] >= REIFE_STUNDEN
+    if not videos:
+        print("Nur Bau-Videos mit Zahlen, keine Erklär-Videos.", file=sys.stderr)
 
     # nur Videos mit Aufrufen bewerten; Reife bestimmen
     for v in videos:
@@ -196,7 +206,7 @@ def main():
         v["alter_h"] = round((jetzt - g).total_seconds() / 3600, 1) if g else None
         v["reif"] = v["alter_h"] is not None and v["alter_h"] >= REIFE_STUNDEN
     mit_zahlen = [v for v in videos if kennzahlen(v)["aufrufe"]]
-    ohne_zahlen = [v["video"] for v in videos if v not in mit_zahlen]
+    ohne_zahlen = [v["video"] for v in videos + bau_alle if not kennzahlen(v)["aufrufe"]]
     reif = [v for v in mit_zahlen if v["reif"]]
     # Rangliste aus reifen Videos; sind es weniger als 3, alle nehmen (als vorläufig markiert)
     gruppe = reif if len(reif) >= 3 else mit_zahlen
@@ -267,12 +277,14 @@ def main():
             slots.setdefault(g.astimezone(BERLIN).strftime("%H:%M"), []).append(v["punkte"])
     uhrzeiten = {k: {"schnitt": round(statistics.fmean(p), 1), "videos": len(p)} for k, p in sorted(slots.items())}
 
+    bau = bau_auswertung(bau_alle, mit_zahlen)
+
     ergebnis = {
         "woche": a.woche,
         "abgerufen": jetzt.isoformat(),
         "quellen": sorted(quelle_namen),
         "vorlaeufig": vorlaeufig,
-        "gesamt_aufrufe": int(sum(v["k"]["aufrufe"] or 0 for v in mit_zahlen)),
+        "gesamt_aufrufe": int(sum(v["k"]["aufrufe"] or 0 for v in mit_zahlen) + sum(x["aufrufe"] for x in bau["rangliste"])),
         "vergleichswerte": {k: (round(x, 3) if x else None) for k, x in basis.items()},
         "rangliste": [eintrag(v) for v in rang],
         "nachzuegler": [eintrag(v) for v in nachzuegler],
@@ -285,6 +297,7 @@ def main():
         "entscheidungen": entscheidungen,
         "uhrzeiten": uhrzeiten,
         "vorschlag_naechste_woche": {"plaetze": a.plaetze, "gewinner": gewinner_plaetze, "trends": n_trend, "experiment": n_exp},
+        "bau": bau,
     }
     ziel = Path(a.ausgabe) if a.ausgabe else ROOT / "content" / a.woche
     ziel.mkdir(parents=True, exist_ok=True)
@@ -292,6 +305,43 @@ def main():
     (ziel / "auswertung.md").write_text(bericht(ergebnis))
     print(bericht(ergebnis))
     return 0
+
+
+def ist_bau(v):
+    return (v.get("bereich") or "").strip().lower() == "bau" or str(v.get("video", "")).startswith("bau-")
+
+
+def bau_auswertung(bau_alle, erklaer):
+    """Eigene Rangliste der Bau-Videos (100 = mittleres Bau-Video) und Vergleich der Formate."""
+    mit = [v for v in bau_alle if kennzahlen(v)["aufrufe"]]
+    if not mit:
+        return {"rangliste": [], "vergleich": None, "empfehlung": None}
+    reif = [v for v in mit if v["reif"]]
+    gruppe = reif if len(reif) >= 2 else mit
+    bewerte(gruppe)
+    rang = sorted([v for v in gruppe if v["punkte"] is not None], key=lambda v: v["punkte"], reverse=True)
+
+    def med(vs, key):
+        w = [v["k"][key] for v in vs if v["k"][key] is not None]
+        return statistics.median(w) if w else None
+
+    vergleich = {
+        "bau": {"videos": len(gruppe), "aufrufe_median": med(gruppe, "aufrufe"), "durchschau_median": med(gruppe, "durchschau"),
+                "follower_pro_1000_median": med(gruppe, "follower")},
+        "erklaer": {"videos": len(erklaer), "aufrufe_median": med(erklaer, "aufrufe"), "durchschau_median": med(erklaer, "durchschau"),
+                    "follower_pro_1000_median": med(erklaer, "follower")},
+    }
+    empfehlung = None
+    ba, ea = vergleich["bau"]["aufrufe_median"], vergleich["erklaer"]["aufrufe_median"]
+    if ba and ea and len(gruppe) >= 3 and len(erklaer) >= 3:
+        if ba > 2 * ea:
+            empfehlung = f"Bau-Videos laufen klar besser ({ba / ea:.1f}× Aufrufe): YouTube bekommt das Bau-Video, ein zweites Bau-Video pro Tag testen."
+        elif ba < 0.5 * ea:
+            empfehlung = f"Bau-Videos laufen klar schlechter ({ba / ea:.1f}× Aufrufe): Titel und Hook der Bau-Videos ändern, nach 3 Wochen ohne Besserung auf 3 pro Woche reduzieren."
+        else:
+            empfehlung = "Beide Formate ähnlich: Takt beibehalten."
+    return {"rangliste": [eintrag(v) for v in rang], "vergleich": vergleich, "empfehlung": empfehlung,
+            "top": rang[0]["video"] if rang else None, "flop": rang[-1]["video"] if len(rang) >= 3 else None}
 
 
 def bewerte_einzeln(v, basis):
@@ -387,8 +437,22 @@ def bericht(e):
         if min(u["videos"] for u in e["uhrzeiten"].values()) < 3:
             out.append("")
             out.append("Noch zu wenige Videos pro Uhrzeit für ein sicheres Urteil.")
+    b = e.get("bau") or {}
+    if b.get("rangliste"):
+        out += ["", "## Bau-Videos (eigene Rangliste)", "", "Punkte: 100 = so gut wie das mittlere Bau-Video.", "",
+                "| # | Video | Punkte | Aufrufe | Durchschau | Teilen+Speichern /1.000 | Follower /1.000 |", "|---|---|---|---|---|---|---|"]
+        for i, v in enumerate(b["rangliste"], 1):
+            out.append(f"| {i} | {v['video']} | {z(v['punkte'])}{'' if v['vollstaendig'] else '*'} | {tsd(v['aufrufe'])} | {pz(v['durchschau'])} | {z(v['teilen_speichern_pro_1000'])} | {z(v['follower_pro_1000'])} |")
+        vg = b.get("vergleich") or {}
+        if vg:
+            out += ["", "| Format | Videos | Aufrufe (Median) | Durchschau (Median) | Follower /1.000 (Median) |", "|---|---|---|---|---|"]
+            for name, key in (("Erklär-Video", "erklaer"), ("Bau-Video", "bau")):
+                x = vg[key]
+                out.append(f"| {name} | {x['videos']} | {tsd(x['aufrufe_median'] or 0)} | {pz(x['durchschau_median'])} | {z(x['follower_pro_1000_median'])} |")
+        if b.get("empfehlung"):
+            out += ["", f"**Formate:** {b['empfehlung']}"]
     vs = e["vorschlag_naechste_woche"]
-    out += ["", f"## Vorschlag für die nächsten {vs.get('plaetze', 7)} Videos", ""]
+    out += ["", f"## Vorschlag für die nächsten {vs.get('plaetze', 7)} Erklär-Videos", ""]
     out.append("- **Gewinner (≈50 %):** " + (", ".join(f"{n}× {b}" for b, n in vs["gewinner"].items()) or "–"))
     out.append(f"- **Trends (≈30 %):** {vs['trends']} Videos zu aktuellen Themen, passend zu einem Bereich")
     out.append(f"- **Experimente (≈20 %):** {vs['experiment']} Videos mit neuem Bereich, Format oder Hook-Typ")

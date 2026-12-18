@@ -57,6 +57,22 @@
     },
     {
       "type": "text",
+      "kicker": "Beispiel",
+      "size": "l",
+      "lines": [
+        "Warum ist der",
+        "Himmel *blau*?"
+      ],
+      "icon": "sun",
+      "sub": "Blaues Licht wird in der Luft viel *stärker gestreut* als rotes.",
+      "say": [
+        "Ein Beispiel: Warum ist der Himmel blau?",
+        "Sonnenlicht enthält alle Farben. Blaues Licht wird in der Luft viel stärker gestreut als rotes. Darum kommt es von überall auf dich zu.",
+        "Kurz, einfach, ohne Fachwort: Genau so geht die Feynman-Methode."
+      ]
+    },
+    {
+      "type": "text",
       "kicker": "Der wichtigste Teil",
       "lines": [
         "Wo du *stockst*,",
@@ -101,7 +117,10 @@
         "das dir *keiner*",
         "*erklärt*."
       ],
-      "say": "Folg mir für mehr Wissen, das dir keiner erklärt.",
+      "say": [
+        "Probier es heute mit deinem nächsten Lernthema aus.",
+        "Und folg mir für mehr Wissen, das dir keiner erklärt."
+      ],
       "buttonAt": "w:Folg"
     }
   ]

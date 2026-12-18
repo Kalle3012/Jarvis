@@ -1,0 +1,33 @@
+{
+  "id": "bau-04-stadthaus",
+  "studio": "bau",
+  "seed": 7,
+  "ort": "luecke",
+  "titel": [
+    "*3 Etagen*",
+    "auf 6 Metern"
+  ],
+  "untertitel": "Ein schmales Stadthaus für die Baulücke.",
+  "haus": {
+    "breite": 6,
+    "tiefe": 10,
+    "geschosse": 3,
+    "dach": "flach",
+    "wand": "block",
+    "fassade": "anthrazit",
+    "fenster": "gross",
+    "akzent": "holz"
+  },
+  "fakten": {
+    "decke0": "Eine Betondecke im Wohnhaus ist meist *18 bis 25 cm* dick.",
+    "mauern2": "Pro Etage wächst das Haus um rund *3 Meter*.",
+    "fassade": "Dunkle Fassaden werden in der Sonne *deutlich heißer* als helle."
+  },
+  "ende": {
+    "kicker": "Folg für mehr",
+    "lines": [
+      "Morgen:",
+      "ein *Tiny House*."
+    ]
+  }
+}

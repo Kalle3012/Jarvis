@@ -97,6 +97,30 @@
       ]
     },
     {
+      "type": "list",
+      "kicker": "Danach",
+      "items": [
+        {
+          "icon": "cross",
+          "text": "Nummer *blockieren*"
+        },
+        {
+          "icon": "trash",
+          "text": "Nachricht *löschen*"
+        },
+        {
+          "icon": "warning",
+          "text": "Optional: bei der *Bundesnetzagentur* melden"
+        }
+      ],
+      "say": [
+        "Übrigens: Die Masche heißt Smishing, also Phishing per SMS. Und danach?",
+        "Nummer blockieren.",
+        "Nachricht löschen.",
+        "Und wenn du willst, meldest du die Nummer bei der Bundesnetzagentur. Achtung: Die gleiche Masche gibt es auch per WhatsApp und E-Mail."
+      ]
+    },
+    {
       "type": "cta",
       "kicker": "Teilen hilft",
       "lines": [

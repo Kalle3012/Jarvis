@@ -15,7 +15,10 @@ Abwechslung kommt über drei Hebel, damit es nicht nach Standard-Vorlage aussieh
   Sprechtext beginnt z. B. mit „Jemand hat gefragt: …“. Höchstens 1–2 pro Woche, nur mit echter Frage, nie erfunden. Zeigt allen, dass Kommentare gelesen werden, und bringt neue Kommentare.
 - **Szenen-Mix:** große Zahl, Kurve, Balken, Zettel-Vergleich, Liste, Ablauf, Icons. Jedes Video nutzt mindestens 4 verschiedene Szenentypen.
 
-**Jedes Video hat eine Sprecher-Stimme.** Ein Video ohne Stimme wird nicht gepostet.
+**Jedes Erklär-Video hat eine Sprecher-Stimme.** Ein Erklär-Video ohne Stimme wird nicht gepostet.
+Einzige Ausnahme ist das Format **Bau-Video** (siehe unten): Es kommt bewusst ohne Stimme aus, mit Musik und Baustellen-Geräuschen.
+
+**Jedes Video ist mindestens 60 Sekunden lang** (seit 18.12.2026). Längere Videos zählen auf den Plattformen mehr (z. B. TikTok-Vergütung erst ab 1 Minute), und 60 s geben Platz für echte Inhalte statt Füllsätzen.
 
 ## Themenbereiche (Start-Auswahl)
 
@@ -31,7 +34,16 @@ Bereiche dürfen dazukommen oder wegfallen, je nachdem, was die Zahlen sagen.
 
 ## Wochen-Mix
 
-**Takt: 2 Videos pro Tag, um 12:00 und 18:00 Uhr** (ab Woche 2, also 14 pro Woche). Mehr Videos bringen schneller Daten und mehr Chancen auf einen Treffer. Qualität geht aber vor: Gibt es keine 14 guten Themen, an einzelnen Tagen lieber nur ein Video.
+**Takt: 3 Videos pro Tag** (ab Woche 2, also 21 pro Woche), abwechselnd zwei Formate:
+
+| Uhrzeit | Format | Plattformen |
+|---|---|---|
+| 12:00 | Erklär-Video | Instagram, TikTok |
+| 18:00 | Erklär-Video | Instagram, TikTok, YouTube |
+| 21:00 | Bau-Video | Instagram, TikTok |
+
+YouTube erlaubt über Buffer nur 1 Video pro Tag, darum bekommt es das 18-Uhr-Video. Zeigt die Auswertung, dass Bau-Videos klar besser laufen, bekommt YouTube stattdessen das Bau-Video.
+Mehr Videos bringen schneller Daten und mehr Chancen auf einen Treffer. Qualität geht aber vor: Gibt es keine 14 guten Erklär-Themen, an einzelnen Tagen lieber nur ein Erklär-Video.
 
 **Woche 1 (noch keine Daten): breit testen.**
 7 Videos um 18:00 Uhr (4× Geld, 1× KI & Tech, 1× Tech & Alltag, 1× Lernen) plus 3 Extra-Videos um 12:00 Uhr (Lernen, Tech & Alltag, Kopf) als Test, ob 12 oder 18 Uhr besser läuft.
@@ -80,12 +92,24 @@ Serien bringen Leute dazu, zu folgen, damit sie den nächsten Teil nicht verpass
 - **Nur eigene Musik** (Generator), damit es keine Urheberrechts-Sperren gibt.
 - Am Ende ein **Teaser auf das Video von morgen**, damit Leute folgen.
 
-## Aufbau jedes Videos (35–50 Sekunden, ca. 95–115 gesprochene Wörter)
+## Aufbau jedes Erklär-Videos (60–70 Sekunden, ca. 175–195 gesprochene Wörter)
 
 1. **Hook (0–3 s):** überraschende Zahl, Frage oder Behauptung.
-2. **Erklärung (3–35 s):** Vergleich, Diagramm, Liste oder Quiz.
-3. **Merksatz (35–42 s).**
-4. **Abschluss:** „Morgen: …“, Folgen, Speichern.
+2. **Erklärung (3–45 s):** Vergleich, Diagramm, Liste oder Quiz.
+3. **Vertiefung (45–55 s):** ein Beispiel, ein häufiger Irrtum, eine Studie oder ein „So prüfst du es selbst“. Echte Infos, keine Füllsätze.
+4. **Merksatz.**
+5. **Abschluss:** „Morgen: …“, Folgen, Speichern.
+
+## Format Bau-Video (jeden Abend um 21:00 Uhr)
+
+Ein Haus entsteht Schritt für Schritt, aus der Drohnen-Perspektive: Grundstück räumen, Baugrube, Bodenplatte, Stein für Stein die Wände, Dach, Fenster, Fassade, Garten, am Ende das fertige Haus in der Abendstimmung mit Licht in den Fenstern.
+Keine Stimme, dafür Musik und Baustellen-Geräusche (Bagger, Beton, Steine). Gebaut wird in 3D im Studio (`studio/bau/`), kostenlos und ohne KI-Video-Dienst.
+
+- **Länge:** 65–80 Sekunden.
+- **Abwechslung:** Kein Haus zweimal gleich. Jede Woche mischen: Lage (Baulücke, freistehend auf der Wiese, Winter), Größe (Tiny House bis Stadthaus, 1–3 Geschosse), Dach (flach oder Satteldach), Wände (Kalksandstein, Ziegel, Beton), Fassade (Farben), Extras (Pool).
+- **Marke:** Oben „Was dir keiner erklärt“, Schritt-Karten im Notizbuch-Look. Zu 2–3 Schritten eine kurze **Bau-Fakt-Karte** (geprüft, z. B. „Beton braucht rund 28 Tage bis zur vollen Festigkeit“). So passt das Format zur Marke: Man lernt nebenbei, wie ein Haus entsteht.
+- **Titel:** neugierig machen, z. B. „Ein Haus in die schmalste Lücke“, „Bungalow mit Pool, vom Acker zum Traumhaus“.
+- **Messen:** Bau-Videos werden in der Auswertung getrennt von den Erklär-Videos verglichen (eigene Rangliste).
 
 ## Themen-Speicher
 

@@ -1,0 +1,53 @@
+/* Bau-Video: 3D-Szene (three.js) mit Notizbuch-Karten darüber (gleicher Look wie das Studio). */
+:root {
+  --ink: #1E2140; --ink2: #4A4F7A; --mk: #FFD43B; --red: #E5484D; --green: #22A565;
+  --card: #FFFEFB;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+body { font-family: 'Nunito', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+#gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+/* leichte Abdunklung oben, damit Karten auch vor hellem Himmel klar wirken */
+#shade { position: absolute; left: 0; top: 0; width: 1080px; height: 520px; pointer-events: none;
+  background: linear-gradient(rgba(10,14,30,.28), rgba(10,14,30,0)); }
+#ui { position: absolute; inset: 0; }
+
+.card { background: var(--card); border-radius: 16px;
+  box-shadow: 0 3px 0 rgba(30,33,64,.08), 0 18px 40px rgba(10,14,30,.28); }
+.tape::before { content: ''; position: absolute; top: -16px; left: 50%; width: 150px; height: 36px; margin-left: -75px;
+  background: rgba(255, 226, 122, .82); transform: rotate(-3deg); border-radius: 3px; }
+
+#brand { position: absolute; left: 76px; top: 196px; font-family: 'Caveat', cursive; font-weight: 700; font-size: 46px;
+  color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.35); opacity: 0; }
+
+#title { position: absolute; left: 70px; top: 268px; width: 860px; padding: 34px 40px 38px; opacity: 0; }
+#title .ln { display: block; font-weight: 900; font-size: 86px; line-height: 1.06; letter-spacing: -1px; }
+#title .sub { display: block; margin-top: 16px; font-weight: 800; font-size: 44px; line-height: 1.2; color: var(--ink2); }
+
+.mk { background-repeat: no-repeat; background-position: 0 72%; background-size: calc(var(--p, 1) * 100%) 70%;
+  background-image: linear-gradient(var(--mk), var(--mk));
+  padding: 0 .1em; margin: 0 -.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mk.red { background-image: linear-gradient(#FFB4B6, #FFB4B6); color: #B4232A; }
+.mk.green { background-image: linear-gradient(#A6EDC2, #A6EDC2); }
+
+#step { position: absolute; left: 70px; top: 268px; padding: 22px 34px 26px; min-width: 520px; max-width: 860px; opacity: 0; }
+#stepNo { font-family: 'Caveat', cursive; font-weight: 700; font-size: 44px; color: var(--ink2); line-height: 1; }
+#stepText { font-weight: 900; font-size: 64px; line-height: 1.08; margin-top: 6px; }
+#bar { margin-top: 18px; height: 12px; border-radius: 6px; background: #E7E4DA; overflow: hidden; }
+#bar i { display: block; height: 100%; width: 0; background: var(--mk); border-radius: 6px; }
+
+#fact { position: absolute; left: 70px; top: 520px; width: 760px; padding: 20px 30px 22px; font-weight: 800; font-size: 40px;
+  line-height: 1.22; color: var(--ink2); opacity: 0; }
+#fact b { color: var(--ink); font-weight: 900; }
+
+#counter { position: absolute; right: 70px; top: 196px; padding: 12px 24px 14px; font-weight: 900; font-size: 40px; opacity: 0;
+  font-variant-numeric: tabular-nums; }
+#counter small { font-weight: 800; font-size: 30px; color: var(--ink2); margin-left: 8px; }
+
+#end { position: absolute; left: 70px; top: 300px; width: 860px; padding: 40px 44px 46px; opacity: 0; }
+#endKicker { font-family: 'Caveat', cursive; font-weight: 700; font-size: 50px; color: var(--ink2); line-height: 1; }
+#endLines { margin-top: 10px; }
+#endLines .ln { display: block; font-weight: 900; font-size: 80px; line-height: 1.06; letter-spacing: -1px; }
+#endBtn { display: inline-block; margin-top: 28px; padding: 16px 40px 20px; border-radius: 40px; background: var(--red); color: #fff;
+  font-weight: 900; font-size: 50px; box-shadow: 0 6px 0 #B4232A; }

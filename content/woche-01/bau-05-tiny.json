@@ -1,0 +1,33 @@
+{
+  "id": "bau-05-tiny",
+  "studio": "bau",
+  "seed": 5,
+  "ort": "wiese",
+  "titel": [
+    "Ein *Tiny House*",
+    "auf der Wiese"
+  ],
+  "untertitel": "21 Quadratmeter. Mehr braucht es nicht?",
+  "haus": {
+    "breite": 3.5,
+    "tiefe": 6,
+    "geschosse": 1,
+    "dach": "sattel",
+    "wand": "block",
+    "fassade": "salbei",
+    "fenster": "gross",
+    "akzent": "holz"
+  },
+  "fakten": {
+    "fundament": "Kleine Häuser stehen oft auf einer *Bodenplatte* statt auf einem Keller.",
+    "mauern0": "Ein Tiny House hat oft *unter 40 m²* Wohnfläche.",
+    "garten": "Weniger Fläche heißt: weniger *heizen*, weniger *putzen*."
+  },
+  "ende": {
+    "kicker": "Folg für mehr",
+    "lines": [
+      "Jeden Abend",
+      "ein neues *Haus*."
+    ]
+  }
+}

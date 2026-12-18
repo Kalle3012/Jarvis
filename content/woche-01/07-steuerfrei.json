@@ -79,6 +79,22 @@
       ]
     },
     {
+      "type": "big",
+      "kicker": "Warum 211 €?",
+      "icon": "percent",
+      "label": "Abgeltungsteuer + Soli:",
+      "value": "26,375 %",
+      "color": "red",
+      "at": "w:25",
+      "sub": "800 € × 26,375 % = *211 €*. Mit Kirchensteuer etwas mehr.",
+      "subAt": 1,
+      "note": "25 % Abgeltungsteuer + 5,5 % Soli darauf = 26,375 %",
+      "say": [
+        "Warum 211 €? Auf Kapitalerträge gehen 25 % Abgeltungsteuer plus Solidaritätszuschlag, zusammen gut 26 %.",
+        "Mit Kirchensteuer sogar noch etwas mehr."
+      ]
+    },
+    {
       "type": "list",
       "kicker": "So geht's",
       "items": [
@@ -100,6 +116,22 @@
         "Such in deiner Banking-App nach Freistellungsauftrag.",
         "Trag den Betrag ein. Über alle Banken zusammen höchstens 1.000 €.",
         "Fertig. Dauert 2 Minuten."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Übrigens",
+      "size": "l",
+      "lines": [
+        "Auch *Kinder*",
+        "haben eigene",
+        "1.000 €."
+      ],
+      "icon": "child",
+      "sub": "Für ihr Konto unterschreiben die *Eltern* den Freistellungsauftrag.",
+      "say": [
+        "Übrigens: Auch Kinder haben ihre eigenen 1.000 € steuerfrei.",
+        "Für ihr Konto unterschreiben die Eltern den Freistellungsauftrag."
       ]
     },
     {

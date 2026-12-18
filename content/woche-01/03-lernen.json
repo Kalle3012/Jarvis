@@ -76,6 +76,31 @@
     },
     {
       "type": "list",
+      "kicker": "Die Forschung sagt",
+      "items": [
+        {
+          "icon": "check",
+          "text": "Dich selbst *abfragen*"
+        },
+        {
+          "icon": "check",
+          "text": "*Verteilt* lernen, über mehrere Tage"
+        },
+        {
+          "icon": "cross",
+          "text": "Markieren und nochmal lesen: *geringer Nutzen*"
+        }
+      ],
+      "note": "Dunlosky u. a. (2013), Psychological Science in the Public Interest: 10 Lerntechniken bewertet",
+      "say": [
+        "Eine große Übersichtsstudie hat zehn Lernmethoden verglichen.",
+        "Die Bestnote bekam: Dich selbst abfragen.",
+        "Und verteilt lernen, also über mehrere Tage statt alles am Stück.",
+        "Markieren und nochmal lesen bekamen dagegen nur: geringer Nutzen."
+      ]
+    },
+    {
+      "type": "list",
       "kicker": "So geht's",
       "items": [
         {
@@ -96,6 +121,22 @@
         "Kapitel lesen, Buch zu.",
         "Alles aufschreiben, was du noch weißt.",
         "Lücken nachschauen und in 2–3 Tagen wiederholen."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Extra-Tipp",
+      "size": "l",
+      "lines": [
+        "Karteikarten",
+        "*selbst* schreiben."
+      ],
+      "icon": "paper",
+      "sub": "Was du *nicht* weißt, kommt *öfter* dran.",
+      "say": [
+        "Extra-Tipp: Schreib dir Karteikarten.",
+        "Vorne die Frage, hinten die Antwort.",
+        "Und die Karten, die du nicht weißt, kommen einfach öfter dran."
       ]
     },
     {

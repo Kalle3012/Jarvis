@@ -81,6 +81,42 @@
     },
     {
       "type": "text",
+      "kicker": "Und Schnellladen?",
+      "size": "l",
+      "lines": [
+        "Okay, solange",
+        "das Handy nicht",
+        "*heiß* wird."
+      ],
+      "icon": "bolt",
+      "say": "Und Schnellladen? Ist okay, solange das Handy dabei nicht richtig heiß wird."
+    },
+    {
+      "type": "list",
+      "kicker": "Wie fit ist dein Akku?",
+      "items": [
+        {
+          "icon": "phone",
+          "text": "iPhone: Einstellungen → Batterie → *Batteriezustand*"
+        },
+        {
+          "icon": "phone",
+          "text": "Android: je nach Hersteller im *Akku-Menü*"
+        },
+        {
+          "icon": "battery:0.75",
+          "text": "Deutlich unter *80 %*: neuer Akku lohnt sich oft"
+        }
+      ],
+      "offset": 0,
+      "say": [
+        "Wie fit ist dein Akku? Beim iPhone findest du das unter Einstellungen, Batterie, Batteriezustand.",
+        "Bei Android steht es je nach Hersteller meist im Akku-Menü.",
+        "Liegt der Wert deutlich unter 80 %, lohnt sich oft ein neuer Akku."
+      ]
+    },
+    {
+      "type": "text",
       "kicker": "Also: über Nacht laden?",
       "size": "xl",
       "lines": [

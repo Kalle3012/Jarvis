@@ -162,9 +162,104 @@
         "instagram",
         "tiktok"
       ]
+    },
+    {
+      "tag": 2,
+      "uhrzeit": "21:00",
+      "plattformen": [
+        "instagram",
+        "tiktok"
+      ],
+      "bereich": "Bau",
+      "video": "bau-01-luecke.mp4",
+      "youtube_titel": "Ein Haus in die schmalste Lücke bauen #shorts",
+      "text": "Ein ganzes Haus in eine Lücke von 4,5 Metern. 🧱\nVom Gestrüpp bis zum Licht im Fenster, Stein für Stein.\n\nWürdest du so schmal wohnen? 👇",
+      "hashtags": [
+        "#hausbau",
+        "#bauen",
+        "#architektur",
+        "#satisfying",
+        "#baulücke"
+      ]
+    },
+    {
+      "tag": 3,
+      "uhrzeit": "21:00",
+      "plattformen": [
+        "instagram",
+        "tiktok"
+      ],
+      "bereich": "Bau",
+      "video": "bau-02-pool.mp4",
+      "youtube_titel": "Vom Acker zum Bungalow mit Pool #shorts",
+      "text": "Vom wilden Acker zum Bungalow mit Pool. 🏡💦\nJeder Ziegel, jedes Brett, bis das Wasser abends leuchtet.\n\nPool oder lieber großer Garten? 👇",
+      "hashtags": [
+        "#hausbau",
+        "#bungalow",
+        "#pool",
+        "#satisfying",
+        "#traumhaus"
+      ]
+    },
+    {
+      "tag": 4,
+      "uhrzeit": "21:00",
+      "plattformen": [
+        "instagram",
+        "tiktok"
+      ],
+      "bereich": "Bau",
+      "video": "bau-03-winter.mp4",
+      "youtube_titel": "Ein Haus bauen, mitten im Winter #shorts",
+      "text": "Ein Haus bauen, mitten im Winter. ❄️\nSchritt für Schritt, und warum frischer Beton bei Frost Schutz braucht.\n\nWelches Haus soll ich als Nächstes bauen? 👇",
+      "hashtags": [
+        "#hausbau",
+        "#winter",
+        "#bauen",
+        "#satisfying",
+        "#architektur"
+      ]
+    },
+    {
+      "tag": 5,
+      "uhrzeit": "21:00",
+      "plattformen": [
+        "instagram",
+        "tiktok"
+      ],
+      "bereich": "Bau",
+      "video": "bau-04-stadthaus.mp4",
+      "youtube_titel": "3 Etagen auf 6 Metern: Stadthaus in der Baulücke #shorts",
+      "text": "3 Etagen auf nur 6 Metern Breite. 🏙️\nEin schmales Stadthaus für die Baulücke, vom Aushub bis zum Licht im Fenster.\n\nLieber oben wohnen oder unten? 👇",
+      "hashtags": [
+        "#hausbau",
+        "#stadthaus",
+        "#architektur",
+        "#satisfying",
+        "#bauen"
+      ]
+    },
+    {
+      "tag": 6,
+      "uhrzeit": "21:00",
+      "plattformen": [
+        "instagram",
+        "tiktok"
+      ],
+      "bereich": "Bau",
+      "video": "bau-05-tiny.mp4",
+      "youtube_titel": "Ein Tiny House auf der Wiese bauen #shorts",
+      "text": "Ein Tiny House mit 21 Quadratmetern. 🌿\nVon der wilden Wiese bis zum fertigen Häuschen, Stein für Stein.\n\nKönntest du auf 21 m² leben? 👇",
+      "hashtags": [
+        "#tinyhouse",
+        "#hausbau",
+        "#minimalismus",
+        "#satisfying",
+        "#bauen"
+      ]
     }
   ],
-  "hinweis": "Reihenfolge abwechselnd nach Themenbereichen. Der Morgen-Teaser am Ende jedes 18-Uhr-Videos zeigt auf das 18-Uhr-Video des nächsten Tages, also in dieser Reihenfolge posten. Posts mit eigenem Feld \"uhrzeit\" (12-Uhr-Videos) enden mit \"Folge für mehr\". An Feiertagen wird mittags gepostet (siehe feiertage). YouTube erlaubt über Buffer nur 1 Video pro Tag, darum laufen die 12-Uhr-Videos nur auf Instagram und TikTok (Feld \"plattformen\").",
+  "hinweis": "Reihenfolge abwechselnd nach Themenbereichen. Der Morgen-Teaser am Ende jedes 18-Uhr-Videos zeigt auf das 18-Uhr-Video des nächsten Tages, also in dieser Reihenfolge posten. Posts mit eigenem Feld \"uhrzeit\" (12-Uhr-Videos) enden mit \"Folge für mehr\". An Feiertagen wird mittags gepostet (siehe feiertage). YouTube erlaubt über Buffer nur 1 Video pro Tag, darum laufen die 12-Uhr-Videos nur auf Instagram und TikTok (Feld \"plattformen\"). Ab 19.12. kommt jeden Abend um 21:00 Uhr ein Bau-Video dazu (Format ohne Stimme, nur Instagram und TikTok, Bereich \"Bau\").",
   "feiertage": {
     "12-24": "12:00",
     "12-25": "12:00",

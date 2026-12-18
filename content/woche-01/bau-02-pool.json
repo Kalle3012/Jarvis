@@ -1,0 +1,34 @@
+{
+  "id": "bau-02-pool",
+  "studio": "bau",
+  "seed": 11,
+  "ort": "wiese",
+  "pool": true,
+  "titel": [
+    "Ein Bungalow",
+    "*mit Pool*"
+  ],
+  "untertitel": "Vom wilden Acker zum Traumhaus.",
+  "haus": {
+    "breite": 8,
+    "tiefe": 9,
+    "geschosse": 1,
+    "dach": "sattel",
+    "wand": "ziegel",
+    "fassade": "sand",
+    "fenster": "gross",
+    "akzent": "holz"
+  },
+  "fakten": {
+    "mauern0": "Ziegel sind gebrannter *Ton*, gebrannt bei rund *1.000 °C*.",
+    "dach": "Ein Satteldach hat meist *30 bis 45 Grad* Neigung.",
+    "pool": "Ein Pool mit *6 × 3 Metern* fasst rund *25.000 Liter* Wasser."
+  },
+  "ende": {
+    "kicker": "Folg für mehr",
+    "lines": [
+      "Morgen:",
+      "ein Haus *im Schnee*."
+    ]
+  }
+}

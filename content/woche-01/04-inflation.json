@@ -97,6 +97,22 @@
       ]
     },
     {
+      "type": "big",
+      "kicker": "Nur noch die Hälfte",
+      "icon": "hourglass",
+      "label": "Bei 2 % Inflation ist dein Geld halb so viel wert nach:",
+      "value": "35 Jahren",
+      "color": "red",
+      "at": "w:35",
+      "sub": "Bei *7 %* Inflation schon nach rund *10 Jahren*.",
+      "subAt": 1,
+      "note": "1/1,02^35 = 0,500 · 1/1,07^10 = 0,508",
+      "say": [
+        "Und weißt du, wann dein Geld nur noch halb so viel wert ist? Bei 2 % Inflation nach rund 35 Jahren.",
+        "Bei 7 % schon nach rund 10 Jahren."
+      ]
+    },
+    {
       "type": "list",
       "kicker": "Was du tun kannst",
       "items": [
