@@ -74,7 +74,7 @@ LEXIKON = {
     "Freistellungsauftrag": "Freistellungs-Auftrag",
     "Freistellungsauftrags": "Freistellungs-Auftrags",
     "Online-Banking": "Onlein-Bänking", "Banking-App": "Bänking-Äpp",
-    "Fake": "Fejk", "Fake-SMS": "Fejk Es Em Es", "Checks": "Tschecks", "Check": "Tscheck", "UNO": "Uno", "Website": "Webseite", "Richard": "Richard",
+    "Mythos": "Mütos", "Mythen": "Müten", "Fake": "Fejk", "Fake-SMS": "Fejk Es Em Es", "Checks": "Tschecks", "Check": "Tscheck", "UNO": "Uno", "Website": "Webseite", "Richard": "Richard",
 }
 
 # ---------------------------------------------------------------------------

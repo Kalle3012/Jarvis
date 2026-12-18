@@ -29,9 +29,10 @@
         "from": 0,
         "to": 66,
         "suffix": " Tage",
-        "dur": 1.2
+        "at": "w:Gewohnheit",
+        "until": "w:66"
       },
-      "at": "w:66",
+      "at": "w:Gewohnheit",
       "sub": "Nicht 21. Das ist ein *Mythos*.",
       "subAt": 1,
       "note": "Im Schnitt, je nach Person 18 bis 254 Tage. Studie: Lally u. a., University College London, 2010.",
@@ -60,7 +61,7 @@
         1.8
       ],
       "say": [
-        "Der Trick heißt Wenn-Dann-Plan. Also nicht einfach: mehr Sport.",
+        "Der Trick heißt {Wenn-Dann-Plan|Wenn-Dann Plan}. Also nicht einfach: mehr Sport.",
         "Sondern: Wenn ich heimkomme, dann ziehe ich direkt meine Sportsachen an."
       ]
     },
@@ -83,7 +84,7 @@
       "items": [
         {
           "icon": "1",
-          "text": "*Winzig* anfangen",
+          "text": "Ganz *klein* anfangen",
           "sub": "2 Minuten statt 1 Stunde"
         },
         {
@@ -99,7 +100,7 @@
       ],
       "say": [
         "Damit es klappt:",
-        "Fang winzig an. Zwei Minuten statt einer Stunde.",
+        "Fang ganz klein an: zwei Minuten statt einer Stunde.",
         "Häng es an eine feste Situation, zum Beispiel nach dem Zähneputzen.",
         "Und wenn du mal einen Tag auslässt: egal. Einfach weitermachen."
       ]
