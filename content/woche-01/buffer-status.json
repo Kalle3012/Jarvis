@@ -2,217 +2,40 @@
   "woche": "woche-01",
   "posts": {
     "1:instagram": {
-      "id": "6b246c3d4487d8c96908161f",
+      "id": "6b24879551188606e6050e26",
+      "tag": 1,
       "channel": "instagram",
       "dueAt": "2026-12-18T17:00:00.000Z",
       "video": "01-zinseszins.mp4",
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:11:57.224Z"
+      "angelegt": "2026-12-18T01:08:37.569Z"
     },
     "1:tiktok": {
-      "id": "6b246c3d1944729d8892c474",
+      "id": "6b248795fe56bf747cdbd6ac",
+      "tag": 1,
       "channel": "tiktok",
       "dueAt": "2026-12-18T17:00:00.000Z",
       "video": "01-zinseszins.mp4",
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:11:57.507Z"
+      "angelegt": "2026-12-18T01:08:37.974Z"
     },
     "1:youtube": {
-      "id": "6b246c3dfe56bf747cd1d6de",
+      "id": "6b2487964487d8c9691208b0",
+      "tag": 1,
       "channel": "youtube",
       "dueAt": "2026-12-18T17:00:00.000Z",
       "video": "01-zinseszins.mp4",
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:11:57.861Z"
-    },
-    "2:instagram": {
-      "id": "6b246c3f51188606e6fafe26",
-      "channel": "instagram",
-      "dueAt": "2026-12-19T17:00:00.000Z",
-      "video": "02-ki-bilder.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:11:59.726Z"
-    },
-    "2:tiktok": {
-      "id": "6b246c3f4487d8c96908164c",
-      "channel": "tiktok",
-      "dueAt": "2026-12-19T17:00:00.000Z",
-      "video": "02-ki-bilder.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:00.059Z"
-    },
-    "2:youtube": {
-      "id": "6b246c409ad967ec1ed787ce",
-      "channel": "youtube",
-      "dueAt": "2026-12-19T17:00:00.000Z",
-      "video": "02-ki-bilder.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:00.900Z"
-    },
-    "3:instagram": {
-      "id": "6b246c42c0c7ba1de15ff114",
-      "channel": "instagram",
-      "dueAt": "2026-12-20T17:00:00.000Z",
-      "video": "03-lernen.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:02.440Z"
-    },
-    "3:tiktok": {
-      "id": "6b246c42c0c7ba1de15ff11c",
-      "channel": "tiktok",
-      "dueAt": "2026-12-20T17:00:00.000Z",
-      "video": "03-lernen.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:02.946Z"
-    },
-    "3:youtube": {
-      "id": "6b246c439ad967ec1ed788ff",
-      "channel": "youtube",
-      "dueAt": "2026-12-20T17:00:00.000Z",
-      "video": "03-lernen.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:03.626Z"
-    },
-    "4:instagram": {
-      "id": "6b246c451944729d8892c6ee",
-      "channel": "instagram",
-      "dueAt": "2026-12-21T17:00:00.000Z",
-      "video": "04-inflation.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:05.474Z"
-    },
-    "4:tiktok": {
-      "id": "6b246c45c0c7ba1de15ff129",
-      "channel": "tiktok",
-      "dueAt": "2026-12-21T17:00:00.000Z",
-      "video": "04-inflation.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:05.804Z"
-    },
-    "4:youtube": {
-      "id": "6b246c454487d8c96908218f",
-      "channel": "youtube",
-      "dueAt": "2026-12-21T17:00:00.000Z",
-      "video": "04-inflation.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:06.096Z"
-    },
-    "5:instagram": {
-      "id": "6b246c489ad967ec1ed78ad8",
-      "channel": "instagram",
-      "dueAt": "2026-12-22T17:00:00.000Z",
-      "video": "05-handy-akku.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:08.234Z"
-    },
-    "5:tiktok": {
-      "id": "6b246c4851188606e6fb07bc",
-      "channel": "tiktok",
-      "dueAt": "2026-12-22T17:00:00.000Z",
-      "video": "05-handy-akku.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:08.601Z"
-    },
-    "5:youtube": {
-      "id": "6b246c481944729d8892c924",
-      "channel": "youtube",
-      "dueAt": "2026-12-22T17:00:00.000Z",
-      "video": "05-handy-akku.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:08.945Z"
-    },
-    "6:instagram": {
-      "id": "6b246c4a9ad967ec1ed78c05",
-      "channel": "instagram",
-      "dueAt": "2026-12-23T17:00:00.000Z",
-      "video": "06-etf.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:10.822Z"
-    },
-    "6:tiktok": {
-      "id": "6b246c4a4487d8c96908241d",
-      "channel": "tiktok",
-      "dueAt": "2026-12-23T17:00:00.000Z",
-      "video": "06-etf.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:11.096Z"
-    },
-    "6:youtube": {
-      "id": "6b246c4b1944729d8892c95a",
-      "channel": "youtube",
-      "dueAt": "2026-12-23T17:00:00.000Z",
-      "video": "06-etf.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:11.423Z"
-    },
-    "7:instagram": {
-      "id": "6b246c4c51188606e6fb0914",
-      "channel": "instagram",
-      "dueAt": "2026-12-24T11:00:00.000Z",
-      "video": "07-steuerfrei.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:12.977Z"
-    },
-    "7:tiktok": {
-      "id": "6b246c4dfe56bf747cd1dec2",
-      "channel": "tiktok",
-      "dueAt": "2026-12-24T11:00:00.000Z",
-      "video": "07-steuerfrei.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:13.301Z"
-    },
-    "7:youtube": {
-      "id": "6b246c4dc0c7ba1de15ff338",
-      "channel": "youtube",
-      "dueAt": "2026-12-24T11:00:00.000Z",
-      "video": "07-steuerfrei.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-17T23:12:13.693Z"
+      "angelegt": "2026-12-18T01:08:38.409Z"
     },
     "2@1200:instagram": {
-      "id": "6b246f0d4487d8c969093238",
+      "id": "6b2487994487d8c9691208c4",
       "tag": 2,
       "channel": "instagram",
       "dueAt": "2026-12-19T11:00:00.000Z",
@@ -220,10 +43,10 @@
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:23:58.150Z"
+      "angelegt": "2026-12-18T01:08:41.843Z"
     },
     "2@1200:tiktok": {
-      "id": "6b246f0e9ad967ec1ed8839a",
+      "id": "6b24879afe56bf747cdbd92e",
       "tag": 2,
       "channel": "tiktok",
       "dueAt": "2026-12-19T11:00:00.000Z",
@@ -231,10 +54,43 @@
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:23:58.474Z"
+      "angelegt": "2026-12-18T01:08:42.169Z"
+    },
+    "2:instagram": {
+      "id": "6b24879d9ad967ec1ee15574",
+      "tag": 2,
+      "channel": "instagram",
+      "dueAt": "2026-12-19T17:00:00.000Z",
+      "video": "02-ki-bilder.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:08:45.399Z"
+    },
+    "2:tiktok": {
+      "id": "6b24879d1944729d889cfe2c",
+      "tag": 2,
+      "channel": "tiktok",
+      "dueAt": "2026-12-19T17:00:00.000Z",
+      "video": "02-ki-bilder.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:08:46.151Z"
+    },
+    "2:youtube": {
+      "id": "6b24879e1944729d889cfe2d",
+      "tag": 2,
+      "channel": "youtube",
+      "dueAt": "2026-12-19T17:00:00.000Z",
+      "video": "02-ki-bilder.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:08:46.452Z"
     },
     "3@1200:instagram": {
-      "id": "6b246f10fe56bf747cd30659",
+      "id": "6b2487a19ad967ec1ee15580",
       "tag": 3,
       "channel": "instagram",
       "dueAt": "2026-12-20T11:00:00.000Z",
@@ -242,10 +98,10 @@
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:24:01.142Z"
+      "angelegt": "2026-12-18T01:08:49.974Z"
     },
     "3@1200:tiktok": {
-      "id": "6b246f1151188606e6fc09c1",
+      "id": "6b2487a2c0c7ba1de169cb24",
       "tag": 3,
       "channel": "tiktok",
       "dueAt": "2026-12-20T11:00:00.000Z",
@@ -253,10 +109,43 @@
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:24:01.487Z"
+      "angelegt": "2026-12-18T01:08:50.358Z"
+    },
+    "3:instagram": {
+      "id": "6b2487a51944729d889cff3c",
+      "tag": 3,
+      "channel": "instagram",
+      "dueAt": "2026-12-20T17:00:00.000Z",
+      "video": "03-lernen.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:08:53.841Z"
+    },
+    "3:tiktok": {
+      "id": "6b2487a651188606e605105e",
+      "tag": 3,
+      "channel": "tiktok",
+      "dueAt": "2026-12-20T17:00:00.000Z",
+      "video": "03-lernen.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:08:54.190Z"
+    },
+    "3:youtube": {
+      "id": "6b2487a61944729d889cff3d",
+      "tag": 3,
+      "channel": "youtube",
+      "dueAt": "2026-12-20T17:00:00.000Z",
+      "video": "03-lernen.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:08:54.491Z"
     },
     "4@1200:instagram": {
-      "id": "6b246f13c0c7ba1de160e2f2",
+      "id": "6b2487aa51188606e6051149",
       "tag": 4,
       "channel": "instagram",
       "dueAt": "2026-12-21T11:00:00.000Z",
@@ -264,10 +153,10 @@
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:24:04.171Z"
+      "angelegt": "2026-12-18T01:08:58.424Z"
     },
     "4@1200:tiktok": {
-      "id": "6b246f14fe56bf747cd3065c",
+      "id": "6b2487aa4487d8c969120c92",
       "tag": 4,
       "channel": "tiktok",
       "dueAt": "2026-12-21T11:00:00.000Z",
@@ -275,7 +164,139 @@
       "status": "scheduled",
       "variante": "voll",
       "medien": "upload",
-      "angelegt": "2026-12-17T23:24:04.658Z"
+      "angelegt": "2026-12-18T01:08:58.816Z"
+    },
+    "4:instagram": {
+      "id": "6b2487ae1944729d889cff63",
+      "tag": 4,
+      "channel": "instagram",
+      "dueAt": "2026-12-21T17:00:00.000Z",
+      "video": "04-inflation.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:03.159Z"
+    },
+    "4:tiktok": {
+      "id": "6b2487af9ad967ec1ee158ce",
+      "tag": 4,
+      "channel": "tiktok",
+      "dueAt": "2026-12-21T17:00:00.000Z",
+      "video": "04-inflation.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:03.588Z"
+    },
+    "4:youtube": {
+      "id": "6b2487af51188606e60512a8",
+      "tag": 4,
+      "channel": "youtube",
+      "dueAt": "2026-12-21T17:00:00.000Z",
+      "video": "04-inflation.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:04.238Z"
+    },
+    "5:instagram": {
+      "id": "6b2487b3c0c7ba1de169ce67",
+      "tag": 5,
+      "channel": "instagram",
+      "dueAt": "2026-12-22T17:00:00.000Z",
+      "video": "05-handy-akku.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:07.576Z"
+    },
+    "5:tiktok": {
+      "id": "6b2487b3c0c7ba1de169ce69",
+      "tag": 5,
+      "channel": "tiktok",
+      "dueAt": "2026-12-22T17:00:00.000Z",
+      "video": "05-handy-akku.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:08.095Z"
+    },
+    "5:youtube": {
+      "id": "6b2487b44487d8c969120cc4",
+      "tag": 5,
+      "channel": "youtube",
+      "dueAt": "2026-12-22T17:00:00.000Z",
+      "video": "05-handy-akku.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:08.444Z"
+    },
+    "6:instagram": {
+      "id": "6b2487b751188606e60514e6",
+      "tag": 6,
+      "channel": "instagram",
+      "dueAt": "2026-12-23T17:00:00.000Z",
+      "video": "06-etf.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:11.964Z"
+    },
+    "6:tiktok": {
+      "id": "6b2487b8c0c7ba1de169cf74",
+      "tag": 6,
+      "channel": "tiktok",
+      "dueAt": "2026-12-23T17:00:00.000Z",
+      "video": "06-etf.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:12.364Z"
+    },
+    "6:youtube": {
+      "id": "6b2487b8c0c7ba1de169cf75",
+      "tag": 6,
+      "channel": "youtube",
+      "dueAt": "2026-12-23T17:00:00.000Z",
+      "video": "06-etf.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:12.814Z"
+    },
+    "7:instagram": {
+      "id": "6b2487bcc0c7ba1de169d2b1",
+      "tag": 7,
+      "channel": "instagram",
+      "dueAt": "2026-12-24T11:00:00.000Z",
+      "video": "07-steuerfrei.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:16.236Z"
+    },
+    "7:tiktok": {
+      "id": "6b2487bc51188606e6051574",
+      "tag": 7,
+      "channel": "tiktok",
+      "dueAt": "2026-12-24T11:00:00.000Z",
+      "video": "07-steuerfrei.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:16.645Z"
+    },
+    "7:youtube": {
+      "id": "6b2487bc51188606e6051575",
+      "tag": 7,
+      "channel": "youtube",
+      "dueAt": "2026-12-24T11:00:00.000Z",
+      "video": "07-steuerfrei.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-18T01:09:17.013Z"
     }
   },
   "start": "2026-12-18"
