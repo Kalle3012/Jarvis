@@ -6,6 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 WEEK="${1:?Woche angeben, z. B. woche-02}"; shift || true
 python3 -c "import piper_tts, onnx, sherpa_onnx" 2>/dev/null || pip install -q -r studio/requirements.txt
+studio/setup-stimme.sh || { echo "Sprecher-Stimme konnte nicht eingerichtet werden"; exit 1; }
 mkdir -p "output/$WEEK"
 if [ $# -gt 0 ]; then SPECS="$*"; else SPECS=$(grep -l '"studio": 2' content/$WEEK/[0-9]*.json); fi
 FAIL=0

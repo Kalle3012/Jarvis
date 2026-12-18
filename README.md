@@ -2,7 +2,7 @@
 
 Jarvis baut animierte Erklärvideos für Instagram Reels, TikTok und YouTube Shorts, ohne Kamera und ohne Schnittprogramm.
 Aus einem Sprechtext mit Szenen-Beschreibung (JSON) entsteht ein fertiges MP4 mit **deutscher Sprecher-Stimme**, Wort-für-Wort-Untertiteln, Notizbuch-Animationen, eigener Musik, Soundeffekten und einem Cover-Bild.
-Alles läuft kostenlos und offline: Stimme Thorsten (Piper, CC0), Aussprache-Prüfung mit Whisper (MIT), keine Abos, keine API-Kosten.
+Alles läuft kostenlos und lokal: Sprecher-Stimme mit Qwen3-TTS (Apache 2.0), Wort-Zeiten mit wav2vec2 (Apache 2.0), Aussprache-Prüfung mit Whisper (MIT), keine Abos, keine API-Kosten.
 
 Kanal-Konzept: **„Was dir keiner erklärt“**, kurze Erklärvideos zu wechselnden Themen (Geld, KI & Tech, Lernen, Kopf, Aktuelles). Welche Themen kommen, entscheiden jede Woche die Zahlen der letzten Videos und aktuelle Trends.
 
@@ -16,7 +16,10 @@ Kanal-Konzept: **„Was dir keiner erklärt“**, kurze Erklärvideos zu wechsel
 
 ```
 studio/            Video-Studio mit Stimme (aktuell, Anleitung: studio/README.md)
-  voice.py           Sprecher-Stimme (Piper/Thorsten) mit exakten Wortzeiten, Aussprache-Lexikon
+  voice.py           Sprecher-Stimme mit exakten Wortzeiten, Abhören + Neu-Sprechen, Aussprache-Lexikon
+  qwen_stimme.py     spricht mit Qwen3-TTS (Sprecher B) und richtet die Wörter aus (läuft in ~/.venvs/qwen)
+  setup-stimme.sh    richtet die Stimme ein (Python-Umgebung + Modelle, feste Versionen)
+  stimme/            Referenz-Aufnahme und Beschreibung von Sprecher B
   check.py           Prüft die Aussprache per Spracherkennung (Whisper)
   probe.py           Testet einzelne Sätze mehrmals auf Aussprache (schnell, ohne Video)
   render.js          Spec → Stimme → Bilder → Mischung → MP4 + Cover
@@ -49,11 +52,12 @@ scripts/
 
 ## Benutzen
 
-Voraussetzungen: Node.js mit Playwright/Chromium, Python 3, ffmpeg, `pip install -r studio/requirements.txt`.
-Stimm- und Erkennungs-Modelle lädt das Studio beim ersten Start selbst von GitHub (ca. 450 MB, danach im Cache).
+Voraussetzungen: Node.js mit Playwright/Chromium, Python 3, ffmpeg, `pip install -r studio/requirements.txt`
+und `studio/setup-stimme.sh` (Stimme: Python-Umgebung mit Torch und Modelle von huggingface.co, ca. 10 GB, 3–6 Minuten).
+Die Spracherkennung lädt `check.py` beim ersten Start von GitHub (ca. 380 MB, danach im Cache).
 
 ```bash
-# ein Video rendern (Stimme, Bilder, Mischung; ca. 2 Minuten)
+# ein Video rendern (Stimme, Bilder, Mischung; ca. 4 Minuten)
 node studio/render.js content/woche-01/01-zinseszins.json output/woche-01/01-zinseszins.mp4
 
 # Kontaktbogen (1 Bild pro Sekunde) zum Prüfen des Layouts

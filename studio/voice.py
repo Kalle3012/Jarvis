@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Sprecher-Stimme für das Studio: Text -> Sprache mit exakten Wort-Zeiten.
 
-Kostenlos und lokal: Piper (piper-tts) mit der deutschen Stimme "Thorsten"
-(Thorsten Müller, Lizenz CC0 = frei, auch kommerziell). Das Modell wird beim
-ersten Aufruf von GitHub geladen (sherpa-onnx-Release) und lokal gecacht.
+Standard (seit 18.12.2026): "Sprecher B", eine natürliche deutsche Männerstimme
+aus Qwen3-TTS (Apache 2.0, kostenlos, lokal). Die Arbeit macht qwen_stimme.py
+in einer eigenen Python-Umgebung (einrichten: studio/setup-stimme.sh). Wort-Zeiten
+kommen dort aus einer erzwungenen Ausrichtung (wav2vec2, deutsch).
+Alle Abschnitte eines Videos werden gebündelt gesprochen; jeder wird von der
+Spracherkennung abgehört und bei Fehlern neu gesprochen.
 
-Damit Untertitel und Animationen *genau* auf dem gesprochenen Wort sitzen,
-liest das Skript die Laut-Dauern direkt aus dem Stimm-Modell (VITS-Knoten
-"/Ceil"). Die Summe der Laut-Dauern ist exakt die Länge des Audios, also kein
-Raten und keine zweite Erkennung nötig.
+Alte Stimme (nur noch auf Wunsch, JARVIS_VOICE=piper): Piper "Thorsten" (CC0).
+Dort kommen die Wort-Zeiten direkt aus den Laut-Dauern des Modells (VITS-Knoten "/Ceil").
 
 Schreibweise im Sprechtext ("say"):
   - Zahlen ganz normal: "100 €", "7 %", "1.000", "0,3 %", "2006"
@@ -45,7 +46,18 @@ MODEL_DIR = os.path.join(CACHE, "tts", MODEL_NAME)
 ALIGN_MODEL = os.path.join(MODEL_DIR, "thorsten-align.onnx")
 VOICE_VERSION = "v2"  # bei Änderungen an Lexikon/Zahlen hochzählen -> Cache neu
 
-# Standard-Sprechweise (zügig, aber deutlich)
+# Welche Stimme: "qwen" = Sprecher B (Standard), "piper" = alte Thorsten-Stimme
+BACKEND = os.environ.get("JARVIS_VOICE", "qwen")
+QWEN_PY = os.path.expanduser(os.environ.get("JARVIS_QWEN_PY", "~/.venvs/qwen/bin/python"))
+QWEN_MODELS = os.path.expanduser(os.environ.get("JARVIS_QWEN_MODELS", "~/.cache/jarvis/qwen"))
+SPRECHER = os.environ.get("JARVIS_SPRECHER", "sprecher-b")
+QWEN_ID = "qwen3-tts-0.6b-" + SPRECHER
+QWEN_ROUNDS = int(os.environ.get("JARVIS_VOICE_ROUNDS", "4"))   # 1 Aufnahme + bis zu 3 Neuversuche je Abschnitt
+# Qwen spricht deutsche und englische Wörter (iPhone, WhatsApp, Feynman …) selbst richtig.
+# Hier nur, was es sonst falsch liest (mit studio/probe.py prüfen).
+LEXIKON_QWEN = {"MSCI": "M S C I"}
+
+# Standard-Sprechweise der alten Stimme (zügig, aber deutlich)
 DEFAULTS = {"length_scale": 0.9, "noise_scale": 0.667, "noise_w_scale": 0.8}
 CHUNK_PAUSE = 0.12   # Pause zwischen zwei Sätzen innerhalb eines Abschnitts (s)
 
@@ -148,13 +160,14 @@ def zahl_text(s):
 SYMBOLE = {"€": "Euro", "%": "Prozent", "&": "und", "+": "plus", "×": "mal", "=": "gleich", "/": "pro"}
 
 
-def sprich_wort(core):
+def sprich_wort(core, lex=None):
     """Ein Wort ohne Satzzeichen in Sprechform bringen."""
-    if core in LEXIKON:
-        return LEXIKON[core]
+    lex = aktives_lexikon() if lex is None else lex
+    if core in lex:
+        return lex[core]
     if "-" in core.strip("-") and not re.match(r"^\d", core):
         teile = core.split("-")
-        neu = [LEXIKON.get(t, t) for t in teile]
+        neu = [lex.get(t, t) for t in teile]
         if neu != teile:      # z. B. KI-Hinweise -> Ka I-Hinweise, Fake-SMS -> Fejk-Es Em Es
             return "-".join(neu)
     if core in SYMBOLE:
@@ -179,6 +192,10 @@ def sprich_wort(core):
 
 _PUNCT_L = "„“\"'‚‘(«»"
 _PUNCT_R = "„“\"'‚‘)«».,;:!?…"
+
+
+def aktives_lexikon():
+    return LEXIKON_QWEN if BACKEND == "qwen" else LEXIKON
 
 
 def tokenisieren(say):
@@ -263,8 +280,140 @@ def wort_anzahl(text):
 
 
 def synth(say, opts=None):
-    """Spricht einen Abschnitt. Ergebnis: (audio float32 @ sr, sr, words)
+    """Spricht einen Abschnitt. Ergebnis: (audio float32 @ sr, sr, words, info)
     words = [{"text": Anzeige, "t0": s, "t1": s}] relativ zum Abschnittsbeginn."""
+    if BACKEND == "qwen":
+        return synth_many([(say, 1)])[0]
+    return synth_piper(say, opts)
+
+
+# ---------------------------------------------------------------------------
+# Sprecher B (Qwen3-TTS)
+
+def qwen_bereit():
+    tts = os.path.join(QWEN_MODELS, "Qwen3-TTS-12Hz-0.6B-Base", "model.safetensors")
+    al = os.path.join(QWEN_MODELS, "wav2vec2-large-xlsr-53-german", "vocab.json")
+    if not (os.path.exists(QWEN_PY) and os.path.exists(tts) and os.path.exists(al)):
+        raise RuntimeError("Sprecher-Stimme nicht eingerichtet. Einmal ausführen: studio/setup-stimme.sh "
+                           "(lädt Qwen3-TTS und das Ausrichtungs-Modell, ca. 5 Minuten).")
+
+
+def _qwen_text(say):
+    units = tokenisieren(say)
+    words, owner = [], []
+    for ui, u in enumerate(units):
+        for w in u["speak"].split():
+            words.append(w)
+            owner.append(ui)
+    text = re.sub(r"\s+([,.;:!?])", r"\1", " ".join(u["speak"] for u in units if u["speak"])).strip()
+    return units, words, owner, text
+
+
+def _qwen_words(units, owner, spans, dur):
+    """Wort-Spannen (je gesprochenes Wort) auf die Anzeige-Einheiten abbilden."""
+    words, exact = [], True
+    for ui, u in enumerate(units):
+        idx = [k for k, o in enumerate(owner) if o == ui]
+        sp = [spans[k] for k in idx if spans[k]]
+        if not u["show"]:
+            continue
+        if not sp:
+            if re.search(r"\w", u["speak"]):
+                exact = False
+            if words:
+                words[-1]["text"] += ("" if u["show"][0] in ".,;:!?…“\"" else " ") + u["show"]
+            continue
+        words.append({"text": u["show"], "t0": min(x[0] for x in sp), "t1": max(x[1] for x in sp)})
+    # CTC markiert eher den Wortanfang: Ende bis kurz vor das nächste Wort strecken (höchstens +0,35 s)
+    for i, w in enumerate(words):
+        nxt = words[i + 1]["t0"] if i + 1 < len(words) else dur
+        w["t1"] = round(max(w["t1"], min(nxt - 0.02, w["t1"] + 0.35)), 4)
+        w["t0"] = round(w["t0"], 4)
+    return words, exact
+
+
+def synth_many(items):
+    """Spricht viele Abschnitte in einem Durchgang. items = [(say, seed)] -> [(audio, sr, words, info)]"""
+    import tempfile
+    import subprocess
+    qwen_bereit()
+    tmp = tempfile.mkdtemp(prefix="jarvis-stimme-")
+    jobs, meta = [], []
+    for i, (say, seed) in enumerate(items):
+        units, words, owner, text = _qwen_text(say)
+        jobs.append({"id": f"s{i:03d}", "text": text, "words": words, "seed": int(seed)})
+        meta.append((units, owner, text))
+    jf = os.path.join(tmp, "jobs.json")
+    with open(jf, "w", encoding="utf-8") as f:
+        json.dump({"out_dir": tmp, "jobs": jobs}, f, ensure_ascii=False)
+    env = dict(os.environ, PYTHONWARNINGS="ignore", TOKENIZERS_PARALLELISM="false")
+    p = subprocess.Popen([QWEN_PY, os.path.join(os.path.dirname(os.path.abspath(__file__)), "qwen_stimme.py"), jf],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, env=env)
+    tail = []
+    for line in p.stderr:           # Fortschritt live zeigen, Warnungen der Bibliotheken schlucken
+        line = line.rstrip()
+        tail = (tail + [line])[-15:]
+        if line.startswith("  Stimme:"):
+            _log(line.strip())
+    if p.wait() != 0:
+        raise RuntimeError("Sprecher-Stimme fehlgeschlagen:\n" + "\n".join(tail))
+    out = []
+    for j, (units, owner, text) in zip(jobs, meta):
+        with wave.open(os.path.join(tmp, j["id"] + ".wav")) as w:
+            sr = w.getframerate()
+            audio = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32767
+        with open(os.path.join(tmp, j["id"] + ".json"), encoding="utf-8") as f:
+            res = json.load(f)
+        words, exact = _qwen_words(units, owner, res["spans"], len(audio) / sr)
+        out.append((audio, sr, words, {"spoken": text, "exact": exact}))
+    shutil.rmtree(tmp, ignore_errors=True)
+    return out
+
+
+def vorbereiten(items):
+    """Sprecher B: alle noch nicht gesprochenen Abschnitte gebündelt sprechen, abhören und
+    schlecht verstandene neu sprechen. items = [(say, opts)]. Ergebnis landet im Cache."""
+    d = os.path.join(CACHE, "voice")
+    os.makedirs(d, exist_ok=True)
+    todo, seen = [], set()
+    for say, opts in items:
+        key = _cache_key(say, opts)
+        if key in seen or (os.path.exists(os.path.join(d, key + ".wav")) and os.path.exists(os.path.join(d, key + ".json"))):
+            continue
+        seen.add(key)
+        todo.append((key, say))
+    if not todo:
+        return
+    asr = _asr()
+    best = {}
+    offen = todo
+    for runde in range(max(1, QWEN_ROUNDS)):
+        _log(f"Stimme: {len(offen)} Abschnitt(e) sprechen (Durchgang {runde + 1})")
+        res = synth_many([(say, runde + 1) for _, say in offen])
+        for (key, say), (audio, sr, words, info) in zip(offen, res):
+            wer, heard, diffs = 0.0, "", []
+            if asr:
+                chk, rec = asr
+                heard = chk.hoeren(rec, chk.to16k(audio, sr))
+                wer, diffs = chk.vergleich(say, heard)
+            if not info["exact"]:
+                wer = max(wer, 0.5)        # Wort-Zeiten unvollständig -> lieber neu sprechen
+            if key not in best or wer < best[key][0] - 1e-9:
+                best[key] = (wer, (audio, sr, words, dict(info, takes=runde + 1, asr_wer=round(wer, 3), heard=heard, diffs=diffs)))
+        offen = [(k, s) for k, s in offen if best[k][0] > GOOD_WER]
+        if not offen or not asr:
+            break
+    for key, _ in todo:
+        audio, sr, words, info = best[key][1]
+        write_wav(os.path.join(d, key + ".wav"), audio, sr)
+        with open(os.path.join(d, key + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"words": words, "info": dict(info, extra=True)}, f, ensure_ascii=False)
+
+
+# ---------------------------------------------------------------------------
+# Alte Stimme (Piper "Thorsten")
+
+def synth_piper(say, opts=None):
     from piper_tts import SynthesisConfig
     o = dict(DEFAULTS, **(opts or {}))
     units = tokenisieren(say)
@@ -345,7 +494,8 @@ def synth(say, opts=None):
 
 
 def _cache_key(say, opts):
-    raw = json.dumps([VOICE_VERSION, MODEL_NAME, say, dict(DEFAULTS, **(opts or {}))], ensure_ascii=False, sort_keys=True)
+    model = QWEN_ID if BACKEND == "qwen" else MODEL_NAME
+    raw = json.dumps([VOICE_VERSION, model, say, dict(DEFAULTS, **(opts or {}))], ensure_ascii=False, sort_keys=True)
     return hashlib.sha1(raw.encode()).hexdigest()[:20]
 
 
@@ -408,6 +558,9 @@ def synth_cached(say, opts=None):
         # alte Aufnahmen ohne Extra-Takes, die schlecht verstanden wurden, neu sprechen
         if not (inf.get("asr_wer", 0) > GOOD_WER and not inf.get("extra")):
             return audio, sr, meta["words"], inf
+    if BACKEND == "qwen":
+        vorbereiten([(say, opts)])
+        return synth_cached(say, opts)
     audio, sr, words, info = synth_best(say, opts)
     info = dict(info, extra=True)
     write_wav(wpath, audio, sr)
@@ -451,6 +604,8 @@ def segmente(scene):
 def plan(spec):
     """Spricht alle Abschnitte und legt die Zeiten fest. Ergebnis: (audio, sr, timing)"""
     opts = spec.get("voice", {})
+    if BACKEND == "qwen":   # alle Abschnitte gebündelt sprechen (deutlich schneller)
+        vorbereiten([(sg["t"], dict(opts, **sg.get("voice", {}))) for sc in spec["scenes"] for sg in segmente(sc)])
     t = LEAD
     scenes, pieces = [], []
     sr = None
@@ -515,7 +670,8 @@ def main():
         units = tokenisieren(a.say)
         spoken = " ".join(u["speak"] for u in units if u["speak"])
         print("Gesprochen:", spoken)
-        print("Laute:", " | ".join("".join(s) for s in stimme().phonemize(spoken)))
+        if BACKEND != "qwen":
+            print("Laute:", " | ".join("".join(s) for s in stimme().phonemize(spoken)))
         if a.check:
             return
         audio, sr, words, info = synth(a.say)

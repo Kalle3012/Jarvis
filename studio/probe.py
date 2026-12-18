@@ -9,7 +9,8 @@ des Satzes testen und die nehmen, die überall 0 % hat.
   python3 studio/probe.py --runs 6 "Das ist ein {Mythos|Mütos}."
 
 Schreibweise wie im Sprechtext der Specs: {Anzeige|Aussprache} ist erlaubt.
-Lexikon-Einträge (LEXIKON in voice.py) werden automatisch angewendet.
+Lexikon-Einträge (LEXIKON_QWEN in voice.py) werden automatisch angewendet.
+Sprecher B spricht alle Sätze und Durchgänge gebündelt (ein Lauf, verschiedene Seeds).
 """
 import argparse
 import os
@@ -27,10 +28,14 @@ def main():
     ap.add_argument("--runs", type=int, default=4, help="Durchgänge je Satz (Standard 4)")
     a = ap.parse_args()
     chk, rec = voice._asr()
+    runs = max(1, a.runs)
+    if voice.BACKEND == "qwen":   # alles in einem Lauf: Durchgang k = Seed k
+        res = voice.synth_many([(say, k + 1) for k in range(runs) for say in a.saetze])
+        takes = {say: [res[k * len(a.saetze) + i] for k in range(runs)] for i, say in enumerate(a.saetze)}
     for say in a.saetze:
         werte, heard = [], ""
-        for _ in range(max(1, a.runs)):
-            audio, sr, _words, _info = voice.synth(say)
+        for k in range(runs):
+            audio, sr, _words, _info = takes[say][k] if voice.BACKEND == "qwen" else voice.synth(say)
             audio = (np.clip(audio, -1, 1) * 32767).astype("<i2").astype(np.float32) / 32767
             heard = chk.hoeren(rec, chk.to16k(audio, sr))
             wer, _diffs = chk.vergleich(say, heard)

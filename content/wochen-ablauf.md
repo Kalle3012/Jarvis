@@ -93,7 +93,9 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 **Jedes Video hat eine Sprecher-Stimme.** Gebaut wird nur noch mit dem Studio (`studio/README.md` lesen!).
 Die alte Engine (`engine/render.js`, ohne Stimme) wird nicht mehr benutzt.
 
-- Pakete einmal pro Sitzung: `pip install -q -r studio/requirements.txt` (Modelle lädt das Studio selbst von GitHub).
+- Einrichten einmal pro Sitzung (macht `render-woche.sh` auch selbst): `pip install -q -r studio/requirements.txt`
+  und `studio/setup-stimme.sh` (Sprecher-Stimme Qwen3-TTS, ca. 3–6 Minuten beim ersten Mal). Schlägt es fehl:
+  Fehler lesen und beheben (Netz zu pypi.org/huggingface.co?), nie mit der alten Stimme ausweichen.
 - Für jedes Video `content/woche-YY/0N-name.json` mit `"studio": 2` schreiben. Beispiele: `content/woche-01/01-…` bis `10-…`.
   - Jede Szene hat einen Sprechtext `say`. Erst das Skript schreiben (laut gedacht, kurze Sätze, ca. 95–115 Wörter), dann die Bilder.
   - Formate abwechseln (Vergleich, Checkliste, Mythos-Check, Quiz, Experiment, Warnung …), der Look bleibt gleich.
@@ -101,8 +103,9 @@ Die alte Engine (`engine/render.js`, ohne Stimme) wird nicht mehr benutzt.
 - Kontaktbogen je Video ansehen: `node studio/render.js <spec> --sheet k.jpg --every 1.0`.
   Nichts abgeschnitten, nichts überlappt, Untertitel unten frei.
 - Rendern und prüfen: `studio/render-woche.sh woche-YY` (rendert alle Specs, deren Dateiname mit einer Ziffer beginnt und die `"studio": 2` enthalten, und prüft Aussprache und Lautheit; ca. 4 Minuten pro Video).
-  - Steht bei einem Abschnitt `!!` (Spracherkennung versteht ihn schlecht): Satz umformulieren oder das Wort ins
-    `LEXIKON` in `studio/voice.py` aufnehmen, dann nur dieses Video neu rendern (`studio/render-woche.sh woche-YY content/woche-YY/0N-name.json`).
+  - Steht bei einem Abschnitt `!!` (Spracherkennung versteht ihn schlecht, obwohl die Stimme schon bis zu 4-mal neu gesprochen hat):
+    Satz umformulieren (mit `studio/probe.py` testen) oder das Wort ins `LEXIKON_QWEN` in `studio/voice.py` aufnehmen,
+    dann nur dieses Video neu rendern (`studio/render-woche.sh woche-YY content/woche-YY/0N-name.json`).
   - Ziel: Wortfehler unter 5 %, Mischung mit Musik unter 12 %, Lautheit −14 LUFS.
 - Kontaktbogen der fertigen MP4 ansehen:
   `ffmpeg -i X.mp4 -vf "fps=1/2,scale=216:384,tile=8x3" -frames:v 1 k.jpg`

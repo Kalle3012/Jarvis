@@ -6,14 +6,30 @@ Alles läuft lokal und **kostenlos**:
 
 | Teil | Werkzeug | Lizenz |
 |---|---|---|
-| Stimme | Piper + Stimme „Thorsten“ (de_DE, high) | Stimme CC0 (frei, auch kommerziell) |
+| Stimme | „Sprecher B“: Qwen3-TTS 0.6B (Stimm-Klon von `studio/stimme/sprecher-b.wav`) | Apache 2.0 (frei, auch kommerziell) |
+| Wort-Zeiten | wav2vec2-large-xlsr-53-german (erzwungene Ausrichtung) | Apache 2.0 |
 | Aussprache-Kontrolle | Whisper small über sherpa-onnx | MIT / Apache 2.0 |
 | Musik + Effekte | `engine/music.py` (selbst erzeugt) | eigenes Werk |
 | Schriften | Nunito, Caveat (`studio/fonts/`) | SIL Open Font License |
 | Bilder | eigene Kritzel-Icons (`studio/icons.js`), eigenes Maskottchen | eigenes Werk |
 
-Modelle (Stimme ca. 110 MB, Erkennung ca. 380 MB) werden beim ersten Aufruf von GitHub geladen
-und unter `~/.cache/jarvis/` gespeichert. Pakete: `pip install -r studio/requirements.txt`.
+Einrichten (einmal pro Sitzung, `render-woche.sh` macht das selbst): `pip install -r studio/requirements.txt`
+und `studio/setup-stimme.sh` (eigene Python-Umgebung `~/.venvs/qwen` mit Torch, Modelle von huggingface.co
+nach `~/.cache/jarvis/qwen/`, feste Versionen; beim ersten Mal ca. 3–6 Minuten). Die Spracherkennung (ca. 380 MB)
+lädt `check.py` beim ersten Aufruf von GitHub.
+
+### Die Stimme
+
+- **Sprecher B**: ruhige, tiefe Männerstimme (Erzähler-Stil). Sie wurde mit Qwen3-TTS-VoiceDesign aus einer
+  Textbeschreibung entworfen (kein echter Mensch, Beschreibung in `studio/stimme/sprecher-b.json`) und wird bei
+  jedem Video aus der Referenz `studio/stimme/sprecher-b.wav` geklont. So klingt jedes Video gleich.
+- `voice.py` spricht alle Abschnitte eines Videos gebündelt (`qwen_stimme.py`, 8 gleichzeitig). Jeder Abschnitt
+  wird von der Spracherkennung abgehört; versteht sie ihn schlechter als 6 % Wortfehler, wird er mit anderem
+  Zufallswert neu gesprochen (bis zu 4 Durchgänge, die beste Aufnahme gewinnt).
+- Die Wort-Zeiten für Untertitel, Textmarker und Grafiken kommen aus einer erzwungenen Ausrichtung (wav2vec2,
+  ±20 ms). Abschnitte, deren Wörter nicht alle gefunden werden, gelten als unbrauchbar und werden neu gesprochen.
+- Dauer: ca. 1–2 Minuten Stimme pro Video auf 4 CPU-Kernen, danach liegt sie im Cache (`~/.cache/jarvis/voice/`).
+- Alte Stimme (Piper „Thorsten“) nur noch mit `JARVIS_VOICE=piper` (nicht für neue Videos).
 
 ## Befehle
 
@@ -23,7 +39,8 @@ node studio/render.js <spec> --sheet kontakt.jpg --every 1.0                    
 node studio/render.js <spec> ordner/ --stills 2.5,10,17                               # Einzelbilder
 python3 studio/check.py <spec> --video <mp4>                                          # Aussprache + Mischung prüfen
 studio/render-woche.sh woche-02                                                       # ganze Woche rendern + prüfen
-python3 studio/voice.py --say "Satz zum Testen" --check                               # Lautschrift ansehen
+python3 studio/voice.py --say "Satz zum Testen" --check                               # Sprechform ansehen (Zahlen als Wörter)
+python3 studio/voice.py --say "Satz zum Testen" --out test.wav                        # Satz sprechen + Wort-Zeiten
 python3 studio/probe.py "Variante A" "Variante B"                                    # Aussprache-Probe (Wortfehler je Durchgang)
 ```
 
@@ -65,11 +82,13 @@ Checkliste, Mythos-Check, Experiment, Quiz, Warnung, Zahl-Schock … (Feld `form
 - Zahlen normal schreiben: `100 €`, `7 %`, `1.000`, `0,3 %`, `2–3`, `4×`, Jahre `1965`. Sie werden als Wörter
   gesprochen und als Ziffern angezeigt. Tausender immer mit Punkt (`14.400`). Vierstellig ohne Punkt = Jahreszahl.
 - `{Anzeige|Gesprochen}` für Sonderfälle: `{116 116|eins eins sechs, eins eins sechs}`. `{Text|}` nur anzeigen, `{|Text}` nur sprechen.
-- Englische Wörter und Abkürzungen stehen im Aussprache-Lexikon (`LEXIKON` in `voice.py`: ETF, KI, SMS, App, iPhone,
-  Feynman …). Neue Problemwörter dort ergänzen, nicht im Skript verstecken.
+- Sprecher B spricht englische Wörter (iPhone, WhatsApp, Google Lens, Feynman) und gängige Abkürzungen (KI, ETF, SMS)
+  selbst richtig. Spricht er ein Wort falsch: mit `probe.py` testen, dann ins Aussprache-Lexikon `LEXIKON_QWEN`
+  in `voice.py` (Beispiel: `"MSCI": "M S C I"`) oder als `{Anzeige|Gesprochen}` ins Skript.
+  Lautschrift-Tricks der alten Stimme (`LEXIKON`, z. B. „Mütos“) nicht verwenden.
 - **Keine Abkürzungen** wie „z. B.“ oder „u. a.“ im Sprechtext (gesprochen: „zum Beispiel“). In `lines`/`sub` sind sie erlaubt.
 - Kurze, gesprochene Sätze. Ein Gedanke pro Satz. Ein Abschnitt = ein Satz oder zwei kurze.
-- Ca. 95–115 Wörter pro Video (≈ 40–48 Sekunden).
+- Ca. 95–115 Wörter pro Video (≈ 42–50 Sekunden).
 
 ### Zeitangaben (`at`)
 
@@ -127,7 +146,7 @@ Die Szenen halten das selbst ein und verkleinern zu lange Texte. Trotzdem jeden 
 2. `check.py`: Die Stimme wird von einer Spracherkennung abgehört. Abschnitte mit `!!` anhören bzw. umformulieren
    oder ins Lexikon aufnehmen. Ziel: Wortfehler unter 5 %, Mischung (mit Musik) unter 12 %.
    Schnellster Weg: 2–3 Varianten mit `studio/probe.py` testen und die nehmen, die 4/4 fehlerfrei ist
-   (Beispiele: „Fang winzig an“ 0/4 → „Fang ganz klein an“ 4/4; „Mythos“ → Lexikon „Mütos“).
-   Nach einer Lexikon-Änderung den alten Eintrag im Stimmen-Cache (`~/.cache/jarvis/voice/*.json`, Feld `heard`)
-   löschen, sonst wird die alte Aufnahme wiederverwendet.
+   (Beispiel: „Fang winzig an“ 0/4 → „Fang ganz klein an“ 4/4).
+   Nach einer Lexikon-Änderung `VOICE_VERSION` in `voice.py` hochzählen oder den alten Eintrag im Stimmen-Cache
+   (`~/.cache/jarvis/voice/*.json`, Feld `heard`) löschen, sonst wird die alte Aufnahme wiederverwendet.
 3. Lautheit −14 LUFS (steht in der Ausgabe von `render.js`).
