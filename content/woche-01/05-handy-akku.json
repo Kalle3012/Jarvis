@@ -97,7 +97,8 @@
       "size": "l",
       "lines": [
         "Kälte leert",
-        "den Akku *schneller*."
+        "den Akku",
+        "*schneller*."
       ],
       "icon": "snow",
       "sub": "Draußen am besten in die *Innentasche*.",
