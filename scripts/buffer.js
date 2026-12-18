@@ -103,8 +103,9 @@ function networkHint(host, err) {
     `    oder für ${host} ist noch kein API-Schlüssel hinterlegt. Claude fragt dafür per Freigabe-Karte nach.`);
 }
 
-// Buffer begrenzt die Anfragen pro Minute: kleiner Abstand zwischen allen Aufrufen,
-// und bei HTTP 429 geduldig warten statt abzubrechen (429 = Anfrage abgelehnt, also ohne Dubletten wiederholbar).
+// Buffer-API (kostenloser Plan): höchstens 150 Anfragen pro 15 Minuten und 600 pro 24 Stunden.
+// Darum: kleiner Abstand zwischen allen Aufrufen, Listen-Abfragen statt einzelner Abfragen pro Post,
+// bei HTTP 429 im 15-Minuten-Fenster geduldig warten, beim Tageslimit sofort mit klarer Meldung aufhören.
 const MIN_GAP_MS = 300;
 let lastCall = 0;
 async function pace() {
@@ -112,11 +113,41 @@ async function pace() {
   if (w > 0) await sleep(w);
   lastCall = Date.now();
 }
+const API_USE = { n: 0, rest24: null, reset24: null, rest15: null };
+// Header "ratelimit: "15m"; r=146; t=596, "24h"; r=0; t=54748" → { '15m': {r, t}, '24h': {r, t} }
+function parseRate(res) {
+  const out = {};
+  const h = res?.headers?.get?.('ratelimit') || '';
+  for (const m of h.matchAll(/"?(\w+)"?\s*;\s*r=(\d+)\s*;\s*t=(\d+)/g)) out[m[1]] = { r: +m[2], t: +m[3] };
+  return out;
+}
+function noteRate(res) {
+  const rl = parseRate(res);
+  if (rl['24h']) { API_USE.rest24 = rl['24h'].r; API_USE.reset24 = Date.now() + rl['24h'].t * 1000; }
+  if (rl['15m']) API_USE.rest15 = rl['15m'].r;
+  return rl;
+}
+function berlinClock(ms) {
+  return new Date(ms).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+function apiSummary() {
+  if (!API_USE.n) return '';
+  const rest = API_USE.rest24 != null ? ` · Tageskontingent: noch ${API_USE.rest24} von 600${API_USE.reset24 ? ` (voll wieder ab ${berlinClock(API_USE.reset24)})` : ''}` : '';
+  return `Buffer-API: ${API_USE.n} Anfrage(n) in diesem Lauf${rest}`;
+}
 function rateWait(res, attempt) {
+  const rl = parseRate(res);
+  if (rl['15m'] && rl['15m'].r === 0) return Math.min(rl['15m'].t + 2, 900) * 1000;
   const ra = parseFloat(res?.headers?.get?.('retry-after'));
   return Number.isFinite(ra) && ra > 0 ? Math.min(ra, 120) * 1000 : Math.min(15000 * 2 ** attempt, 90000);
 }
-const RATE_TRIES = 6; // 15 s, 30 s, 60 s, 90 s, 90 s, 90 s
+const RATE_TRIES = 4;
+function dailyLimitHit(res) {
+  const rl = parseRate(res);
+  if (rl['24h'] && rl['24h'].r === 0) return Date.now() + rl['24h'].t * 1000;
+  const ra = parseFloat(res?.headers?.get?.('retry-after'));
+  return Number.isFinite(ra) && ra > 900 ? Date.now() + ra * 1000 : null;
+}
 
 async function gql(query, variables = {}, { retries = 0 } = {}) {
   for (let attempt = 0; ; attempt++) {
@@ -130,6 +161,8 @@ async function gql(query, variables = {}, { retries = 0 } = {}) {
         signal: AbortSignal.timeout(60000),
       });
       text = await res.text();
+      API_USE.n++;
+      noteRate(res);
     } catch (e) {
       if (attempt < retries) { await sleep(1500 * (attempt + 1)); continue; }
       throw networkHint(new URL(API).host, e);
@@ -139,6 +172,11 @@ async function gql(query, variables = {}, { retries = 0 } = {}) {
         `  → Neuen Schlüssel unter publish.buffer.com/settings/api erzeugen und über die Freigabe-Karte neu hinterlegen.`);
     }
     if (res.status === 429) {
+      const until = dailyLimitHit(res);
+      if (until) {
+        throw new Stop(`Buffer-API-Tageslimit erreicht (600 Anfragen pro 24 Stunden im kostenlosen Plan). Wieder frei ab ${berlinClock(until)}.\n` +
+          `  → Bereits geplante Posts veröffentlicht Buffer trotzdem. Diesen Befehl nach der genannten Zeit erneut ausführen, nichts erzwingen.`);
+      }
       if (attempt < RATE_TRIES) {
         const w = rateWait(res, attempt);
         console.log(`  … Buffer bremst (HTTP 429), warte ${Math.round(w / 1000)} s`);
@@ -159,8 +197,11 @@ async function gql(query, variables = {}, { retries = 0 } = {}) {
       if (code === 'UNAUTHENTICATED' || /unauthori[sz]ed|authenticat/i.test(e.message)) {
         throw new Stop(`Buffer: nicht angemeldet (${e.message}).\n  → API-Schlüssel fehlt oder ist ungültig.`);
       }
+      if (code === 'RATE_LIMIT_EXCEEDED' && dailyLimitHit(res)) {
+        throw new Stop(`Buffer-API-Tageslimit erreicht (600 Anfragen pro 24 Stunden). Wieder frei ab ${berlinClock(dailyLimitHit(res))}. Bereits geplante Posts veröffentlicht Buffer trotzdem.`);
+      }
       if (code === 'RATE_LIMIT_EXCEEDED' && attempt < RATE_TRIES) {
-        const w = rateWait(null, attempt);
+        const w = rateWait(res, attempt);
         console.log(`  … Buffer bremst (Rate-Limit), warte ${Math.round(w / 1000)} s`);
         await sleep(w); continue;
       }
@@ -214,21 +255,54 @@ async function loadConfig({ fresh = false } = {}) {
 }
 
 const POST_FIELDS = 'id channelId status text dueAt sentAt';
-async function listPosts(cfg, statuses, channelIds) {
+const LIVE_FIELDS = 'id channelId status text dueAt sentAt externalLink error { message }';
+// Eine Listen-Abfrage liefert bis zu 100 Posts auf einmal (statt einer Anfrage pro Post).
+// stop(node) → true beendet das Blättern vorzeitig.
+async function listPosts(cfg, statuses, channelIds, { fields = POST_FIELDS, stop = null, maxPages = 20 } = {}) {
   const out = [];
   let after = null;
-  for (let page = 0; page < 20; page++) {
+  for (let page = 0; page < maxPages; page++) {
     const d = await gql(
       `query($org: OrganizationId!, $ids: [ChannelId!], $after: String) {
         posts(first: 100, after: $after, input: { organizationId: $org, filter: { channelIds: $ids, status: [${statuses.join(',')}] } }) {
-          edges { node { ${POST_FIELDS} } } pageInfo { hasNextPage endCursor }
+          edges { node { ${fields} } } pageInfo { hasNextPage endCursor }
         } }`,
       { org: cfg.organizationId, ids: channelIds, after }, { retries: 2 });
-    for (const e of d.posts.edges) out.push(e.node);
-    if (!d.posts.pageInfo.hasNextPage) break;
+    let done = false;
+    for (const e of d.posts.edges) { out.push(e.node); if (stop && stop(e.node)) done = true; }
+    if (done || !d.posts.pageInfo.hasNextPage) break;
     after = d.posts.pageInfo.endCursor;
   }
   return out;
+}
+const channelIdsOf = (cfg) => SERVICES.filter((x) => cfg.channels[x]).map((x) => cfg.channels[x].id);
+// Viele Posts per ID holen, sparsam: erst Listen je Status-Gruppe (bricht ab, sobald alle gefunden sind),
+// nur der Rest einzeln (z. B. gelöschte Posts → null). Ergebnis: { id: post | null }
+async function fetchPosts(cfg, ids, { fields = LIVE_FIELDS, groups = [['scheduled', 'sending'], ['error'], ['sent']], known = {} } = {}) {
+  const want = [...new Set(ids.filter(Boolean))];
+  const found = {};
+  for (const id of want) if (known[id]) found[id] = known[id];
+  const missing = () => want.filter((id) => !(id in found));
+  for (const g of groups) {
+    if (!missing().length) break;
+    const set = new Set(missing());
+    try {
+      await listPosts(cfg, g, channelIdsOf(cfg), { fields, maxPages: 30, stop: (n) => { if (set.has(n.id)) { found[n.id] = n; set.delete(n.id); } return set.size === 0; } });
+    } catch (e) {
+      if (e instanceof Stop) throw e; // Netz, Schlüssel, Tageslimit
+      // Status-Gruppe kennt dieser Plan nicht → weiter mit der nächsten bzw. einzeln
+    }
+  }
+  for (const id of missing()) {
+    try {
+      const d = await gql(`query($input: PostInput!) { post(input: $input) { ${fields} } }`, { input: { id } }, { retries: 2 });
+      found[id] = d.post || null;
+    } catch (e) {
+      if (e instanceof Stop) throw e;
+      if (/not.?found/i.test(e.message)) found[id] = null; else throw e;
+    }
+  }
+  return found;
 }
 // "needs_approval" getrennt abfragen: kombiniert mit "scheduled" verschluckt die API sonst geplante Posts.
 async function queueSnapshot(cfg, channelIds) {
@@ -552,6 +626,10 @@ async function cmdSchedule(woche, opt) {
   st.start = opt.start;
   const snapshot = await queueSnapshot(cfg, active.map((x) => cfg.channels[x].id));
   const inQueue = Object.fromEntries(active.map((x) => [x, snapshot.filter((p) => p.channelId === cfg.channels[x].id && ACTIVE.includes(p.status))]));
+  // Zustand unserer schon angelegten, noch kommenden Posts: aus der Warteschlange, Rest per Fehler-Liste bzw. einzeln
+  const future = Object.values(st.posts).filter((r) => r.id && Date.parse(r.dueAt) >= Date.now() + MIN_LEAD_MS);
+  const known = Object.fromEntries([...future.filter((r) => r.status === 'sent').map((r) => [r.id, { id: r.id, status: 'sent' }]), ...snapshot.map((p) => [p.id, p])]);
+  const liveMap = dry ? {} : await fetchPosts(cfg, future.map((r) => r.id), { groups: [['error']], known });
   let mediaMode = opt.media || 'auto';
   const assets = {}; // video -> {upload id | url}
   const summary = { neu: 0, schon: 0, uebersprungen: 0, fehler: 0 };
@@ -592,7 +670,7 @@ async function cmdSchedule(woche, opt) {
       const rec = st.posts[key];
       // 1) schon von uns angelegt und noch da?
       if (rec?.id && !dry) {
-        const live = await readPost(rec.id).catch(() => null);
+        const live = rec.id in liveMap ? liveMap[rec.id] : await readPost(rec.id).catch(() => null);
         if (live && rec.dueAt === it.dueAt && live.status !== 'error') { console.log(`= ${NAMES[svc].padEnd(9)} ${label}: schon geplant (${live.status})`); summary.schon++; continue; }
         if (live && rec.dueAt !== it.dueAt && ACTIVE.includes(live.status)) {
           // Neues Startdatum → alten Termin dieses Posts entfernen, damit nichts doppelt läuft.
@@ -662,19 +740,23 @@ async function cmdStatus(woche) {
   if (!keys.length) { console.log(`Für ${woche} ist noch nichts über Buffer geplant.`); return; }
   const counts = {};
   let changed = false;
+  // Gesendete Posts mit Link ändern sich nicht mehr → nicht erneut abfragen (spart API-Anfragen)
+  const final = (r) => r.status === 'sent' && r.link;
+  const cfg = await loadConfig();
+  const live = await fetchPosts(cfg, keys.map((k) => st.posts[k]).filter((r) => r.id && !final(r)).map((r) => r.id));
   for (const k of keys) {
     const rec = st.posts[k];
     const svc = rec.channel;
     const tagLabel = `Tag ${rec.tag ?? parseInt(k)}`;
     if (!rec.id) { console.log(`✗ ${tagLabel} ${NAMES[svc].padEnd(9)} nie angelegt: ${short(rec.fehler, 120)}`); counts.fehlt = (counts.fehlt || 0) + 1; continue; }
-    const p = await readPost(rec.id);
+    const p = final(rec) ? { status: 'sent', sentAt: rec.sentAt, externalLink: rec.link } : live[rec.id];
     const status = p ? p.status : 'gelöscht';
     counts[status] = (counts[status] || 0) + 1;
     const icon = { sent: '✓', scheduled: '·', sending: '…', error: '✗', needs_approval: '?', draft: '~' }[status] || '✗';
     const when = p?.sentAt ? `gepostet ${berlin(p.sentAt)}` : `geplant ${berlin(rec.dueAt)}`;
     console.log(`${icon} ${tagLabel} ${NAMES[svc].padEnd(9)} ${status.padEnd(10)} ${when}${p?.externalLink ? '  ' + p.externalLink : ''}${p?.error?.message ? '  FEHLER: ' + p.error.message : ''}`);
     if (rec.status !== status || (p?.externalLink && rec.link !== p.externalLink)) {
-      Object.assign(rec, { status, ...(p?.externalLink ? { link: p.externalLink } : {}), ...(p?.error?.message ? { fehler: p.error.message } : {}) });
+      Object.assign(rec, { status, ...(p?.externalLink ? { link: p.externalLink } : {}), ...(p?.sentAt ? { sentAt: p.sentAt } : {}), ...(p?.error?.message ? { fehler: p.error.message } : {}) });
       changed = true;
     }
   }
@@ -688,10 +770,11 @@ async function cmdDelete(woche, opt) {
   const days = pickDays(opt);
   const services = opt.plattform ? pickServices(opt, SERVICES) : SERVICES;
   let n = 0;
-  for (const [k, rec] of Object.entries(st.posts)) {
+  const pick = Object.entries(st.posts).filter(([k, rec]) => rec.id && (!days || days.includes(parseInt(k))) && services.includes(rec.channel));
+  const live = pick.length ? await fetchPosts(await loadConfig(), pick.map(([, r]) => r.id), { groups: [['scheduled', 'sending'], ['error'], ['sent']] }) : {};
+  for (const [k, rec] of pick) {
     const tag = parseInt(k);
-    if (!rec.id || (days && !days.includes(tag)) || !services.includes(rec.channel)) continue;
-    const p = await readPost(rec.id);
+    const p = live[rec.id];
     if (!p) { delete st.posts[k]; continue; }
     if (p.status === 'sent') { console.log(`– Tag ${tag} ${NAMES[rec.channel]}: schon gepostet, bleibt`); continue; }
     if (opt['dry-run']) { console.log(`würde löschen: Tag ${tag} ${NAMES[rec.channel]} (${p.status})`); continue; }
@@ -721,12 +804,14 @@ async function cmdStats(woche) {
   const { map } = itemsByKey(woche, st);
   const videos = {};
   let gesendet = 0, offen = 0;
-  for (const [k, rec] of Object.entries(st.posts)) {
-    if (!rec.id) continue;
+  // Nur Posts, deren Termin vorbei ist; alle per Listen-Abfrage auf einmal (statt einer Anfrage pro Post)
+  const due = Object.entries(st.posts).filter(([k, rec]) => rec.id && map[k] && (Date.parse(rec.dueAt) <= Date.now() || rec.status === 'sent'));
+  offen += Object.entries(st.posts).filter(([k, rec]) => rec.id && map[k]).length - due.length;
+  const live = due.length ? await fetchPosts(await loadConfig(), due.map(([, r]) => r.id), {
+    fields: 'id status sentAt externalLink metricsUpdatedAt metrics { type value unit }', groups: [['sent'], ['error']] }) : {};
+  for (const [k, rec] of due) {
     const it = map[k];
-    if (!it) continue;
-    const d = await gql(`query($input: PostInput!) { post(input: $input) { id status sentAt externalLink metricsUpdatedAt metrics { type value unit } } }`, { input: { id: rec.id } }, { retries: 2 }).catch((e) => { if (e instanceof Stop) throw e; return null; });
-    const p = d?.post;
+    const p = live[rec.id];
     if (!p || p.status !== 'sent') { offen++; continue; }
     gesendet++;
     const name = it.video.replace(/\.mp4$/, '');
@@ -858,8 +943,9 @@ async function main() {
 module.exports = { zonedToUtc, addDays, buildSchedule, caption, ytTitle };
 
 if (require.main === module) {
-  main().catch((e) => {
+  main().then(() => { const a = apiSummary(); if (a) console.log(`\n${a}`); }).catch((e) => {
     console.error(e instanceof Stop ? `\n✗ ${e.message}` : `\n✗ Unerwarteter Fehler: ${e.stack || e}`);
+    const a = apiSummary(); if (a) console.error(a);
     process.exit(e instanceof Stop ? 3 : 1);
   });
 }

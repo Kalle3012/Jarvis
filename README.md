@@ -89,6 +89,9 @@ node scripts/buffer.js antworten antworten.json --dry-run      # Antworten sende
 - Kostenloser Buffer-Plan: max. 10 geplante Posts pro Kanal. Was nicht passt, meldet das Skript als „übersprungen“, der Tages-Check plant es nach.
 - Videos werden zu Buffer hochgeladen. Geht das nicht, nimmt das Skript die öffentliche GitHub-URL, fest auf einen Commit.
 - Erneutes Ausführen erzeugt keine Dubletten (`buffer-status.json` und Abgleich mit der Buffer-Warteschlange).
+- **API-Limit (kostenloser Plan): 600 Anfragen pro 24 Stunden, 150 pro 15 Minuten.** Das Skript fragt darum Listen ab statt jeden Post einzeln
+  (`status` ≈ 2–3 Anfragen, `stats` ≈ 1–2, `schedule` ≈ 5 + 1 pro neuem Post) und zeigt am Ende, wie viele Anfragen es gebraucht hat und wie viele übrig sind.
+  Ist das Tageslimit erreicht, hört es sofort auf und nennt die Uhrzeit, ab der es wieder geht. Geplante Posts veröffentlicht Buffer trotzdem.
 
 ## Auswerten
 

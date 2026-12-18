@@ -4,6 +4,9 @@ Ein kurzer Lauf, der jeden Abend nach dem 18-Uhr-Post prüft, ob alles läuft, L
 **Mittwochs** macht das der Wochen-Lauf mit (`wochen-ablauf.md`, Schritt 0 und 1), darum gibt es mittwochs keinen Tages-Check.
 
 Alle Befehle laufen im Repo-Ordner. Den Buffer-Schlüssel setzt der Netzwerk-Proxy ein, er steht nirgends im Code.
+**Buffer-API-Limit: 600 Anfragen pro 24 Stunden.** Jeden Befehl nur einmal pro Lauf ausführen, nichts „zum Testen“ wiederholen.
+Der Tages-Check braucht normal 20–40 Anfragen (jeder Befehl zeigt am Ende den Verbrauch).
+Meldet ein Befehl „Buffer-API-Tageslimit erreicht“: nicht wiederholen, im Bericht ein Satz mit der genannten Uhrzeit. Geplante Posts gehen trotzdem raus.
 Hilfsdateien (Kommentare, Antwort-Entwürfe) kommen in den Scratchpad, **nicht ins Repo**: Das Repo ist öffentlich.
 
 ## 1. Posts prüfen und nachplanen

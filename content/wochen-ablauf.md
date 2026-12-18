@@ -18,6 +18,9 @@ Ab Woche 2 gibt es **2 Videos pro Tag (14 pro Woche)**: um 12:00 und um 18:00 Uh
 Der Tages-Check holt auch die Zahlen und beantwortet Kommentare. Mittwochs übernimmt der Wochen-Lauf das (Schritt 0 bis 1b).
 
 Alle Befehle laufen im Repo-Ordner. `scripts/buffer.js` braucht keinen Schlüssel im Code: Der Netzwerk-Proxy der Cloud-Umgebung setzt ihn ein.
+**Buffer-API-Limit: 600 Anfragen pro 24 Stunden** (kostenloser Plan). Der Wochen-Lauf braucht normal 60–120. Befehle nicht unnötig wiederholen
+(`status` erst am Anfang und am Ende, `--dry-run` einmal). Meldet ein Befehl „Tageslimit erreicht“, den Rest nach der genannten Uhrzeit nicht erzwingen:
+Was fehlt, plant der nächste Tages-Check nach. Im Bericht erwähnen.
 
 ## 0. Läuft die aktuelle Woche?
 
