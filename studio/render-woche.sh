@@ -4,7 +4,7 @@
 #   Bau-Videos (content/WOCHE/bau-*.json mit "studio": "bau"): ohne Stimme, Musik + Baustellen-Geräusche.
 # Jedes Video muss mindestens 60 Sekunden lang sein, sonst schlägt das Skript fehl.
 # Aufruf: studio/render-woche.sh woche-02 [nur-diese-datei.json ...]
-#         BAU_WORKERS=4 studio/render-woche.sh ...   (parallele Browser-Seiten für Bau-Videos, Standard 4)
+#         BAU_WORKERS=4 studio/render-woche.sh ...   (parallele Browser für Bau-Videos, Standard 4)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 WEEK="${1:?Woche angeben, z. B. woche-02}"; shift || true

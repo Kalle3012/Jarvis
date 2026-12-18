@@ -179,4 +179,4 @@ Die Spec-Datei (`"studio": "bau"`):
 | `bagger`, `kran`, `schneefall` | `false` schaltet Bagger, Kran oder Schneefall ab |
 
 Das Skript warnt (und bricht ohne `--allow-warnings` ab) bei unter 60 s, zu langen Titelzeilen oder Fakten.
-Länge je nach Haus 65–85 s. Rendern dauert ca. 8–12 Minuten pro Video (Software-Grafik, kein Grafikchip nötig).
+Länge je nach Haus 65–85 s. Rendern dauert mit `--workers 4` ca. 5–7 Minuten pro Video (Software-Grafik, kein Grafikchip nötig; jeder Worker bekommt einen eigenen Browser).

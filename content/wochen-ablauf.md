@@ -107,7 +107,7 @@ Die alte Engine (`engine/render.js`, ohne Stimme) wird nicht mehr benutzt.
   - Jede Zahl nachrechnen, jede Studie mit Quelle in `note`. Finanz-Videos bekommen im CTA `disclaimer`.
 - Kontaktbogen je Video ansehen: `node studio/render.js <spec> --sheet k.jpg --every 1.0`.
   Nichts abgeschnitten, nichts überlappt, Untertitel unten frei.
-- Rendern und prüfen: `studio/render-woche.sh woche-YY` (rendert alle Specs, deren Dateiname mit einer Ziffer beginnt und die `"studio": 2` enthalten, und prüft Aussprache und Lautheit; ca. 4 Minuten pro Video).
+- Rendern und prüfen: `studio/render-woche.sh woche-YY` (rendert alle Erklär-Specs mit `"studio": 2` und alle Bau-Specs `bau-*.json`, prüft Aussprache und Lautheit und bricht unter 60 s ab; ca. 4 Minuten pro Erklär-Video).
   - Steht bei einem Abschnitt `!!` (Spracherkennung versteht ihn schlecht, obwohl die Stimme schon bis zu 4-mal neu gesprochen hat):
     Satz umformulieren (mit `studio/probe.py` testen) oder das Wort ins `LEXIKON_QWEN` in `studio/voice.py` aufnehmen,
     dann nur dieses Video neu rendern (`studio/render-woche.sh woche-YY content/woche-YY/0N-name.json`).
@@ -120,7 +120,7 @@ Die alte Engine (`engine/render.js`, ohne Stimme) wird nicht mehr benutzt.
 - Für jedes Bau-Video `content/woche-YY/bau-0N-name.json` mit `"studio": "bau"` schreiben. Beispiele: `content/woche-01/bau-01-luecke.json` bis `bau-05-tiny.json`, alle Felder in `studio/README.md` → Bau-Videos.
 - Zu 2–3 Schritten eine Fakt-Karte (`fakten`, max. 110 Zeichen, nachgeprüft). Titel höchstens 22 Zeichen pro Zeile.
 - Kontaktbogen ansehen: `node studio/render-bau.js <spec> --sheet k.jpg --every 4`. Haus gut im Bild, nichts verdeckt die Karten, Abendbild schön.
-- Gerendert werden sie von `studio/render-woche.sh` mit (ca. 8–12 Minuten pro Video). Länge mindestens 60 s (das Skript prüft es).
+- Gerendert werden sie von `studio/render-woche.sh` mit (ca. 5–7 Minuten pro Video). Länge mindestens 60 s (das Skript prüft es).
 
 ## 6. Texte schreiben und einplanen
 
