@@ -48,12 +48,13 @@ Checkliste, Mythos-Check, Experiment, Quiz, Warnung, Zahl-Schock … (Feld `form
 
 ```json
 {
-  "id": "03-thema", "studio": 2, "series": "Geld", "format": "Mythos-Check", "seed": 33, "partLabel": "Folge 3",
+  "id": "03-thema", "studio": 2, "series": "Geld", "format": "Mythos-Check", "seed": 33, "teil": "Teil 1/3",
   "scenes": [ { "type": "hook", "lines": ["…"], "say": "…" }, … ]
 }
 ```
 
 - `seed`: andere Zahl = andere Musik. `cover`: Sekunde fürs Cover (Standard: Ende des Hooks, ohne Untertitel).
+- `teil`: nur bei Serien, z. B. `"Teil 2/3"`. Erscheint als Etikett oben rechts im Hook und damit auch im Vorschaubild.
 - Jede Szene hat **`say`**: was der Sprecher sagt. Ein Text oder eine Liste von Abschnitten.
   Die Szene dauert genau so lange, wie gesprochen wird. Es gibt keine festen Dauern mehr.
 - Abschnitt als Objekt: `{"t": "Text", "pause": 1.5, "wait": 0.3}` (Pause danach / Stille davor, z. B. Quiz-Denkpause).

@@ -7,6 +7,9 @@
 //   node scripts/buffer.js schedule woche-01 --start 2026-12-18   alles einplanen
 //   node scripts/buffer.js status   woche-01             was ist geplant / gepostet / fehlerhaft
 //   node scripts/buffer.js delete   woche-01             geplante Posts der Woche wieder löschen
+//   node scripts/buffer.js stats    woche-01             echte Zahlen je Post → content/woche-01/zahlen.json
+//   node scripts/buffer.js kommentare [--tage 7] [--json] offene Kommentare unter unseren Videos zeigen
+//   node scripts/buffer.js antworten datei.json          Antworten senden: [{"id": "...", "text": "..."}]
 //
 // Optionen für schedule/delete:
 //   --only 1,3          nur diese Tage (Feld "tag" in posting.json)
@@ -436,13 +439,16 @@ function ytTitle(item) {
 function variantsFor(service, base, asset, item) {
   const v = [];
   const withThumb = { ...asset, video: { ...asset.video, metadata: { thumbnailOffset: Math.round(item.cover * 1000) } } };
+  // Hinweis: "firstComment" (erster Kommentar) gibt es bei Buffer nur im Bezahl-Tarif – nicht senden,
+  // sonst lehnt Buffer den ganzen Post ab. Die Frage zum Mitmachen steht deshalb im Text.
+  const ig = { type: 'reel', shouldShareToFeed: true };
   const full = {
-    instagram: { instagram: { type: 'reel', shouldShareToFeed: true } },
+    instagram: { instagram: ig },
     tiktok: { tiktok: { title: ytTitle(item).replace(/\s*#shorts\s*$/i, '') } },
     youtube: { youtube: { title: ytTitle(item), type: 'short', categoryId: '27', privacy: 'public', madeForKids: false, embeddable: true, license: 'youtube', notifySubscribers: true } },
   }[service];
   const minimal = {
-    instagram: { instagram: { type: 'reel', shouldShareToFeed: true } },
+    instagram: { instagram: ig },
     tiktok: null,
     youtube: { youtube: { title: ytTitle(item), categoryId: '27' } },
   }[service];
@@ -697,6 +703,128 @@ async function cmdDelete(woche, opt) {
   console.log(`${n} Post(s) gelöscht.`);
 }
 
+// ---------------------------------------------------------------- Zahlen, erster Kommentar, Kommentare
+// Buffer liefert pro gesendetem Post echte Kennzahlen (kostenlos). Umrechnung ins Format von scripts/auswertung.py.
+const METRIC_KEYS = { views: 'aufrufe', likes: 'likes', comments: 'kommentare', shares: 'geteilt', saves: 'gespeichert', follows: 'neue_follower', reach: 'reichweite', impressions: 'impressionen' };
+
+function itemsByKey(woche, st) {
+  if (!st.start) throw new Stop(`In content/${woche}/buffer-status.json fehlt das Startdatum – erst "schedule" ausführen.`);
+  const s = buildSchedule(woche, st.start);
+  const map = {};
+  for (const it of s.items) for (const svc of SERVICES) map[`${postKey(it)}:${svc}`] = it;
+  return { s, map };
+}
+
+async function cmdStats(woche) {
+  const st = loadStatus(woche);
+  const { map } = itemsByKey(woche, st);
+  const videos = {};
+  let gesendet = 0, offen = 0;
+  for (const [k, rec] of Object.entries(st.posts)) {
+    if (!rec.id) continue;
+    const it = map[k];
+    if (!it) continue;
+    const d = await gql(`query($input: PostInput!) { post(input: $input) { id status sentAt externalLink metricsUpdatedAt metrics { type value unit } } }`, { input: { id: rec.id } }, { retries: 2 }).catch((e) => { if (e instanceof Stop) throw e; return null; });
+    const p = d?.post;
+    if (!p || p.status !== 'sent') { offen++; continue; }
+    gesendet++;
+    const name = it.video.replace(/\.mp4$/, '');
+    const infoFile = path.join(ROOT, 'output', woche, `${name}.info.json`);
+    const info = fs.existsSync(infoFile) ? readJson(infoFile) : {};
+    const v = (videos[name] ||= { video: name, bereich: it.bereich || null, gepostet: p.sentAt || it.dueAt, uhrzeit: it.time, dauer_s: info.duration ?? null, plattformen: {} });
+    const m = {};
+    for (const x of p.metrics || []) m[x.type] = x.value;
+    const plat = { link: p.externalLink || null, stand: p.metricsUpdatedAt || null };
+    for (const [from, to] of Object.entries(METRIC_KEYS)) if (m[from] != null) plat[to] = m[from];
+    // Ø Wiedergabe: Buffer gibt sie als Zahl ohne Einheit; Millisekunden erkennen (größer als 5× Videolänge)
+    if (m.averageTimeWatched != null) {
+      let w = m.averageTimeWatched;
+      if (v.dauer_s && w > v.dauer_s * 5) w /= 1000;
+      if (!v.dauer_s || w <= v.dauer_s * 1.5) plat.wiedergabe_s = Math.round(w * 10) / 10;
+    }
+    if (m.engagementRate != null) plat.engagement_prozent = m.engagementRate;
+    plat.roh = (p.metrics || []).map((x) => `${x.type}=${x.value}${x.unit === 'percentage' ? '%' : ''}`).join(' ');
+    v.plattformen[rec.channel] = plat;
+  }
+  const out = { woche, abgerufen: new Date().toISOString(), quelle: 'Buffer-API', videos: Object.values(videos) };
+  if (out.videos.length) writeJson(path.join(weekDir(woche), 'zahlen.json'), out);
+  console.log(`Zahlen für ${woche}: ${gesendet} gesendete Posts (${offen} noch nicht gesendet) → content/${woche}/zahlen.json\n`);
+  for (const v of out.videos) {
+    const teile = SERVICES.filter((x) => v.plattformen[x]).map((x) => {
+      const q = v.plattformen[x];
+      return `${NAMES[x]} ${q.aufrufe ?? '–'} Aufrufe, ${q.likes ?? '–'} Likes, ${q.kommentare ?? '–'} Komm., ${(q.geteilt ?? 0) + (q.gespeichert ?? 0)} geteilt/gesp.`;
+    });
+    console.log(`${v.video.padEnd(18)} ${teile.join(' | ')}`);
+  }
+  if (!out.videos.length) console.log('Noch kein Post gesendet – nichts zu zählen.');
+}
+
+// Alle Posts aus allen Wochen (für die Zuordnung Kommentar → Video)
+function allPostIds() {
+  const out = {};
+  for (const w of fs.readdirSync(path.join(ROOT, 'content')).filter((x) => /^woche-\d+$/.test(x))) {
+    const st = loadStatus(w);
+    for (const rec of Object.values(st.posts || {})) if (rec.id) out[rec.id] = { woche: w, video: rec.video, kanal: rec.channel };
+  }
+  return out;
+}
+const LOG_FILE = path.join(ROOT, 'content', 'kommentare-log.json');
+const loadLog = () => (fs.existsSync(LOG_FILE) ? readJson(LOG_FILE) : { antworten: [] });
+
+async function cmdKommentare(opt) {
+  const cfg = await loadConfig();
+  const ids = SERVICES.filter((x) => cfg.channels[x]).map((x) => cfg.channels[x].id);
+  const byId = Object.fromEntries(SERVICES.filter((x) => cfg.channels[x]).map((x) => [cfg.channels[x].id, x]));
+  const tage = Number(opt.tage || 7);
+  const since = new Date(Date.now() - tage * 864e5).toISOString();
+  const posts = allPostIds();
+  const log = loadLog();
+  const answered = new Set(log.antworten.map((a) => a.id));
+  const list = [];
+  let after = null;
+  for (let page = 0; page < 10; page++) {
+    const d = await gql(`query($input: EngagementInboxByChannelIdsInput!, $after: String) { engagementInboxByChannelIds(first: 50, after: $after, input: $input) {
+        edges { node { id channelId text publishedAt isOwnEngagement repliedAt parentId publicUrl status author { name username } ... on Comment { postId isHidden isDeleted } } }
+        pageInfo { hasNextPage endCursor } } }`,
+      { input: { organizationId: cfg.organizationId, channelIds: ids, engagementType: 'comment', filters: { publishedAt: { from: since, to: new Date().toISOString() } } }, after }, { retries: 2 });
+    const c = d.engagementInboxByChannelIds;
+    for (const e of c.edges) list.push(e.node);
+    if (!c.pageInfo.hasNextPage) break;
+    after = c.pageInfo.endCursor;
+  }
+  const offen = list.filter((e) => !e.isOwnEngagement && !e.isHidden && !e.isDeleted && !e.repliedAt && e.status !== 'replied' && e.status !== 'dismissed' && !answered.has(e.id))
+    .map((e) => ({ id: e.id, kanal: byId[e.channelId], autor: e.author?.username || e.author?.name || '?', text: e.text, video: posts[e.postId]?.video || null, woche: posts[e.postId]?.woche || null, zeit: e.publishedAt, antwort_auf: e.parentId || null, link: e.publicUrl || null }));
+  if (opt.json) { console.log(JSON.stringify(offen, null, 2)); return; }
+  console.log(`${list.length} Kommentare in den letzten ${tage} Tagen, davon ${offen.length} offen (unbeantwortet, nicht von uns):\n`);
+  for (const e of offen) console.log(`[${e.id}] ${NAMES[e.kanal] || e.kanal} · ${e.video || 'unbekanntes Video'} · @${e.autor}: ${short(e.text, 200)}`);
+}
+
+async function cmdAntworten(file, opt) {
+  if (!file || !fs.existsSync(file)) throw new Stop('Datei mit Antworten angeben: node scripts/buffer.js antworten antworten.json');
+  const items = readJson(file);
+  const log = loadLog();
+  const done = new Set(log.antworten.map((a) => a.id));
+  let n = 0;
+  for (const a of items) {
+    const text = String(a.text || '').trim();
+    if (!a.id || !text) continue;
+    if (done.has(a.id)) { console.log(`= ${a.id}: schon beantwortet`); continue; }
+    if (text.length > 300) { console.log(`✗ ${a.id}: Antwort zu lang (${text.length} Zeichen, max. 300)`); continue; }
+    if (opt['dry-run']) { console.log(`würde antworten auf ${a.id}: ${text}`); continue; }
+    const r = await gql(`mutation($input: ReplyToEngagementInput!) { replyToEngagement(input: $input) { __typename
+        ... on ReplyToEngagementSuccess { engagement { id } } ... on LimitReachedError { message } ... on VoidMutationError { message } } }`,
+      { input: { engagementId: a.id, engagementType: 'comment', text } });
+    const res = r.replyToEngagement;
+    if (res.__typename === 'LimitReachedError') { console.log(`– Buffer-Limit für Antworten erreicht: ${res.message}`); break; }
+    if (res.__typename !== 'ReplyToEngagementSuccess') { console.log(`✗ ${a.id}: ${res.message || res.__typename}`); continue; }
+    log.antworten.push({ id: a.id, text, zeit: new Date().toISOString(), video: a.video || null });
+    writeJson(LOG_FILE, log);
+    n++;
+    console.log(`✓ ${a.id}: beantwortet`);
+  }
+  console.log(`${n} Antwort(en) gesendet.`);
+}
+
 // ---------------------------------------------------------------- main
 async function main() {
   const opt = args(process.argv.slice(2));
@@ -708,8 +836,11 @@ async function main() {
     case 'schedule': return cmdSchedule(woche, opt);
     case 'status': return cmdStatus(woche);
     case 'delete': return cmdDelete(woche, opt);
+    case 'stats': return cmdStats(woche, opt);
+    case 'kommentare': return cmdKommentare(opt);
+    case 'antworten': return cmdAntworten(woche, opt);
     default:
-      console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 19).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+      console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1).filter((l, i, a) => a.slice(0, i + 1).every((x) => x.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
       process.exitCode = cmd ? 1 : 0;
   }
 }

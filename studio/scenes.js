@@ -42,6 +42,15 @@
         if (at !== undefined) ctx.A(l, 'up', ctx.T(at, 0), 0.35, { dist: 30 });
       });
       ctx.marks(head, 0.4);
+      // Serien-Etikett oben rechts ("Teil 1/3"), sichtbar ab dem ersten Bild (auch im Vorschaubild)
+      const teil = sc.teil || ctx.spec.teil;
+      if (teil) {
+        const b = U.h('div', 'badge', U.rich(String(teil)));
+        b.style.background = ctx.pillar.mk;
+        ctx.el.appendChild(b);
+        b.dataset.base = 'rotate(4deg)';
+        ctx.A(b, 'pop', 0, 0.35);
+      }
       if (sc.icon) {
         const ic = U.icon(sc.icon, 190);
         const box = U.h('div', 'abs');

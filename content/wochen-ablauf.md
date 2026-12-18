@@ -59,6 +59,7 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 - Mix laut `auswertung.json` → `vorschlag_naechste_woche`: ca. 7 Gewinner-Fortsetzungen, 4 Trends, 3 Experimente.
 - Die Uhrzeit mit den besseren Zahlen (Tabelle „Uhrzeiten“ in der Auswertung) bekommt die stärksten Themen. Erst ab 3 Videos pro Uhrzeit ernst nehmen.
 - Regeln aus der Auswertung umsetzen: Top 2 bekommen eine Fortsetzung, schwache Hooks einen neuen Versuch, Ausreißer eine 3-teilige Serie.
+- **Jede Woche eine 3-teilige Serie** an drei Tagen hintereinander um 18 Uhr (Regeln in `strategie.md` → Serien; Spec-Feld `"teil": "Teil 1/3"`).
 - Fertige Videos aus `content/reserve/` nutzen, wenn ihr Bereich gerade läuft (alle schon im Studio-Format mit Sprechtext): Datei nach `content/woche-YY/0N-name.json` verschieben, `id` gleich dem Dateinamen setzen, `partLabel` und CTA anpassen. Der Ordner `v1/` enthält nur alte Fassungen ohne Stimme, nicht benutzen.
 - Feste Termine beachten (siehe Tabelle oben). `content/woche-02/fix-vorsaetze.json` ist fertig (Studio-Format): umbenennen in `0N-vorsaetze.json`, `id` anpassen, in `posting.json` auf den 30.12., 18:00 legen.
 - Reihenfolge: Bereiche abwechseln, auch zwischen 12- und 18-Uhr-Video desselben Tages.

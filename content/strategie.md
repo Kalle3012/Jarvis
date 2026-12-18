@@ -56,6 +56,19 @@ Bewertet wird jedes Video **72 Stunden nach dem Posten**, auf allen drei Plattfo
 - **Durchschauquote unter 50 %:** Hook war zu schwach. Gleiches Thema mit neuem Hook neu testen.
 - **Ein Ausreißer (über 3× Median):** sofort eine Serie daraus machen (3 Folgen).
 
+## Serien (ab Woche 2: jede Woche eine)
+
+Serien bringen Leute dazu, zu folgen, damit sie den nächsten Teil nicht verpassen.
+
+- **Jede Woche genau eine 3-teilige Serie**, an drei Tagen hintereinander um 18 Uhr.
+- **Thema nach Daten:** Gibt es einen Ausreißer, wird er die Serie. Sonst das stärkste Thema der Vorwoche oder ein Thema mit natürlicher Reihenfolge
+  (z. B. „Geld-Start: Notgroschen → ETF → Sparplan“, „Betrug erkennen: SMS → Anruf → Mail“).
+- **Jeder Teil ist allein verständlich.** Viele sehen Teil 2 zuerst. Höchstens ein kurzer Satz Rückblick.
+- **Kennzeichnung:** Spec-Feld `"teil": "Teil 2/3"` (Etikett im Video und im Vorschaubild), YouTube-Titel endet mit „(Teil 2/3)“,
+  Text beginnt mit „Teil 2 von 3 – Teil 1 findest du in meinem Profil.“
+- **Abschluss:** Teil 1 und 2 teasern den nächsten Teil („Morgen: Teil 2 – …“). Teil 3 fragt nach dem Wunsch-Thema für die nächste Serie.
+- Nie zwei Serien gleichzeitig. Die Serie zählt in der Auswertung wie normale Videos.
+
 ## Regeln für jedes Video
 
 - **Fakten nachprüfen**, Zahlen nachrechnen, Studien mit Quelle nennen.
@@ -65,11 +78,11 @@ Bewertet wird jedes Video **72 Stunden nach dem Posten**, auf allen drei Plattfo
 - **Nur eigene Musik** (Generator), damit es keine Urheberrechts-Sperren gibt.
 - Am Ende ein **Teaser auf das Video von morgen**, damit Leute folgen.
 
-## Aufbau jedes Videos (25–30 Sekunden)
+## Aufbau jedes Videos (35–50 Sekunden, ca. 95–115 gesprochene Wörter)
 
 1. **Hook (0–3 s):** überraschende Zahl, Frage oder Behauptung.
-2. **Erklärung (3–20 s):** Vergleich, Diagramm, Liste oder Quiz.
-3. **Merksatz (20–25 s).**
+2. **Erklärung (3–35 s):** Vergleich, Diagramm, Liste oder Quiz.
+3. **Merksatz (35–42 s).**
 4. **Abschluss:** „Morgen: …“, Folgen, Speichern.
 
 ## Themen-Speicher

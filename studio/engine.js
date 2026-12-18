@@ -171,7 +171,7 @@
     const segs = tsc.segments;
     const anims = [];
     const ctx = {
-      i, sc, tim: tsc, el: layer, anims, pillar: PILLARS[SPEC.series] || PILLARS.Geld,
+      i, sc, spec: SPEC, tim: tsc, el: layer, anims, pillar: PILLARS[SPEC.series] || PILLARS.Geld,
       dur: tsc.end - tsc.start, segs: segs.map(s => ({ start: s.start - base, end: s.end - base })),
       speechEnd: segs.length ? segs[segs.length - 1].end - base : 0,
       // Zeitpunkt (lokal, Sekunden ab Szenenstart) aus einer Angabe:
