@@ -376,7 +376,10 @@ function buildSchedule(woche, start) {
       const due = zonedToUtc(date, time, tz);
       const specFile = path.join(dir, post.video.replace(/\.mp4$/, '.json'));
       const spec = fs.existsSync(specFile) ? readJson(specFile) : {};
-      return { ...post, date, time, dueAt: due.toISOString(), cover: spec.cover ?? 2.2, videoRel: `output/${woche}/${post.video}`, coverRel: `output/${woche}/${post.video.replace(/\.mp4$/, '.jpg')}` };
+      // Studio-Videos: Vorschaubild-Zeit aus der Begleitdatei des Renderers (Ende der Hook-Szene)
+      const infoFile = path.join(ROOT, 'output', woche, post.video.replace(/\.mp4$/, '.info.json'));
+      const info = fs.existsSync(infoFile) ? JSON.parse(fs.readFileSync(infoFile, 'utf8')) : {};
+      return { ...post, date, time, dueAt: due.toISOString(), cover: spec.cover ?? info.cover ?? 2.2, videoRel: `output/${woche}/${post.video}`, coverRel: `output/${woche}/${post.video.replace(/\.mp4$/, '.jpg')}` };
     }).sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt)),
   };
 }

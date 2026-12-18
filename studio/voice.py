@@ -74,6 +74,7 @@ LEXIKON = {
     "Freistellungsauftrag": "Freistellungs-Auftrag",
     "Freistellungsauftrags": "Freistellungs-Auftrags",
     "Online-Banking": "Onlein-Bänking", "Banking-App": "Bänking-Äpp",
+    "Fake": "Fejk", "Fake-SMS": "Fejk Es Em Es", "Checks": "Tschecks", "Check": "Tscheck", "UNO": "Uno", "Website": "Webseite", "Richard": "Richard",
 }
 
 # ---------------------------------------------------------------------------
@@ -151,6 +152,11 @@ def sprich_wort(core):
     """Ein Wort ohne Satzzeichen in Sprechform bringen."""
     if core in LEXIKON:
         return LEXIKON[core]
+    if "-" in core.strip("-") and not re.match(r"^\d", core):
+        teile = core.split("-")
+        neu = [LEXIKON.get(t, t) for t in teile]
+        if neu != teile:      # z. B. KI-Hinweise -> Ka I-Hinweise, Fake-SMS -> Fejk-Es Em Es
+            return "-".join(neu)
     if core in SYMBOLE:
         return SYMBOLE[core]
     z = zahl_text(core)
@@ -303,6 +309,14 @@ def synth(say, opts=None):
 
     # Anzeige-Einheiten auf gesprochene Wörter abbilden
     counts = [wort_anzahl(u["speak"]) for u in units]
+    if sum(counts) != len(words_ph):
+        # Im Satzzusammenhang zählen (espeak verbindet manche Wörter nur im Kontext)
+        counts, prev, acc = [], 0, ""
+        for u in units:
+            acc = (acc + " " + u["speak"]).strip()
+            n = wort_anzahl(acc)
+            counts.append(max(0, n - prev))
+            prev = n
     words = []
     if sum(counts) == len(words_ph):
         k = 0
@@ -351,13 +365,20 @@ def _asr():
     return _ASR
 
 
+EXTRA_TAKES = int(os.environ.get("JARVIS_VOICE_EXTRA", "4"))
+GOOD_WER = 0.06    # ab hier gilt ein Take als gut verständlich
+
+
 def synth_best(say, opts=None, takes=None):
     """Spricht den Abschnitt mehrmals (die Stimme variiert leicht) und nimmt die
     Aufnahme, die die Spracherkennung am besten versteht."""
     takes = int(os.environ.get("JARVIS_VOICE_TAKES", "3")) if takes is None else takes
     asr = _asr() if takes > 1 else False
     best = None
-    for k in range(max(1, takes)):
+    # Versteht die Erkennung nach den normalen Takes noch zu viel falsch, gibt es Extra-Takes
+    for k in range(max(1, takes) + (EXTRA_TAKES if takes > 1 else 0)):
+        if best is not None and k >= takes and best[0] <= GOOD_WER:
+            break
         audio, sr, words, info = synth(say, opts)
         if not asr:
             return audio, sr, words, dict(info, takes=1)
@@ -383,8 +404,12 @@ def synth_cached(say, opts=None):
             audio = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32767
         with open(jpath, encoding="utf-8") as f:
             meta = json.load(f)
-        return audio, sr, meta["words"], meta["info"]
+        inf = meta["info"]
+        # alte Aufnahmen ohne Extra-Takes, die schlecht verstanden wurden, neu sprechen
+        if not (inf.get("asr_wer", 0) > GOOD_WER and not inf.get("extra")):
+            return audio, sr, meta["words"], inf
     audio, sr, words, info = synth_best(say, opts)
+    info = dict(info, extra=True)
     write_wav(wpath, audio, sr)
     with open(jpath, "w", encoding="utf-8") as f:
         json.dump({"words": words, "info": info}, f, ensure_ascii=False)

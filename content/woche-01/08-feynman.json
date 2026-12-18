@@ -1,0 +1,108 @@
+{
+  "id": "08-feynman",
+  "studio": 2,
+  "series": "Lernen",
+  "format": "Methode + Quiz",
+  "seed": 88,
+  "partLabel": "Extra",
+  "scenes": [
+    {
+      "type": "hook",
+      "lines": [
+        "Du lernst nur",
+        "*auswendig*?",
+        "Probier die",
+        "*Feynman-Methode*."
+      ],
+      "say": "Du lernst nur auswendig und vergisst alles wieder? Probier die Feynman-Methode."
+    },
+    {
+      "type": "text",
+      "kicker": "Benannt nach",
+      "size": "l",
+      "lines": [
+        "Richard Feynman,",
+        "*Nobelpreis*",
+        "für Physik 1965."
+      ],
+      "icon": "medal",
+      "sub": "Er konnte schwierige Dinge *einfach* erklären.",
+      "say": [
+        "Benannt nach Richard Feynman. Er bekam 1965 den Nobelpreis für Physik.",
+        "Und er war berühmt dafür, schwierige Dinge einfach zu erklären."
+      ]
+    },
+    {
+      "type": "flow",
+      "kicker": "So geht's",
+      "steps": [
+        {
+          "icon": "blank",
+          "text": "Thema oben auf ein *leeres Blatt*"
+        },
+        {
+          "icon": "child",
+          "text": "Erklären, als wäre dein Zuhörer *12*"
+        },
+        {
+          "icon": "speech",
+          "text": "Ohne Fachwörter, mit *eigenen Beispielen*"
+        }
+      ],
+      "say": [
+        "Schreib das Thema oben auf ein leeres Blatt.",
+        "Erklär es so, als wäre dein Zuhörer 12 Jahre alt.",
+        "Ohne Fachwörter, mit eigenen Beispielen."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Der wichtigste Teil",
+      "lines": [
+        "Wo du *stockst*,",
+        "hast du es noch",
+        "nicht #verstanden#."
+      ],
+      "sub": "Genau dort nachlesen und neu erklären.",
+      "say": [
+        "Der wichtigste Teil: Wo du stockst, hast du es noch nicht verstanden.",
+        "Genau dort nachlesen und nochmal erklären, bis es flüssig klappt."
+      ]
+    },
+    {
+      "type": "quiz",
+      "kicker": "Kurzes Quiz",
+      "question": "Was bringt mehr fürs *Verstehen*?",
+      "correct": 2,
+      "options": [
+        "Text markieren",
+        "Zusammenfassung abschreiben",
+        "Es jemandem erklären"
+      ],
+      "optAt": [
+        "w:Text",
+        "w:Zusammenfassung",
+        "w:jemandem"
+      ],
+      "sub": "Erklären zeigt dir sofort deine *Lücken*.",
+      "say": [
+        {
+          "t": "Kurzes Quiz: Was bringt mehr fürs Verstehen? Text markieren, eine Zusammenfassung abschreiben, oder es jemandem erklären?",
+          "pause": 1.6
+        },
+        "Richtig: Erklären. Dabei merkst du sofort, wo deine Lücken sind."
+      ]
+    },
+    {
+      "type": "cta",
+      "kicker": "Folg für mehr",
+      "lines": [
+        "Jeden Tag Wissen,",
+        "das dir *keiner*",
+        "*erklärt*."
+      ],
+      "say": "Folg mir für mehr Wissen, das dir keiner erklärt.",
+      "buttonAt": "w:Folg"
+    }
+  ]
+}

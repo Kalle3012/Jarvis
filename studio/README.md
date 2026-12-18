@@ -1,0 +1,126 @@
+# Studio: Videos mit Sprecher-Stimme
+
+Das Studio macht aus einer Szenen-Datei (JSON) ein fertiges Short (1080×1920, 30 fps) mit
+**deutscher Sprecher-Stimme**, Wort-für-Wort-Untertiteln, Musik, Effekten und Cover.
+Alles läuft lokal und **kostenlos**:
+
+| Teil | Werkzeug | Lizenz |
+|---|---|---|
+| Stimme | Piper + Stimme „Thorsten“ (de_DE, high) | Stimme CC0 (frei, auch kommerziell) |
+| Aussprache-Kontrolle | Whisper small über sherpa-onnx | MIT / Apache 2.0 |
+| Musik + Effekte | `engine/music.py` (selbst erzeugt) | eigenes Werk |
+| Schriften | Nunito, Caveat (`studio/fonts/`) | SIL Open Font License |
+| Bilder | eigene Kritzel-Icons (`studio/icons.js`), eigenes Maskottchen | eigenes Werk |
+
+Modelle (Stimme ca. 110 MB, Erkennung ca. 380 MB) werden beim ersten Aufruf von GitHub geladen
+und unter `~/.cache/jarvis/` gespeichert. Pakete: `pip install -r studio/requirements.txt`.
+
+## Befehle
+
+```bash
+node studio/render.js content/woche-02/03-thema.json output/woche-02/03-thema.mp4     # ein Video
+node studio/render.js <spec> --sheet kontakt.jpg --every 1.0                          # Kontaktbogen (schnell)
+node studio/render.js <spec> ordner/ --stills 2.5,10,17                               # Einzelbilder
+python3 studio/check.py <spec> --video <mp4>                                          # Aussprache + Mischung prüfen
+studio/render-woche.sh woche-02                                                       # ganze Woche rendern + prüfen
+python3 studio/voice.py --say "Satz zum Testen" --check                               # Lautschrift ansehen
+```
+
+## Look
+
+„Notizbuch“: warmes Papier, Tinte, Textmarker, Kritzel. Jede Rubrik hat eigene Farbe und eigenes Papier:
+
+| Rubrik (`series`) | Textmarker | Papier |
+|---|---|---|
+| Geld | gelb | Karo |
+| KI & Tech | blau | Punkte |
+| Tech & Alltag | türkis | Punkte |
+| Lernen | grün | Karo |
+| Kopf | rosa | liniert |
+| Aktuell | orange | Karo |
+
+Das Maskottchen (sprechende Glühbirne) bewegt den Mund passend zur Stimme. Im Hook steht es groß in der Mitte,
+danach klein oben rechts, im CTA winkt es. **Die Marke bleibt gleich, das Format wechselt:** Vergleich,
+Checkliste, Mythos-Check, Experiment, Quiz, Warnung, Zahl-Schock … (Feld `format`, nur zur Planung).
+
+## Szenen-Datei
+
+```json
+{
+  "id": "03-thema", "studio": 2, "series": "Geld", "format": "Mythos-Check", "seed": 33, "partLabel": "Folge 3",
+  "scenes": [ { "type": "hook", "lines": ["…"], "say": "…" }, … ]
+}
+```
+
+- `seed`: andere Zahl = andere Musik. `cover`: Sekunde fürs Cover (Standard: Ende des Hooks, ohne Untertitel).
+- Jede Szene hat **`say`**: was der Sprecher sagt. Ein Text oder eine Liste von Abschnitten.
+  Die Szene dauert genau so lange, wie gesprochen wird. Es gibt keine festen Dauern mehr.
+- Abschnitt als Objekt: `{"t": "Text", "pause": 1.5, "wait": 0.3}` (Pause danach / Stille davor, z. B. Quiz-Denkpause).
+- Szene: `"pre": 0.4` (Bild vor dem ersten Wort), `"hold": 0.8` (Bild nach dem letzten Wort), `"minDur": 3`.
+
+### Sprechtext richtig schreiben
+
+- Zahlen normal schreiben: `100 €`, `7 %`, `1.000`, `0,3 %`, `2–3`, `4×`, Jahre `1965`. Sie werden als Wörter
+  gesprochen und als Ziffern angezeigt. Tausender immer mit Punkt (`14.400`). Vierstellig ohne Punkt = Jahreszahl.
+- `{Anzeige|Gesprochen}` für Sonderfälle: `{116 116|eins eins sechs, eins eins sechs}`. `{Text|}` nur anzeigen, `{|Text}` nur sprechen.
+- Englische Wörter und Abkürzungen stehen im Aussprache-Lexikon (`LEXIKON` in `voice.py`: ETF, KI, SMS, App, iPhone,
+  Feynman …). Neue Problemwörter dort ergänzen, nicht im Skript verstecken.
+- **Keine Abkürzungen** wie „z. B.“ oder „u. a.“ im Sprechtext (gesprochen: „zum Beispiel“). In `lines`/`sub` sind sie erlaubt.
+- Kurze, gesprochene Sätze. Ein Gedanke pro Satz. Ein Abschnitt = ein Satz oder zwei kurze.
+- Ca. 95–115 Wörter pro Video (≈ 40–48 Sekunden).
+
+### Zeitangaben (`at`)
+
+Bilder erscheinen synchron zur Stimme. Wo ein Feld `at`, `labelAt`, `subAt`, `valueAt`, `stampAt` … erlaubt ist:
+
+| Angabe | Bedeutung |
+|---|---|
+| `2` | Beginn von Abschnitt 2 (gezählt ab 0) |
+| `1.5` | Mitte von Abschnitt 1 |
+| `"w:Wort"` | genau wenn das Wort gesprochen wird (erstes Vorkommen in der Szene) |
+| `"w:Wort@2"` | das Wort in Abschnitt 2 |
+| `"e:Wort"` | wenn das Wort zu Ende gesprochen ist |
+| `"end"`, `"t:1.2"` | Ende des Sprechens / feste Sekunde ab Szenenstart |
+| `"w:Wort+0.4"` | mit Versatz |
+
+Markierungen im Text (`*gelb*`, `#rot#`, `^grün^`, `~durchgestrichen~`, `_unterstrichen_`) werden **automatisch**
+in dem Moment gezogen, in dem ihr erstes Wort gesprochen wird. Deshalb sollen markierte Wörter auch im Sprechtext vorkommen.
+Ein Wort, das es nicht gibt, oder ein Abschnitt, der fehlt, bricht das Rendern mit einer klaren Meldung ab.
+
+### Szenen-Typen
+
+| Typ | Wofür | Wichtige Felder |
+|---|---|---|
+| `hook` | Einstieg, steht ab Bild 1 | `lines` (2–4 kurze Zeilen), `size` xl/l/m/s, `kicker` (Standard „Was dir keiner erklärt“), `icon`, `iconX/Y` |
+| `text` | Aussage | `kicker`, `lines`, `size`, `sub`, `icon`, `at` (je Zeile), `stamp`, `note` |
+| `big` | eine große Zahl | `label`, `value` oder `count` `{from,to,suffix,dur}`, `color` red/green/plain, `sub`, `icon`, `annot` `{text, below:true, at}` |
+| `versus` | zwei Zettel im Vergleich | `items` `[{name, icon, color, detail, value, suffix, at, valueAt}]`, `valueAt`, `result`, `note` |
+| `chart` | Linien-Diagramm | `series` `[{name, points, dashed, area, color, stroke, label}]`, `legend`, `xlabels`, `xtitle`, `drawAt`, `until` |
+| `bars` | Balken | `items` `[{label, value, text, color, at, valueAt, icon}]` (Balken wächst bei `at`, Zahl erscheint bei `valueAt`), `note` |
+| `list` | 2–4 Punkte nacheinander | `items` `[{icon: "1"/"check"/"cross"/Icon-Name, text, sub, at}]`, `offset` (Abschnitt für Punkt 1) |
+| `flow` | Schritte mit Pfeilen | `steps` `[{icon, text, sub, at, stamp}]` |
+| `icons` | Raster aus Icons | `items` `[{icon, text, at, cross, check}]`, `cols` |
+| `myth` | Mythos + Stempel | `quote`, `stamp` („Falsch“, „Stimmt“ mit `good:true`), `stampAt`, `sub` |
+| `quiz` | Frage, Countdown, Auflösung | `question`, `options`, `correct`, `optAt`, `sub`; Denkpause über `pause` im 1. Abschnitt |
+| `dots` | Korb aus vielen Punkten | `cols`, `rows`, `label`, `failAt` (ein Punkt fällt raus) |
+| `cta` | Schluss | `kicker` („Morgen“ / „Folg für mehr“ / „Teilen hilft“), `lines`, `button`, `buttonAt`, `disclaimer` |
+
+Standard-Positionen für das Maskottchen: `hook` groß, `cta` rechts winkend, sonst klein oben rechts
+(überschreibbar mit `"mascot": "hero" | "side" | "corner" | "hide"`).
+
+Icons: siehe `studio/icons.js` (euro, coins, piggy, chartUp, chartDown, calendar, clock, phone, battery:0.2, brain,
+bulb, box, sms, link, warning, lock, search, check, cross, book, pencil, robot, camera, image, eye, person:a/b,
+people, anchor, wheel, tag, cart, house, gift, percent, target, flame, snow, thermo, board, star, heart, bank, card,
+shield, moon, medal, question, sun, trash, call, scale, stopwatch, paper, blank, child, speech, bell, basket …).
+
+### Sichere Zonen
+
+Inhalt: x 70–940, y 470–1190. Untertitel: y 1236–1420. Darunter und rechts unten liegen die Knöpfe der Apps.
+Die Szenen halten das selbst ein und verkleinern zu lange Texte. Trotzdem jeden Kontaktbogen ansehen.
+
+## Qualitäts-Check vor dem Einplanen (Pflicht)
+
+1. Kontaktbogen ansehen: nichts abgeschnitten, nichts überlappt, Untertitel lesbar.
+2. `check.py`: Die Stimme wird von einer Spracherkennung abgehört. Abschnitte mit `!!` anhören bzw. umformulieren
+   oder ins Lexikon aufnehmen. Ziel: Wortfehler unter 5 %, Mischung (mit Musik) unter 12 %.
+3. Lautheit −14 LUFS (steht in der Ausgabe von `render.js`).

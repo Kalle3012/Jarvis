@@ -7,7 +7,13 @@ Kein fester Themen-Kanal, sondern eine **Marke für kurze Erklärvideos**. Welch
 1. **Die Zahlen:** Was von unseren Videos läuft?
 2. **Die Trends:** Was interessiert die Leute gerade (Jahreszeit, News, Plattform-Trends)?
 
-Damit der Kanal trotzdem wiedererkennbar bleibt, bleibt die Verpackung gleich: Design, Glühbirnen-Maskottchen, der Satz „Was dir keiner erklärt“ und der Aufbau jedes Videos. Nur die Farbe wechselt je nach Themenbereich.
+Damit der Kanal trotzdem wiedererkennbar bleibt, bleibt die Verpackung gleich: Notizbuch-Look (Papier, handgezeichnete Icons, Textmarker), die sprechende Glühbirne, die Stimme, der Satz „Was dir keiner erklärt“ und Wort-für-Wort-Untertitel.
+Abwechslung kommt über drei Hebel, damit es nicht nach Standard-Vorlage aussieht:
+- **Farbe und Papier je Bereich:** Geld gelb auf Karo, KI & Tech blau auf Punkten, Lernen grün auf Karo, Tech & Alltag türkis auf Punkten, Kopf pink auf liniert, Aktuell orange auf Karo.
+- **Format je Video:** Vergleich, Rechen-Beispiel, Mythos-Check mit Stempel, Checkliste, Quiz mit Countdown, Experiment, Warnung, Schritt-für-Schritt. Keine zwei gleichen Formate direkt hintereinander.
+- **Szenen-Mix:** große Zahl, Kurve, Balken, Zettel-Vergleich, Liste, Ablauf, Icons. Jedes Video nutzt mindestens 4 verschiedene Szenentypen.
+
+**Jedes Video hat eine Sprecher-Stimme.** Ein Video ohne Stimme wird nicht gepostet.
 
 ## Themenbereiche (Start-Auswahl)
 

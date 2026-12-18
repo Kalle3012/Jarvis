@@ -1,0 +1,107 @@
+{
+  "id": "02-ki-bilder",
+  "studio": 2,
+  "series": "KI & Tech",
+  "format": "Checkliste",
+  "seed": 22,
+  "partLabel": "Folge 2",
+  "scenes": [
+    {
+      "type": "hook",
+      "lines": [
+        "Echt oder *KI*?",
+        "4 Checks, die",
+        "wirklich helfen."
+      ],
+      "say": "Ist das Foto echt oder von einer KI? Diese vier Checks helfen dir wirklich."
+    },
+    {
+      "type": "text",
+      "kicker": "Ehrlich gesagt",
+      "size": "l",
+      "lines": [
+        "Einen *sicheren*",
+        "Trick gibt es",
+        "nicht mehr."
+      ],
+      "icon": "robot",
+      "sub": "KI-Bilder werden jedes Jahr besser. Diese Checks helfen trotzdem:",
+      "say": [
+        "Ehrlich gesagt: Einen sicheren Trick gibt es nicht mehr.",
+        "KI-Bilder werden jedes Jahr besser. Aber diese Checks helfen trotzdem."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "Schau genau hin",
+      "offset": 0,
+      "items": [
+        {
+          "icon": "image",
+          "text": "1. *Schrift* im Bild",
+          "sub": "Schilder, Logos, Etiketten"
+        },
+        {
+          "icon": "sun",
+          "text": "2. *Licht* und Schatten",
+          "sub": "Passen sie zusammen?"
+        },
+        {
+          "icon": "eye",
+          "text": "3. Kleine *Details*",
+          "sub": "Ohrringe, Brillen, Finger, Zähne"
+        }
+      ],
+      "say": [
+        "Erstens: Schrift im Bild. Schilder und Logos sind bei KI oft verschwommen oder ergeben keinen Sinn.",
+        "Zweitens: Licht und Schatten. Passen sie wirklich zusammen?",
+        "Drittens: kleine Details wie Ohrringe, Brillen, Finger und Zähne."
+      ]
+    },
+    {
+      "type": "flow",
+      "kicker": "4. Der stärkste Check",
+      "steps": [
+        {
+          "icon": "search",
+          "text": "*Quelle* prüfen",
+          "sub": "Wer hat es zuerst gepostet?"
+        },
+        {
+          "icon": "camera",
+          "text": "*Rückwärtssuche*",
+          "sub": "z. B. mit Google Lens"
+        },
+        {
+          "icon": "checkCircle",
+          "text": "*KI-Hinweis* der App beachten"
+        }
+      ],
+      "say": [
+        "Viertens, und das ist der stärkste Check: Prüf die Quelle. Wer hat das Bild zuerst gepostet?",
+        "Mach eine Bilder-Rückwärtssuche, zum Beispiel mit Google Lens.",
+        "Und achte auf KI-Hinweise in der App."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Merke dir",
+      "size": "xl",
+      "lines": [
+        "Erst *prüfen*,",
+        "dann teilen."
+      ],
+      "say": "Merke dir: Erst prüfen, dann teilen."
+    },
+    {
+      "type": "cta",
+      "kicker": "Morgen",
+      "lines": [
+        "Warum du",
+        "*falsch* lernst"
+      ],
+      "say": "Folg mir! Morgen: Warum du wahrscheinlich falsch lernst.",
+      "buttonAt": "w:Folg"
+    }
+  ]
+}

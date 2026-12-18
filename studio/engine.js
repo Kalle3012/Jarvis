@@ -59,7 +59,8 @@
   const WAVE = `<svg viewBox="0 0 100 12" preserveAspectRatio="none"><path d="M2 7 Q14 1 26 6 T50 6 T74 6 T98 5" pathLength="1" fill="none" stroke="var(--red)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:7px"/></svg>`;
   function rich(str) {
     let out = '', open = null;
-    const s = String(str == null ? '' : str);
+    // Zahl und Einheit nie trennen ("2 %" / "100 €")
+    const s = String(str == null ? '' : str).replace(/(\d) (?=[%€]|Prozent|Euro|Jahre|Tage|Std)/g, '$1\u00A0');
     for (let i = 0; i < s.length; i++) {
       const ch = s[i];
       if (ch === '\\' && s[i + 1] === 'n') { out += '<br>'; i++; continue; }
@@ -225,6 +226,7 @@
         const list = container.querySelectorAll('.mk, .strike, .uline');
         let k = 0, last = -1;
         list.forEach(m => {
+          if (m.dataset.own) return; // Szene steuert diese Markierung selbst
           const first = norm((m.textContent || '').trim().split(/\s+/)[0] || '');
           let t = null;
           if (first && !opts.noSync) {
@@ -281,7 +283,8 @@
     icon(name, size, color) { return window.iconSvg(name, { size, color }); },
     fit(el, maxW, minPx) {
       // einzeilig einpassen: echte Textbreite messen (unabhängig von Transformationen)
-      const natural = () => { const sv = el.style.width; el.style.width = 'max-content'; const w = el.offsetWidth; el.style.width = sv; return w; };
+      // flex:none, sonst bestimmt ein Flex-Container die Breite statt des Textes
+      const natural = () => { const sv = el.style.width, sf = el.style.flex; el.style.width = 'max-content'; el.style.flex = 'none'; const w = el.offsetWidth; el.style.width = sv; el.style.flex = sf; return w; };
       let fs = parseFloat(getComputedStyle(el).fontSize);
       let guard = 0;
       while (natural() > maxW + 1 && fs > (minPx || 30) && guard++ < 120) { fs -= 2; el.style.fontSize = fs + 'px'; }

@@ -1,0 +1,108 @@
+{
+  "id": "06-etf",
+  "studio": 2,
+  "series": "Geld",
+  "format": "Erklärung mit Bild",
+  "seed": 66,
+  "partLabel": "Folge 6",
+  "scenes": [
+    {
+      "type": "hook",
+      "lines": [
+        "Was ist ein *ETF*?",
+        "Einfach erklärt."
+      ],
+      "icon": "basket",
+      "iconX": 90,
+      "iconY": 900,
+      "iconRot": -8,
+      "say": "Was ist eigentlich ein ETF? Ich erkläre es dir ganz einfach."
+    },
+    {
+      "type": "text",
+      "kicker": "Stell dir vor",
+      "lines": [
+        "Du kaufst die Aktie",
+        "von *einer* Firma.",
+        "Geht sie pleite,",
+        "ist dein Geld #weg#."
+      ],
+      "at": [
+        0,
+        0.35,
+        1,
+        1.4
+      ],
+      "say": [
+        "Stell dir vor, du kaufst die Aktie von nur einer Firma.",
+        "Geht die pleite, ist dein Geld weg."
+      ],
+      "icon": "warning"
+    },
+    {
+      "type": "dots",
+      "kicker": "Ein ETF ist ein Korb",
+      "cols": 14,
+      "rows": 8,
+      "seed": 4,
+      "label": "z. B. MSCI World: über *1.000 Firmen* in einem Paket",
+      "labelAt": "w:MSCI",
+      "failAt": "w:Fällt",
+      "say": [
+        "Ein ETF ist wie ein Korb voller Aktien. Ein bekannter ETF auf den MSCI World enthält über 1.000 Firmen auf einmal.",
+        "Fällt eine Firma aus, merkst du das im Korb kaum."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "Warum ETFs beliebt sind",
+      "items": [
+        {
+          "icon": "check",
+          "text": "*Breit gestreut*: eine Pleite trifft dich kaum"
+        },
+        {
+          "icon": "check",
+          "text": "*Günstig*: oft unter 0,3 % Kosten im Jahr"
+        },
+        {
+          "icon": "check",
+          "text": "Sparplan schon mit *kleinen Beträgen*"
+        }
+      ],
+      "say": [
+        "Darum sind ETFs so beliebt:",
+        "Sie sind breit gestreut. Eine einzelne Pleite trifft dich kaum.",
+        "Sie sind günstig, oft unter 0,3 % Kosten im Jahr.",
+        "Und du kannst schon mit kleinen Beträgen einen Sparplan starten."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Aber ehrlich",
+      "size": "l",
+      "lines": [
+        "Kurse *schwanken*,",
+        "auch mal heftig."
+      ],
+      "icon": "chartDown",
+      "sub": "ETFs sind für *viele Jahre* gedacht, nicht für schnelles Geld.",
+      "say": [
+        "Aber ehrlich: Die Kurse schwanken, auch mal heftig.",
+        "ETFs sind für viele Jahre gedacht, nicht für schnelles Geld."
+      ]
+    },
+    {
+      "type": "cta",
+      "kicker": "Morgen",
+      "lines": [
+        "*1.000 €*",
+        "steuerfrei:",
+        "so geht's"
+      ],
+      "disclaimer": "Keine Anlageberatung. Kurse können schwanken.",
+      "say": "Folg mir! Morgen: Wie bis zu 1.000 € Gewinn im Jahr steuerfrei bleiben.",
+      "buttonAt": "w:Folg"
+    }
+  ]
+}

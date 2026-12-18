@@ -1,0 +1,118 @@
+{
+  "id": "07-steuerfrei",
+  "studio": 2,
+  "series": "Geld",
+  "format": "Vorher/Nachher",
+  "seed": 77,
+  "partLabel": "Folge 7",
+  "scenes": [
+    {
+      "type": "hook",
+      "lines": [
+        "Viele zahlen",
+        "Steuern, die sie",
+        "sich *sparen*",
+        "*könnten*."
+      ],
+      "say": "Viele zahlen Steuern, die sie sich sparen könnten. Vielleicht du auch."
+    },
+    {
+      "type": "big",
+      "kicker": "Sparerpauschbetrag",
+      "icon": "gift",
+      "label": "Steuerfrei pro Jahr:",
+      "count": {
+        "to": 1000,
+        "suffix": " €",
+        "dur": 1.0
+      },
+      "at": "w:1.000",
+      "sub": "Zinsen, Dividenden, Kursgewinne. Verheiratet: *2.000 €*.",
+      "subAt": 1,
+      "say": [
+        "Bis zu 1.000 € Kapitalerträge im Jahr sind steuerfrei. Das heißt Sparerpauschbetrag.",
+        "Das gilt für Zinsen, Dividenden und Kursgewinne. Verheiratete haben sogar 2.000 €."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Der Haken",
+      "lines": [
+        "Das klappt nur mit",
+        "*Freistellungsauftrag*",
+        "bei deiner Bank."
+      ],
+      "icon": "bank",
+      "say": "Der Haken: Das klappt nur, wenn du deiner Bank einen Freistellungsauftrag gibst."
+    },
+    {
+      "type": "versus",
+      "kicker": "Beispiel: 800 € Gewinn",
+      "result": "^211 €^ mehr für dich",
+      "resultAt": "w:211+0.6",
+      "items": [
+        {
+          "name": "Mit",
+          "icon": "checkCircle",
+          "color": "#B4F0C3",
+          "detail": "Freistellungsauftrag",
+          "value": 0,
+          "suffix": " € Steuer",
+          "at": "w:800",
+          "valueAt": "w:0"
+        },
+        {
+          "name": "Ohne",
+          "icon": "crossCircle",
+          "color": "#FFB4B6",
+          "detail": "Bank zieht ab",
+          "value": 211,
+          "suffix": " € Steuer",
+          "at": "w:Jahr",
+          "valueAt": "w:211"
+        }
+      ],
+      "say": [
+        "Beispiel: Du hast 800 € Gewinn im Jahr.",
+        "Mit Freistellungsauftrag zahlst du darauf 0 € Steuern.",
+        "Ohne zieht die Bank automatisch 211 € ab. Die bekommst du dann nur über die Steuererklärung zurück."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "So geht's",
+      "items": [
+        {
+          "icon": "1",
+          "text": "*Freistellungsauftrag* in der Banking-App suchen"
+        },
+        {
+          "icon": "2",
+          "text": "Betrag eintragen, alle Banken zusammen max. *1.000 €*"
+        },
+        {
+          "icon": "3",
+          "text": "Fertig. Dauert *2 Minuten*."
+        }
+      ],
+      "say": [
+        "So geht's:",
+        "Such in deiner Banking-App nach Freistellungsauftrag.",
+        "Trag den Betrag ein. Über alle Banken zusammen höchstens 1.000 €.",
+        "Fertig. Dauert 2 Minuten."
+      ]
+    },
+    {
+      "type": "cta",
+      "kicker": "Folg für mehr",
+      "lines": [
+        "Jeden Tag Wissen,",
+        "das dir *keiner*",
+        "*erklärt*."
+      ],
+      "say": "Folg mir für mehr Wissen, das dir keiner erklärt. Und frohe Weihnachten!",
+      "buttonAt": "w:Folg",
+      "disclaimer": "Keine Steuerberatung. Beispiel ohne Kirchensteuer: 26,375 % Abgeltungsteuer inkl. Soli."
+    }
+  ]
+}

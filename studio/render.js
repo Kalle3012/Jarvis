@@ -189,6 +189,9 @@ async function main() {
     out: outPath, duration: Number(duration.toFixed(2)), frames: total, renderSeconds: Math.round((Date.now() - t0) / 1000),
     lufs: fin.I, truePeakish: fin.peak, voiceGain: Number(gV.toFixed(1)), musicGain: Number(gM.toFixed(1)), music: minfo,
   };
+  res.cover = Number(coverT.toFixed(2));
+  // Begleitdatei für buffer.js (Vorschaubild-Zeitpunkt) und zur Kontrolle
+  fs.writeFileSync(outPath.replace(/\.mp4$/, '.info.json'), JSON.stringify({ id: spec.id, duration: res.duration, cover: res.cover, lufs: res.lufs }, null, 2) + '\n');
   if (flag('keep')) res.tmp = tmp; else fs.rmSync(tmp, { recursive: true, force: true });
   console.log(JSON.stringify(res));
 }

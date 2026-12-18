@@ -98,10 +98,15 @@
     Object.assign(st.style, {
       fontWeight: 900, fontSize: '76px', color: 'var(--red)', border: '9px solid var(--red)', borderRadius: '18px',
       padding: '4px 26px 8px', letterSpacing: '4px', textTransform: 'uppercase', background: 'rgba(255,255,255,.35)',
-      mixBlendMode: 'multiply',
+      mixBlendMode: 'multiply', whiteSpace: 'nowrap',
     });
     place(st, x || 560, y || 880);
     ctx.el.appendChild(st);
+    // nie über den Rand: erst verkleinern, dann nach links schieben (Bühne 1080 breit, 40 px Rand)
+    let fs = 76;
+    while (st.offsetWidth > 900 && fs > 48) { fs -= 4; st.style.fontSize = fs + 'px'; }
+    const maxX = 1040 - st.offsetWidth;
+    if (parseFloat(st.style.left) > maxX) st.style.left = Math.max(40, maxX) + 'px';
     const t = ctx.T(at, 1.0);
     ctx.A(st, 'stamp', t, 0.28, { rot: -9 });
     ctx.cue('stamp', t + 0.12);
@@ -133,7 +138,9 @@
       val.appendChild(num);
       wrap.appendChild(val);
       const c = sc.count;
-      num.textContent = c ? (c.prefix || '') + U.fmt(c.to, c.dec || 0) + (c.suffix || '') : (sc.value || '');
+      // zum Einpassen den breiteren der beiden Werte nehmen
+      const cTxt = v => (c.prefix || '') + U.fmt(v, c.dec || 0) + (c.suffix || '');
+      num.textContent = c ? (cTxt(c.from || 0).length > cTxt(c.to).length ? cTxt(c.from || 0) : cTxt(c.to)) : (sc.value || '');
       if (sc.sub) {
         const sb = U.h('div', 'sub', U.rich(sc.sub));
         sb.style.marginTop = '14px';
@@ -163,12 +170,24 @@
       if (wrap._label) ctx.A(wrap._label, 'up', ctx.T(sc.labelAt, 0.05), 0.4, { dist: 24 });
       ctx.A(val, 'pop', t0, 0.45);
       ctx.cue('pop', t0);
+      // count.at: Zahl steht erst mit "from" da und zählt später (z. B. 10.000 € -> 8.203 €);
+      // count.until: Zählen endet genau, wenn das Zielwort gesprochen wird
+      let tc = t0, cd = 0;
       if (c) {
-        const cd = c.dur || 1.4;
-        ctx.A(num, 'count', t0, cd, { from: c.from || 0, to: c.to, prefix: c.prefix, suffix: c.suffix, dec: c.dec });
-        for (let k = 0; k < 7; k++) ctx.cue('tick', t0 + (k / 7) * cd * 0.8, { gain: 0.5 });
+        tc = c.at ? Math.max(t0, ctx.T(c.at, t0)) : t0;
+        cd = c.dur || 1.4;
+        if (c.until) cd = Math.max(0.6, ctx.T(c.until, tc + cd) + 0.15 - tc);
+        ctx.A(num, 'count', tc, cd, { from: c.from || 0, to: c.to, prefix: c.prefix, suffix: c.suffix, dec: c.dec, ease: c.ease });
+        const nt = Math.max(7, Math.round(cd * 5));
+        for (let k = 0; k < nt; k++) ctx.cue('tick', tc + (k / nt) * cd * 0.8, { gain: 0.5 });
       }
-      if (num.className) ctx.A(num, 'mark', t0 + (c ? (c.dur || 1.4) * 0.7 : 0.25), 0.35);
+      if (num.className) {
+        num.dataset.own = '1';
+        const tm = c ? tc + cd * (c.at ? 0.95 : 0.7) : t0 + 0.25;
+        ctx.A(num, 'mark', tm, 0.35);
+        // erst schwarz, beim Markieren in die Markerfarbe (z. B. rot nach dem Runterzählen)
+        if (c && c.at) ctx.A(num, 'fn', tm, 0.05, { fn: p => { num.style.color = p > 0 ? '' : 'var(--ink)'; } });
+      }
       if (wrap._sub) { ctx.A(wrap._sub, 'up', ctx.T(sc.subAt, t0 + 0.6), 0.4, { dist: 24 }); }
       ctx.marks(wrap, t0 + 0.7);
       if (sc.icon) {
@@ -253,6 +272,7 @@
         const tV = ctx.T(it.valueAt != null ? it.valueAt : sc.valueAt, tIn + 1.0);
         ctx.A(bar, 'grow', tV, 0.9);
         ctx.A(val, 'count', tV, 1.0, { from: 0, to: it.value || 0, suffix });
+        ctx.A(val, 'fade', tV, 0.15); // vorher keine irreführende "0 €"-Anzeige
         ctx.cue('scribble', tV, { dur: 0.6 });
         ctx.marks(card, tIn + 0.4);
       });
@@ -410,9 +430,10 @@
         const t = ctx.T(it.at, 0.3 + i * 0.45);
         ctx.A(lb, 'fade', t - 0.1 < 0 ? 0 : t - 0.1, 0.3);
         ctx.A(bar, 'grow', t, 0.7);
-        ctx.A(val, 'pop', t + 0.5, 0.35);
-        ctx.cue('pop', t + 0.5);
-        ctx.marks(val, t + 0.7, { noSync: true, silent: true });
+        const tv = it.valueAt ? Math.max(t + 0.5, ctx.T(it.valueAt, t + 0.5)) : t + 0.5;
+        ctx.A(val, 'pop', tv, 0.35);
+        ctx.cue('pop', tv);
+        ctx.marks(val, tv + 0.2, { noSync: true, silent: true });
         if (it.icon) {
           const ib = U.h('div', 'abs');
           ib.appendChild(U.icon(it.icon, Math.min(130, bw - 40)));
@@ -438,27 +459,27 @@
       const rows = [];
       items.forEach((it, i) => {
         const row = U.h('div', '');
-        Object.assign(row.style, { display: 'flex', alignItems: 'center', gap: '30px', marginBottom: (sc.gap || 40) + 'px' });
+        Object.assign(row.style, { display: 'flex', alignItems: 'center', gap: '34px', marginBottom: (i < items.length - 1 ? (sc.gap || 40) : 0) + 'px' });
         const ib = U.h('div', '');
-        Object.assign(ib.style, { width: '132px', height: '132px', flex: '0 0 132px', position: 'relative' });
+        Object.assign(ib.style, { width: '140px', height: '140px', flex: '0 0 140px', position: 'relative' });
         let icon;
         if (/^\d+$/.test(String(it.icon || ''))) {
-          icon = U.h('div', '', `<svg class="doodle ink" viewBox="0 0 200 200" width="132" height="132"><circle class="f" cx="100" cy="100" r="74"/><circle class="s" pathLength="1" cx="100" cy="100" r="74"/></svg>`);
+          icon = U.h('div', '', `<svg class="doodle ink" viewBox="0 0 200 200" width="140" height="140"><circle class="f" cx="100" cy="100" r="74"/><circle class="s" pathLength="1" cx="100" cy="100" r="74"/></svg>`);
           const num = U.h('div', 'head', U.esc(it.icon));
           Object.assign(num.style, { position: 'absolute', inset: '0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '74px', paddingBottom: '6px' });
           icon.appendChild(num);
           icon.style.position = 'relative';
         } else {
-          icon = U.icon(it.icon || 'check', 132, it.icon === 'cross' || it.icon === 'crossCircle' ? 'var(--redmk)' : null);
+          icon = U.icon(it.icon || 'check', 140, it.icon === 'cross' || it.icon === 'crossCircle' ? 'var(--redmk)' : null);
           if (it.icon === 'cross') icon.querySelectorAll('.s').forEach(s => { s.style.stroke = 'var(--red)'; s.style.strokeWidth = 14; });
           if (it.icon === 'check') icon.querySelectorAll('.s').forEach(s => { s.style.stroke = 'var(--green)'; s.style.strokeWidth = 14; });
         }
         ib.appendChild(icon);
         const tx = U.h('div', 'head', U.rich(it.text));
-        Object.assign(tx.style, { fontSize: (sc.size || 56) + 'px', lineHeight: '1.12', letterSpacing: '-1px', flex: '1' });
+        Object.assign(tx.style, { fontSize: (sc.size || 64) + 'px', lineHeight: '1.1', letterSpacing: '-1px', flex: '1', textWrap: 'balance' });
         if (it.sub) {
           const sb = U.h('div', 'sub', U.rich(it.sub));
-          Object.assign(sb.style, { fontSize: '38px', marginTop: '8px', letterSpacing: '0' });
+          Object.assign(sb.style, { fontSize: '40px', marginTop: '8px', letterSpacing: '0' });
           tx.appendChild(sb);
         }
         row.appendChild(ib); row.appendChild(tx);
@@ -466,7 +487,22 @@
         rows.push({ row, icon, tx });
       });
       ctx.el.appendChild(box);
-      U.fitBox(box, XW, Y1 - Y0 - (sc.note ? 90 : 0), 36);
+      const avail = Y1 - Y0 - (sc.note ? 90 : 0);
+      // Einpassen: alle Größen gemeinsam verkleinern (Kinder haben feste px-Größen)
+      const base = sc.size || 64;
+      const sizeAll = k => rows.forEach(r => {
+        r.tx.style.fontSize = Math.round(base * k) + 'px';
+        const sb = r.tx.querySelector('.sub'); if (sb) sb.style.fontSize = Math.round(40 * Math.max(k, 0.9)) + 'px';
+        const sv = r.row.firstChild; const px = Math.round(140 * Math.max(k, 0.75));
+        sv.style.width = sv.style.height = px + 'px'; sv.style.flex = `0 0 ${px}px`;
+        sv.querySelectorAll('svg').forEach(g => { g.setAttribute('width', px); g.setAttribute('height', px); });
+      });
+      for (let k = 1, guard = 0; (box.scrollWidth > XW + 1 || box.offsetHeight > avail + 1) && k > 0.6 && guard++ < 20;) { k -= 0.04; sizeAll(k); }
+      // Platz übrig: Zeilen luftiger verteilen statt oben zu kleben
+      if (sc.gap == null && rows.length > 1) {
+        const extra = Math.min(50, (avail - 40 - box.offsetHeight) / (rows.length - 1));
+        if (extra > 0) rows.slice(0, -1).forEach(r => { r.row.style.marginBottom = (40 + extra) + 'px'; });
+      }
       centerBlock(box, Y0, sc.note ? Y1 - 90 : Y1);
       const off = sc.offset == null ? (ctx.segs.length > items.length ? 1 : 0) : sc.offset;
       rows.forEach((r, i) => {
@@ -521,7 +557,8 @@
       const num = U.h('div', 'head', '3');
       Object.assign(num.style, { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '64px' });
       ring.appendChild(num);
-      place(ring, 790, Y0 - 150);
+      // unter den Antworten (oben rechts sitzt das Maskottchen); verschwindet vor der Auflösung
+      place(ring, (U.W - 150) / 2, y + 6);
       ctx.el.appendChild(ring);
       const cdc = ring.querySelector('.cd');
       ctx.A(ring, 'fn', cdT, Math.max(0.3, tReveal - cdT), {
@@ -657,8 +694,8 @@
       const items = sc.items || [];
       const cols = sc.cols || Math.min(3, items.length);
       const rowsN = Math.ceil(items.length / cols);
-      const cw = XW / cols, chh = Math.min(330, (Y1 - Y0 - (sc.title ? 40 : 0)) / rowsN);
-      const icS = Math.min(190, chh - 110);
+      const cw = XW / cols, chh = Math.min(rowsN === 1 ? 440 : 330, (Y1 - Y0 - (sc.title ? 40 : 0)) / rowsN);
+      const icS = Math.min(rowsN === 1 ? 240 : 190, chh - 120, cw - 40);
       const top0 = Y0 + (sc.title ? 40 : 0) + Math.max(0, (Y1 - Y0 - (sc.title ? 40 : 0) - rowsN * chh) / 2);
       items.forEach((it, i) => {
         const cx = X0 + (i % cols) * cw, cy = top0 + Math.floor(i / cols) * chh;
@@ -667,10 +704,10 @@
         place(ib, cx + (cw - icS) / 2, cy);
         ctx.el.appendChild(ib);
         const lb = U.h('div', 'head', U.rich(it.text));
-        Object.assign(lb.style, { fontSize: (sc.size || 44) + 'px', textAlign: 'center', lineHeight: '1.05', letterSpacing: '-.5px' });
-        place(lb, cx + 6, cy + icS + 14, cw - 12);
+        Object.assign(lb.style, { fontSize: (sc.size || (rowsN === 1 ? 54 : 44)) + 'px', textAlign: 'center', lineHeight: '1.05', letterSpacing: '-.5px', textWrap: 'balance' });
+        place(lb, cx + 6, cy + icS + 18, cw - 12);
         ctx.el.appendChild(lb);
-        U.fitBox(lb, cw - 12, 110, 30);
+        U.fitBox(lb, cw - 12, chh - icS - 30, 30);
         const t = ctx.T(it.at, ctx.segs[i] ? ctx.segs[i].start : 0.3 + i * 0.5);
         ctx.draw(ib, t, 0.55, { silent: i > 2 });
         ctx.A(lb, 'up', t + 0.15, 0.35, { dist: 24 });
@@ -717,11 +754,13 @@
       if (sc.good) { st.style.color = 'var(--green)'; st.style.borderColor = 'var(--green)'; }
       if (sc.sub) {
         const sb = U.h('div', 'sub', U.rich(sc.sub));
-        place(sb, X0, parseFloat(card.style.top) + card.offsetHeight + 90, XW);
+        const stBottom = parseFloat(st.style.top) + st.offsetHeight + 40;
+        place(sb, X0, Math.max(parseFloat(card.style.top) + card.offsetHeight + 90, stBottom), XW);
         ctx.el.appendChild(sb);
         U.fitBox(sb, XW, Y1 - parseFloat(sb.style.top), 34);
-        ctx.A(sb, 'up', ctx.T(sc.subAt, ctx.T(sc.stampAt, 1) + 0.6), 0.4, { dist: 24 });
-        ctx.marks(sb, ctx.T(sc.stampAt, 1) + 0.9);
+        const tSub = ctx.T(sc.subAt, ctx.T(sc.stampAt, 1) + 0.6);
+        ctx.A(sb, 'up', tSub, 0.4, { dist: 24 });
+        ctx.marks(sb, tSub + 0.3);
       }
     },
   };
@@ -754,7 +793,7 @@
       }
       if (sc.disclaimer) {
         const d = U.h('div', 'note', U.rich(sc.disclaimer));
-        Object.assign(d.style, { top: '1150px', fontSize: '28px', textAlign: 'left' });
+        Object.assign(d.style, { top: '1140px', fontSize: '32px', textAlign: 'left' });
         ctx.el.appendChild(d);
         ctx.A(d, 'fade', 0.3, 0.4);
       }

@@ -75,6 +75,7 @@ def woerter(text):
     """Vergleichbare Wortliste: klein, ohne Satzzeichen, Zahlen als Wörter."""
     text = re.sub(r"\{([^|{}]*)\|[^{}]*\}", r"\1", text)      # Anzeige-Form nehmen
     text = text.replace("€", " Euro ").replace("%", " Prozent ")
+    text = re.sub(r"(\d)\s*[–-]\s*(\d)", r"\1 bis \2", text)   # "2–3" spricht die Stimme "zwei bis drei"
     out = []
     for tok in re.split(r"[\s\-–/]+", text):
         core = tok.strip(".,;:!?\"„“”'()…«»")

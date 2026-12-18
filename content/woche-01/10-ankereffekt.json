@@ -1,0 +1,137 @@
+{
+  "id": "10-ankereffekt",
+  "studio": 2,
+  "series": "Kopf",
+  "format": "Experiment",
+  "seed": 1010,
+  "partLabel": "Extra",
+  "scenes": [
+    {
+      "type": "hook",
+      "lines": [
+        "„Statt ~199 €~",
+        "nur *99 €*“?",
+        "Darum fällst du",
+        "*darauf rein*."
+      ],
+      "say": "Statt 199 € nur 99 €? Darum fällst du so leicht darauf rein."
+    },
+    {
+      "type": "text",
+      "kicker": "Der Ankereffekt",
+      "size": "l",
+      "lines": [
+        "Die *erste Zahl*",
+        "bleibt hängen,",
+        "selbst wenn sie",
+        "#Unsinn# ist."
+      ],
+      "icon": "anchor",
+      "at": [
+        0,
+        0.3,
+        0.7,
+        0.75
+      ],
+      "say": [
+        "Das ist der Ankereffekt: Die erste Zahl, die du siehst, bleibt hängen.",
+        "Selbst wenn sie völliger Unsinn ist."
+      ]
+    },
+    {
+      "type": "flow",
+      "kicker": "Das Experiment",
+      "steps": [
+        {
+          "icon": "wheel",
+          "text": "Ein *Glücksrad* zeigt *10* oder *65*"
+        },
+        {
+          "icon": "question",
+          "text": "Dann schätzen: Wie viel Prozent der *UNO-Länder* liegen in Afrika?"
+        }
+      ],
+      "say": [
+        "Ein berühmtes Experiment: Ein Glücksrad zeigt zufällig 10 oder 65.",
+        "Danach sollen die Leute schätzen, wie viel Prozent der UNO-Länder in Afrika liegen."
+      ]
+    },
+    {
+      "type": "bars",
+      "kicker": "Die Schätzungen",
+      "items": [
+        {
+          "label": "nach der 10",
+          "value": 25,
+          "text": "25 %",
+          "color": "#D7DCE8",
+          "at": "w:10",
+          "valueAt": "w:25"
+        },
+        {
+          "label": "nach der 65",
+          "value": 45,
+          "text": "*45 %*",
+          "color": "#FAC9E4",
+          "at": "w:65",
+          "valueAt": "w:45"
+        }
+      ],
+      "note": "Median der Schätzungen. Studie: Tversky & Kahneman, Science, 1974.",
+      "say": [
+        "Wer vorher die 10 gesehen hatte, schätzte im Mittel 25 %.",
+        "Nach der 65 waren es 45 %. Obwohl das Rad mit der Frage gar nichts zu tun hatte."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "So nutzen Shops das",
+      "items": [
+        {
+          "icon": "1",
+          "text": "*Durchgestrichener Preis* neben dem Angebot"
+        },
+        {
+          "icon": "2",
+          "text": "Ein *teures Modell* direkt daneben"
+        },
+        {
+          "icon": "3",
+          "text": "„Nur heute“, damit du *nicht vergleichst*"
+        }
+      ],
+      "say": [
+        "Genau das nutzen Shops:",
+        "Ein durchgestrichener Preis neben dem Angebot.",
+        "Ein teures Modell direkt daneben.",
+        "Und nur heute, damit du nicht vergleichst."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Dein Gegenmittel",
+      "lines": [
+        "Was wäre es mir",
+        "*ohne* den alten",
+        "Preis wert?"
+      ],
+      "sub": "Und mit anderen Shops vergleichen, nicht mit dem durchgestrichenen Preis.",
+      "say": [
+        "Dein Gegenmittel: Frag dich, was es dir ohne den alten Preis wert wäre.",
+        "Und vergleich mit anderen Shops, nicht mit dem durchgestrichenen Preis."
+      ],
+      "icon": "scale"
+    },
+    {
+      "type": "cta",
+      "kicker": "Folg für mehr",
+      "lines": [
+        "Jeden Tag Wissen,",
+        "das dir *keiner*",
+        "*erklärt*."
+      ],
+      "say": "Folg mir für mehr Wissen, das dir keiner erklärt.",
+      "buttonAt": "w:Folg"
+    }
+  ]
+}

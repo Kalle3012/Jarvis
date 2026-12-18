@@ -1,0 +1,136 @@
+{
+  "id": "04-inflation",
+  "studio": 2,
+  "series": "Geld",
+  "format": "Zahl-Schock",
+  "seed": 44,
+  "partLabel": "Folge 4",
+  "scenes": [
+    {
+      "type": "hook",
+      "size": "l",
+      "lines": [
+        "Dein Geld wird",
+        "#weniger wert#,",
+        "auch wenn du",
+        "*nichts* ausgibst."
+      ],
+      "say": "Dein Geld wird jedes Jahr weniger wert. Auch wenn du gar nichts ausgibst."
+    },
+    {
+      "type": "big",
+      "kicker": "Beispiel: 10 Jahre",
+      "icon": "piggy",
+      "label": "Dein Geld auf dem Konto:",
+      "count": {
+        "from": 10000,
+        "to": 8203,
+        "suffix": " €",
+        "at": "w:Jahren",
+        "until": "w:8.203",
+        "ease": "lin"
+      },
+      "color": "red",
+      "at": "w:10.000",
+      "sub": "Kaufkraft nach 10 Jahren bei *2 %* Inflation",
+      "say": [
+        "Stell dir vor, 10.000 € liegen auf deinem Girokonto.",
+        "Nach 10 Jahren kannst du dir davon nur noch so viel kaufen wie heute mit 8.203 €.",
+        "Und das schon bei 2 % Inflation. Genau das ist das Ziel der Europäischen Zentralbank."
+      ],
+      "subAt": "w:Jahren"
+    },
+    {
+      "type": "text",
+      "kicker": "Warum?",
+      "size": "l",
+      "lines": [
+        "Fast alles wird",
+        "jedes Jahr ein",
+        "bisschen *teurer*."
+      ],
+      "icon": "cart",
+      "sub": "Dein Kontostand bleibt gleich, aber du bekommst weniger dafür.",
+      "say": [
+        "Warum? Fast alles wird jedes Jahr ein bisschen teurer.",
+        "Dein Kontostand bleibt gleich, aber du bekommst immer weniger dafür."
+      ]
+    },
+    {
+      "type": "bars",
+      "kicker": "Was von 10.000 € bleibt",
+      "valueSize": 60,
+      "items": [
+        {
+          "label": "0 %",
+          "value": 10000,
+          "text": "10.000 €",
+          "color": "#B4F0C3",
+          "at": "t:0.3"
+        },
+        {
+          "label": "2 %",
+          "value": 8203,
+          "text": "8.203 €",
+          "color": "#FFE07A",
+          "at": "t:0.7"
+        },
+        {
+          "label": "3 %",
+          "value": 7441,
+          "text": "7.441 €",
+          "color": "#FFCC9C",
+          "at": "t:1.1"
+        },
+        {
+          "label": "5 %",
+          "value": 6139,
+          "text": "#6.139 €#",
+          "color": "#FFB4B6",
+          "at": "t:1.5"
+        }
+      ],
+      "note": "Kaufkraft nach 10 Jahren je Inflationsrate. Deutschland 2022: 6,9 % (Statistisches Bundesamt).",
+      "say": [
+        "Je höher die Inflation, desto schneller schrumpft dein Geld.",
+        "Zum Vergleich: 2022 lag die Inflation in Deutschland bei fast 7 %."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "Was du tun kannst",
+      "items": [
+        {
+          "icon": "cross",
+          "text": "Geld auf Konten *ohne Zinsen* liegen lassen"
+        },
+        {
+          "icon": "check",
+          "text": "Notgroschen aufs *Tagesgeld* mit Zinsen"
+        },
+        {
+          "icon": "check",
+          "text": "Langfristiges Geld breit *investieren*, z. B. mit ETFs"
+        }
+      ],
+      "say": [
+        "Was du tun kannst:",
+        "Lass dein Geld nicht auf Konten ohne Zinsen liegen.",
+        "Dein Notgroschen gehört aufs Tagesgeldkonto, mit Zinsen.",
+        "Und Geld, das du lange nicht brauchst, kannst du breit investieren, zum Beispiel mit ETFs."
+      ]
+    },
+    {
+      "type": "cta",
+      "kicker": "Morgen",
+      "lines": [
+        "Handy über Nacht",
+        "laden: *ja* oder",
+        "*nein*?"
+      ],
+      "disclaimer": "Keine Anlageberatung.",
+      "say": "Folg mir! Morgen: Darfst du dein Handy über Nacht laden?",
+      "buttonAt": "w:Folg"
+    }
+  ]
+}

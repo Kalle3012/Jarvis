@@ -1,0 +1,105 @@
+{
+  "id": "05-handy-akku",
+  "studio": 2,
+  "series": "Tech & Alltag",
+  "format": "Mythos-Check",
+  "seed": 55,
+  "partLabel": "Folge 5",
+  "scenes": [
+    {
+      "type": "hook",
+      "lines": [
+        "Du lädst dein",
+        "Handy *über Nacht*?"
+      ],
+      "icon": "phone",
+      "iconX": 90,
+      "iconY": 900,
+      "iconRot": -10,
+      "say": "Du lädst dein Handy über Nacht? Dann solltest du das hier wissen."
+    },
+    {
+      "type": "myth",
+      "kicker": "Mythos",
+      "quote": "„Den Akku immer erst ganz #leer# machen.“",
+      "stamp": "Falsch",
+      "stampAt": "w:Falsch",
+      "sub": "Das war bei alten Akkus so. Heutige *Lithium-Akkus* mögen das nicht.",
+      "say": [
+        "Viele denken: Den Akku sollte man immer erst ganz leer machen.",
+        "Falsch! Das war bei alten Akkus so. Heutige Lithium-Akkus mögen das gar nicht."
+      ]
+    },
+    {
+      "type": "icons",
+      "kicker": "Was wirklich schadet",
+      "cols": 3,
+      "items": [
+        {
+          "icon": "flame",
+          "text": "*Hitze*"
+        },
+        {
+          "icon": "battery:1",
+          "text": "Lange bei *100 %*"
+        },
+        {
+          "icon": "battery:0.05",
+          "text": "Ganz *leer*"
+        }
+      ],
+      "say": [
+        "Was dem Akku wirklich schadet: Hitze.",
+        "Wenn er lange bei 100 % hängt.",
+        "Und wenn er ganz leer wird."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "So hält dein Akku länger",
+      "items": [
+        {
+          "icon": "check",
+          "text": "*Akkuschutz* einschalten",
+          "sub": "iPhone: Optimiertes Laden · Android: Akku schützen"
+        },
+        {
+          "icon": "check",
+          "text": "Am besten zwischen *20 und 80 %*"
+        },
+        {
+          "icon": "cross",
+          "text": "Beim Laden nicht unters *Kissen* oder in die Sonne"
+        }
+      ],
+      "say": [
+        "So hält dein Akku länger:",
+        "Schalte den Akkuschutz ein. Beim iPhone heißt er optimiertes Laden.",
+        "Am besten bleibt der Akku zwischen 20 und 80 %.",
+        "Und beim Laden nie unters Kissen oder in die pralle Sonne."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "Also: über Nacht laden?",
+      "size": "xl",
+      "lines": [
+        "Mit Akkuschutz:",
+        "^kein Problem.^"
+      ],
+      "say": "Also: Über Nacht laden? Mit Akkuschutz ist das kein Problem.",
+      "icon": "battery:0.8"
+    },
+    {
+      "type": "cta",
+      "kicker": "Morgen",
+      "lines": [
+        "Was ist ein *ETF*?",
+        "Ganz einfach",
+        "erklärt."
+      ],
+      "say": "Folg mir! Morgen erkläre ich dir ganz einfach, was ein ETF ist.",
+      "buttonAt": "w:Folg"
+    }
+  ]
+}

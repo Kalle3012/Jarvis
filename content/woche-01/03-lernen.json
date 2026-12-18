@@ -1,0 +1,113 @@
+{
+  "id": "03-lernen",
+  "studio": 2,
+  "series": "Lernen",
+  "format": "Fehler und Lösung",
+  "seed": 33,
+  "partLabel": "Folge 3",
+  "scenes": [
+    {
+      "type": "hook",
+      "lines": [
+        "Stundenlang gelernt",
+        "und *nichts* bleibt?"
+      ],
+      "icon": "brain",
+      "iconX": 90,
+      "iconY": 900,
+      "iconRot": -8,
+      "say": "Du lernst stundenlang, und trotzdem bleibt fast nichts hängen? Dann machst du wahrscheinlich diesen Fehler."
+    },
+    {
+      "type": "myth",
+      "kicker": "Der Fehler",
+      "quote": "Immer wieder *lesen* und alles *markieren*.",
+      "stamp": "Bringt wenig",
+      "stampAt": "w:erstaunlich",
+      "sub": "Fühlt sich produktiv an, bleibt aber kaum hängen.",
+      "say": [
+        "Du liest den Text immer wieder und markierst alles bunt.",
+        "Das fühlt sich produktiv an, bringt aber erstaunlich wenig."
+      ],
+      "subAt": "w:fühlt"
+    },
+    {
+      "type": "text",
+      "kicker": "Besser: Active Recall",
+      "size": "l",
+      "lines": [
+        "Buch zu.",
+        "Und dich *selbst*",
+        "*abfragen*."
+      ],
+      "icon": "book",
+      "sub": "Jedes Erinnern macht das Wissen *stärker*.",
+      "say": [
+        "Besser ist aktives Erinnern: Klapp das Buch zu und frag dich selbst ab.",
+        "Jedes Mal, wenn du dich erinnern musst, wird das Wissen stärker."
+      ]
+    },
+    {
+      "type": "bars",
+      "kicker": "Studie: nach einer Woche",
+      "items": [
+        {
+          "label": "4× lesen",
+          "value": 40,
+          "text": "40 %",
+          "color": "#D7DCE8",
+          "at": "w:viermal",
+          "valueAt": "w:40"
+        },
+        {
+          "label": "1× lesen +\n3× abfragen",
+          "value": 61,
+          "text": "*61 %*",
+          "color": "#B4F0C3",
+          "at": "w:einmal",
+          "valueAt": "w:61"
+        }
+      ],
+      "note": "Behaltene Inhalte nach 1 Woche. Studie: Roediger & Karpicke, Psychological Science, 2006.",
+      "say": [
+        "Das zeigt auch eine Studie: Wer den Text viermal liest, weiß nach einer Woche noch rund 40 %.",
+        "Wer ihn einmal liest und sich dann dreimal selbst abfragt: 61 %."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "So geht's",
+      "items": [
+        {
+          "icon": "1",
+          "text": "Kapitel lesen, dann Buch *zu*"
+        },
+        {
+          "icon": "2",
+          "text": "Alles aufschreiben, was du *noch weißt*"
+        },
+        {
+          "icon": "3",
+          "text": "Lücken prüfen, in *2–3 Tagen* wiederholen"
+        }
+      ],
+      "say": [
+        "So geht's:",
+        "Kapitel lesen, Buch zu.",
+        "Alles aufschreiben, was du noch weißt.",
+        "Lücken nachschauen und in 2–3 Tagen wiederholen."
+      ]
+    },
+    {
+      "type": "cta",
+      "kicker": "Morgen",
+      "lines": [
+        "Warum dein Geld",
+        "auf dem Konto",
+        "#weniger# wird"
+      ],
+      "say": "Folg mir! Morgen: Warum dein Geld auf dem Konto jedes Jahr weniger wert wird.",
+      "buttonAt": "w:Folg"
+    }
+  ]
+}

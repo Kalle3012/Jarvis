@@ -1,0 +1,112 @@
+{
+  "id": "09-paket-sms",
+  "studio": 2,
+  "series": "Tech & Alltag",
+  "format": "Warnung",
+  "seed": 99,
+  "partLabel": "Extra",
+  "scenes": [
+    {
+      "type": "hook",
+      "size": "m",
+      "lines": [
+        "„Dein Paket konnte",
+        "nicht zugestellt",
+        "werden“?",
+        "#Nicht klicken!#"
+      ],
+      "say": "Du bekommst diese Nachricht: Dein Paket konnte nicht zugestellt werden? Bitte nicht klicken!"
+    },
+    {
+      "type": "flow",
+      "kicker": "Die Masche",
+      "steps": [
+        {
+          "icon": "link",
+          "text": "Link öffnen"
+        },
+        {
+          "icon": "card",
+          "text": "*Daten* eingeben"
+        },
+        {
+          "icon": "euro",
+          "text": "„Kleine *Gebühr*“ zahlen",
+          "sub": "Am Ende geht es um deine Bank- oder Kartendaten."
+        }
+      ],
+      "say": [
+        "Die Masche: Du sollst einen Link öffnen.",
+        "Dann deine Daten eingeben.",
+        "Und eine kleine Gebühr zahlen. Am Ende wollen Betrüger deine Bankdaten oder Kartendaten."
+      ]
+    },
+    {
+      "type": "list",
+      "kicker": "So erkennst du Fake-SMS",
+      "items": [
+        {
+          "icon": "1",
+          "text": "*Zeitdruck*: „sofort“, „letzte Chance“"
+        },
+        {
+          "icon": "2",
+          "text": "*Seltsamer Link*, nicht die echte Seite"
+        },
+        {
+          "icon": "3",
+          "text": "Du sollst *zahlen*, *Daten* eingeben oder eine *App* laden"
+        }
+      ],
+      "say": [
+        "Daran erkennst du so eine Betrugs-Nachricht:",
+        "Zeitdruck, wie sofort oder letzte Chance.",
+        "Ein seltsamer Link, der nicht zur echten Seite führt.",
+        "Und du sollst zahlen, Daten eingeben oder eine App installieren."
+      ]
+    },
+    {
+      "type": "text",
+      "kicker": "So prüfst du es",
+      "lines": [
+        "Nie über den Link.",
+        "Sendung *selbst*",
+        "in der *offiziellen*",
+        "*App* prüfen."
+      ],
+      "icon": "phone",
+      "say": "So prüfst du es: Nie über den Link! Öffne selbst die offizielle App oder Webseite vom Paketdienst."
+    },
+    {
+      "type": "big",
+      "kicker": "Schon Daten eingegeben?",
+      "icon": "call",
+      "iconSize": 170,
+      "label": "Sofort Bank anrufen oder Karte sperren:",
+      "labelSize": 52,
+      "value": "116 116",
+      "color": "red",
+      "at": "w:116",
+      "size": 170,
+      "sub": "Sperr-Notruf, rund um die Uhr. Nur geklickt, nichts eingegeben? Nachricht löschen.",
+      "subSize": 46,
+      "subAt": 1,
+      "say": [
+        "Du hast schon Daten eingegeben? Ruf sofort deine Bank an oder lass deine Karte sperren: {116 116|eins eins sechs, eins eins sechs}.",
+        "Hast du nur geklickt, aber nichts eingegeben und nichts installiert? Dann lösch die Nachricht einfach."
+      ]
+    },
+    {
+      "type": "cta",
+      "kicker": "Teilen hilft",
+      "lines": [
+        "Schick's an alle,",
+        "die gerade auf",
+        "*Pakete* warten."
+      ],
+      "button": "Teilen",
+      "say": "Schick das an alle, die gerade auf Pakete warten. Und folg mir für mehr.",
+      "buttonAt": "w:Schick"
+    }
+  ]
+}

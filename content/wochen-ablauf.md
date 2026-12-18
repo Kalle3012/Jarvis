@@ -65,14 +65,24 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 - CTA: Das 18-Uhr-Video hat den „Morgen“-Teaser auf das 18-Uhr-Video des nächsten Tages. Das 12-Uhr-Video endet mit „Folge für mehr“ (oder „Teilen hilft“, wenn es zum Weiterschicken passt). Das letzte Video der Woche endet mit „Folge für mehr“.
 - Lieber weniger Videos als schwache: Fehlt ein gutes Thema, bleibt ein 12-Uhr-Platz leer.
 
-## 5. Videos bauen
+## 5. Videos bauen (Studio mit Stimme)
 
-- Für jedes Video eine Szenen-Datei `content/woche-YY/0N-name.json` schreiben (Format: README, Beispiele in `content/woche-01/`).
-- Jede Zahl nachrechnen, jede Studie mit Quelle nennen. Finanz-Videos bekommen im CTA den Hinweis „Keine Anlageberatung …“.
-- Vorschau prüfen: `node scripts/preview.js <spec> vorschau.png`. Keine abgeschnittenen Zeilen, nichts darf sich überlappen, Text bleibt in den sicheren Zonen.
-- Rendern: `scripts/render-woche.sh woche-YY` (ca. 2 Minuten je Video, parallel).
-- Kontaktbogen der fertigen Videos ansehen und die Lautstärke prüfen (soll bei ca. -14 LUFS liegen):
-  `ffmpeg -i X.mp4 -af ebur128 -f null - 2>&1 | grep "I:"`
+**Jedes Video hat eine Sprecher-Stimme.** Gebaut wird nur noch mit dem Studio (`studio/README.md` lesen!).
+Die alte Engine (`engine/render.js`, ohne Stimme) wird nicht mehr benutzt.
+
+- Pakete einmal pro Sitzung: `pip install -q -r studio/requirements.txt` (Modelle lädt das Studio selbst von GitHub).
+- Für jedes Video `content/woche-YY/0N-name.json` mit `"studio": 2` schreiben. Beispiele: `content/woche-01/01-…` bis `10-…`.
+  - Jede Szene hat einen Sprechtext `say`. Erst das Skript schreiben (laut gedacht, kurze Sätze, ca. 95–115 Wörter), dann die Bilder.
+  - Formate abwechseln (Vergleich, Checkliste, Mythos-Check, Quiz, Experiment, Warnung …), der Look bleibt gleich.
+  - Jede Zahl nachrechnen, jede Studie mit Quelle in `note`. Finanz-Videos bekommen im CTA `disclaimer`.
+- Kontaktbogen je Video ansehen: `node studio/render.js <spec> --sheet k.jpg --every 1.0`.
+  Nichts abgeschnitten, nichts überlappt, Untertitel unten frei.
+- Rendern und prüfen: `studio/render-woche.sh woche-YY` (rendert alle Studio-Specs, prüft Aussprache und Lautheit).
+  - Steht bei einem Abschnitt `!!` (Spracherkennung versteht ihn schlecht): Satz umformulieren oder das Wort ins
+    `LEXIKON` in `studio/voice.py` aufnehmen, dann nur dieses Video neu rendern (`studio/render-woche.sh woche-YY content/woche-YY/0N-name.json`).
+  - Ziel: Wortfehler unter 5 %, Mischung mit Musik unter 12 %, Lautheit −14 LUFS.
+- Kontaktbogen der fertigen MP4 ansehen:
+  `ffmpeg -i X.mp4 -vf "fps=1/2,scale=216:384,tile=8x3" -frames:v 1 k.jpg`
 
 ## 6. Texte schreiben und einplanen
 

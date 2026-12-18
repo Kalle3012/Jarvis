@@ -1,7 +1,8 @@
 # Jarvis – automatische Kurzvideos
 
 Jarvis baut animierte Erklärvideos für Instagram Reels, TikTok und YouTube Shorts, ohne Kamera und ohne Schnittprogramm.
-Aus einer kurzen Szenen-Beschreibung (JSON) entsteht ein fertiges MP4 mit Animationen, eigener Musik, Soundeffekten und einem Cover-Bild.
+Aus einem Sprechtext mit Szenen-Beschreibung (JSON) entsteht ein fertiges MP4 mit **deutscher Sprecher-Stimme**, Wort-für-Wort-Untertiteln, Notizbuch-Animationen, eigener Musik, Soundeffekten und einem Cover-Bild.
+Alles läuft kostenlos und offline: Stimme Thorsten (Piper, CC0), Aussprache-Prüfung mit Whisper (MIT), keine Abos, keine API-Kosten.
 
 Kanal-Konzept: **„Was dir keiner erklärt“**, kurze Erklärvideos zu wechselnden Themen (Geld, KI & Tech, Lernen, Kopf, Aktuelles). Welche Themen kommen, entscheiden jede Woche die Zahlen der letzten Videos und aktuelle Trends.
 
@@ -13,25 +14,28 @@ Kanal-Konzept: **„Was dir keiner erklärt“**, kurze Erklärvideos zu wechsel
 ## Ordner
 
 ```
-engine/            Video-Engine
-  template.html      Bühne 1080×1920 (Hintergrund, Kopfzeile, Maskottchen)
-  style.css          Design
-  engine.js          Szenentypen und Zeitachse (jedes Bild exakt berechnet)
-  music.py           Musik- und Soundeffekt-Generator (lizenzfrei, synthetisch)
-  render.js          Rendert JSON → MP4 + Cover-JPG
+studio/            Video-Studio mit Stimme (aktuell, Anleitung: studio/README.md)
+  voice.py           Sprecher-Stimme (Piper/Thorsten) mit exakten Wortzeiten, Aussprache-Lexikon
+  check.py           Prüft die Aussprache per Spracherkennung (Whisper)
+  render.js          Spec → Stimme → Bilder → Mischung → MP4 + Cover
+  engine.js          Zeitachse, Untertitel, Animationen (synchron zur Stimme)
+  scenes.js          Szenentypen (Vergleich, Kurve, Balken, Liste, Quiz, Mythos …)
+  mascot.js          Sprechende Glühbirne (Mund folgt der Stimme)
+  icons.js           Handgezeichnete Icons
+  render-woche.sh    Rendert und prüft alle Videos einer Woche
+  requirements.txt   Python-Pakete (pip install -r studio/requirements.txt)
+engine/            Alte Engine ohne Stimme (nur noch music.py wird benutzt: Musik und Soundeffekte)
 content/
   strategie.md       Themenbereiche, Wochen-Mix, Kennzahlen, Regeln, Themen-Speicher
   wochen-ablauf.md   Anleitung für den automatischen Wochen-Lauf (jeden Mittwoch)
   wochen-auftrag.md  Auftragstext des geplanten Wochen-Laufs
-  woche-01/          7 Szenen-Beschreibungen + posting.json (Texte, Hashtags, Titel, Uhrzeiten)
+  woche-01/          10 Studio-Specs + posting.json (Texte, Hashtags, Titel, Uhrzeiten); v1/ = alte Fassungen
   woche-02/          feste Termine der nächsten Woche (z. B. Vorsätze am 30.12.)
   reserve/           Fertige Szenen für Fortsetzungen, wenn ein Bereich gut läuft
 output/
-  woche-01/          Fertige Videos (.mp4), Cover (.jpg), uebersicht.jpg
+  woche-01/          Fertige Videos (.mp4), Cover (.jpg)
   profil/            Profilbild und YouTube-Banner
 scripts/
-  render-woche.sh    Rendert alle Videos einer Woche parallel
-  preview.js         Schnelle Vorschau als Kontaktbogen
   buffer.js          Plant eine Woche über Buffer auf Instagram, TikTok und YouTube
   auswertung.py      Bewertet die Zahlen einer Woche nach den Regeln der Strategie
   profil.js          Erzeugt Profilbild und Banner neu
@@ -39,36 +43,24 @@ scripts/
 
 ## Benutzen
 
-Voraussetzungen: Node.js mit Playwright/Chromium, Python 3 mit numpy, ffmpeg.
+Voraussetzungen: Node.js mit Playwright/Chromium, Python 3, ffmpeg, `pip install -r studio/requirements.txt`.
+Stimm- und Erkennungs-Modelle lädt das Studio beim ersten Start selbst von GitHub (ca. 450 MB, danach im Cache).
 
 ```bash
-# ein Video rendern (ca. 2 Minuten)
-node engine/render.js content/woche-01/01-zinseszins.json output/woche-01/01-zinseszins.mp4
+# ein Video rendern (Stimme, Bilder, Mischung; ca. 2 Minuten)
+node studio/render.js content/woche-01/01-zinseszins.json output/woche-01/01-zinseszins.mp4
 
-# ganze Woche rendern
-scripts/render-woche.sh woche-01
+# Kontaktbogen (1 Bild pro Sekunde) zum Prüfen des Layouts
+node studio/render.js content/woche-01/01-zinseszins.json --sheet k.jpg --every 1.0
 
-# Vorschau-Bilder ohne komplettes Rendern
-node scripts/preview.js content/woche-01/01-zinseszins.json vorschau.png
+# Aussprache prüfen (Stimme allein und im fertigen Video unter Musik)
+python3 studio/check.py content/woche-01/01-zinseszins.json --video output/woche-01/01-zinseszins.mp4
+
+# ganze Woche rendern und prüfen
+studio/render-woche.sh woche-01
 ```
 
-## Szenentypen
-
-Jedes Video hat `series` (Themenbereich, oben links), `partLabel` (oben rechts), `accent` (Farbe) und eine Liste von Szenen mit `type` und `dur` (Sekunden). Im Text färben Markierungen Wörter ein:
-`*Akzentfarbe*`, `#rot#`, `^grün^`. Ein geschütztes Leerzeichen (`\u00a0`) hält z. B. „100 €“ zusammen.
-
-| Typ | Wofür | Wichtige Felder |
-|---|---|---|
-| `hook` | Einstieg, Wort für Wort | `kicker`, `lines`, `size` (xl/l/m/s) |
-| `text` | Aussage mit Hervorhebung | `kicker`, `lines`, `sub`, `note` |
-| `counter` | Große Zahl zählt hoch/runter | `label`, `from`, `to`, `suffix`, `color` |
-| `compare` | Zwei Karten mit Balken | `title`, `items[] {name, detail, value, color}`, `result` |
-| `line` | Wachstums-Kurve | `series[] {name, color, points, dashed}`, `xlabels`, `gap` |
-| `bars` | Säulen-Diagramm | `items[] {label, value, text, color}`, `axis` |
-| `list` | Punkte mit Icons | `items[] {icon: check/cross/1/2/3, text}` |
-| `quiz` | Frage mit Auflösung | `question`, `options`, `correct`, `revealAt` |
-| `dots` | Viele Punkte (z. B. Firmen im ETF) | `count`, `cols`, `label`, `failText` |
-| `cta` | Abschluss, Folgen, Hinweis | `kicker`, `lines` |
+Spec-Format, Sprechtext-Regeln, Szenentypen und Qualitäts-Grenzen: [`studio/README.md`](studio/README.md).
 
 ## Posten
 
