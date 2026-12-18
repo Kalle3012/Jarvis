@@ -59,8 +59,8 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 - Mix laut `auswertung.json` → `vorschlag_naechste_woche`: ca. 7 Gewinner-Fortsetzungen, 4 Trends, 3 Experimente.
 - Die Uhrzeit mit den besseren Zahlen (Tabelle „Uhrzeiten“ in der Auswertung) bekommt die stärksten Themen. Erst ab 3 Videos pro Uhrzeit ernst nehmen.
 - Regeln aus der Auswertung umsetzen: Top 2 bekommen eine Fortsetzung, schwache Hooks einen neuen Versuch, Ausreißer eine 3-teilige Serie.
-- Fertige Szenen aus `content/reserve/` nutzen, wenn ihr Bereich gerade läuft (Datei nach `content/woche-YY/` verschieben, `partLabel` und CTA setzen).
-- Feste Termine beachten (siehe Tabelle oben).
+- Fertige Videos aus `content/reserve/` nutzen, wenn ihr Bereich gerade läuft (alle schon im Studio-Format mit Sprechtext): Datei nach `content/woche-YY/0N-name.json` verschieben, `id` gleich dem Dateinamen setzen, `partLabel` und CTA anpassen. Der Ordner `v1/` enthält nur alte Fassungen ohne Stimme, nicht benutzen.
+- Feste Termine beachten (siehe Tabelle oben). `content/woche-02/fix-vorsaetze.json` ist fertig (Studio-Format): umbenennen in `0N-vorsaetze.json`, `id` anpassen, in `posting.json` auf den 30.12., 18:00 legen.
 - Reihenfolge: Bereiche abwechseln, auch zwischen 12- und 18-Uhr-Video desselben Tages.
 - CTA: Das 18-Uhr-Video hat den „Morgen“-Teaser auf das 18-Uhr-Video des nächsten Tages. Das 12-Uhr-Video endet mit „Folge für mehr“ (oder „Teilen hilft“, wenn es zum Weiterschicken passt). Das letzte Video der Woche endet mit „Folge für mehr“.
 - Lieber weniger Videos als schwache: Fehlt ein gutes Thema, bleibt ein 12-Uhr-Platz leer.
@@ -77,7 +77,7 @@ Die alte Engine (`engine/render.js`, ohne Stimme) wird nicht mehr benutzt.
   - Jede Zahl nachrechnen, jede Studie mit Quelle in `note`. Finanz-Videos bekommen im CTA `disclaimer`.
 - Kontaktbogen je Video ansehen: `node studio/render.js <spec> --sheet k.jpg --every 1.0`.
   Nichts abgeschnitten, nichts überlappt, Untertitel unten frei.
-- Rendern und prüfen: `studio/render-woche.sh woche-YY` (rendert alle Studio-Specs, prüft Aussprache und Lautheit).
+- Rendern und prüfen: `studio/render-woche.sh woche-YY` (rendert alle Specs, deren Dateiname mit einer Ziffer beginnt und die `"studio": 2` enthalten, und prüft Aussprache und Lautheit; ca. 4 Minuten pro Video).
   - Steht bei einem Abschnitt `!!` (Spracherkennung versteht ihn schlecht): Satz umformulieren oder das Wort ins
     `LEXIKON` in `studio/voice.py` aufnehmen, dann nur dieses Video neu rendern (`studio/render-woche.sh woche-YY content/woche-YY/0N-name.json`).
   - Ziel: Wortfehler unter 5 %, Mischung mit Musik unter 12 %, Lautheit −14 LUFS.
