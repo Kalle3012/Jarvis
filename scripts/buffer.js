@@ -790,7 +790,8 @@ async function cmdDelete(woche, opt) {
 
 // ---------------------------------------------------------------- Zahlen, erster Kommentar, Kommentare
 // Buffer liefert pro gesendetem Post echte Kennzahlen (kostenlos). Umrechnung ins Format von scripts/auswertung.py.
-const METRIC_KEYS = { views: 'aufrufe', likes: 'likes', comments: 'kommentare', shares: 'geteilt', saves: 'gespeichert', follows: 'neue_follower', reach: 'reichweite', impressions: 'impressionen' };
+// Buffer nennt Likes "reactions" (Stand Dezember 2026); "likes" bleibt für den Fall, dass sich das ändert
+const METRIC_KEYS = { views: 'aufrufe', likes: 'likes', reactions: 'likes', comments: 'kommentare', shares: 'geteilt', saves: 'gespeichert', follows: 'neue_follower', reach: 'reichweite', impressions: 'impressionen' };
 
 function itemsByKey(woche, st) {
   if (!st.start) throw new Stop(`In content/${woche}/buffer-status.json fehlt das Startdatum – erst "schedule" ausführen.`);
@@ -823,6 +824,8 @@ async function cmdStats(woche) {
     for (const x of p.metrics || []) m[x.type] = x.value;
     const plat = { link: p.externalLink || null, stand: p.metricsUpdatedAt || null };
     for (const [from, to] of Object.entries(METRIC_KEYS)) if (m[from] != null) plat[to] = m[from];
+    // TikTok meldet Reichweite 0, obwohl es Aufrufe gibt: Das ist ein fehlender Wert, keine echte 0
+    if (plat.reichweite === 0 && plat.aufrufe > 0) delete plat.reichweite;
     // Ø Wiedergabe: Buffer gibt sie als Zahl ohne Einheit; Millisekunden erkennen (größer als 5× Videolänge)
     if (m.averageTimeWatched != null) {
       let w = m.averageTimeWatched;

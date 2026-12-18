@@ -1,0 +1,49 @@
+{
+  "woche": "woche-01",
+  "abgerufen": "2026-12-18T23:22:53.393Z",
+  "quelle": "Buffer-API",
+  "videos": [
+    {
+      "video": "01-zinseszins",
+      "bereich": "Geld",
+      "gepostet": "2026-12-18T17:05:06.426Z",
+      "uhrzeit": "18:00",
+      "dauer_s": 48.56,
+      "plattformen": {
+        "instagram": {
+          "link": "https://www.instagram.com/reel/DhGPzXnSz8E/",
+          "stand": "2026-12-18T21:59:05.873Z",
+          "aufrufe": 49,
+          "likes": 0,
+          "kommentare": 0,
+          "geteilt": 0,
+          "gespeichert": 0,
+          "reichweite": 44,
+          "wiedergabe_s": 7.8,
+          "engagement_prozent": 0,
+          "roh": "reactions=0 comments=0 engagementRate=0% views=49 shares=0 saves=0 totalTimeWatched=5.61 averageTimeWatched=7.82 reach=44"
+        },
+        "tiktok": {
+          "link": "https://tiktok.com/@twopaths.money/video/7720690903521709351",
+          "stand": "2026-12-18T21:59:32.350Z",
+          "aufrufe": 1514,
+          "likes": 26,
+          "kommentare": 0,
+          "geteilt": 0,
+          "wiedergabe_s": 4.4,
+          "engagement_prozent": 1.72,
+          "roh": "reactions=26 comments=0 engagementRate=1.72% views=1514 shares=0 reach=0 totalTimeWatched=106.43 averageTimeWatched=4.39"
+        },
+        "youtube": {
+          "link": "https://www.youtube.com/shorts/bFC5C9O6wVc",
+          "stand": "2026-12-18T17:07:00.369Z",
+          "aufrufe": 0,
+          "likes": 0,
+          "kommentare": 0,
+          "engagement_prozent": 0,
+          "roh": "reactions=0 comments=0 engagementRate=0% views=0"
+        }
+      }
+    }
+  ]
+}
