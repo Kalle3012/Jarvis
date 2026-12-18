@@ -51,8 +51,8 @@
       place(head, X0, headTop, XW);
       ctx.el.appendChild(head);
       head.querySelectorAll('.ln').forEach(l => U.fit(l, XW, 60));
-      // über dem Maskottchen enden (Glühbirne beginnt bei y ≈ 850)
-      for (let g = 0; g < 20 && headTop + head.offsetHeight > 860 && size > 56; g++) {
+      // mit Kommentar-Kärtchen: über dem Maskottchen enden (Glühbirne beginnt bei y ≈ 850)
+      for (let g = 0; g < 20 && sc.kommentar && headTop + head.offsetHeight > 860 && size > 56; g++) {
         size -= 4; head.style.fontSize = size + 'px';
         head.querySelectorAll('.ln').forEach(l => { l.style.fontSize = ''; U.fit(l, XW, 50); });
       }
