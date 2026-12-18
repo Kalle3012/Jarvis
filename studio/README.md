@@ -24,6 +24,7 @@ node studio/render.js <spec> ordner/ --stills 2.5,10,17                         
 python3 studio/check.py <spec> --video <mp4>                                          # Aussprache + Mischung prüfen
 studio/render-woche.sh woche-02                                                       # ganze Woche rendern + prüfen
 python3 studio/voice.py --say "Satz zum Testen" --check                               # Lautschrift ansehen
+python3 studio/probe.py "Variante A" "Variante B"                                    # Aussprache-Probe (Wortfehler je Durchgang)
 ```
 
 ## Look
@@ -124,4 +125,8 @@ Die Szenen halten das selbst ein und verkleinern zu lange Texte. Trotzdem jeden 
    (Grafiken mit `at` auf das erste passende Wort legen, nicht erst auf die Zahl).
 2. `check.py`: Die Stimme wird von einer Spracherkennung abgehört. Abschnitte mit `!!` anhören bzw. umformulieren
    oder ins Lexikon aufnehmen. Ziel: Wortfehler unter 5 %, Mischung (mit Musik) unter 12 %.
+   Schnellster Weg: 2–3 Varianten mit `studio/probe.py` testen und die nehmen, die 4/4 fehlerfrei ist
+   (Beispiele: „Fang winzig an“ 0/4 → „Fang ganz klein an“ 4/4; „Mythos“ → Lexikon „Mütos“).
+   Nach einer Lexikon-Änderung den alten Eintrag im Stimmen-Cache (`~/.cache/jarvis/voice/*.json`, Feld `heard`)
+   löschen, sonst wird die alte Aufnahme wiederverwendet.
 3. Lautheit −14 LUFS (steht in der Ausgabe von `render.js`).
