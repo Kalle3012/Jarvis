@@ -104,8 +104,9 @@ Serien bringen Leute dazu, zu folgen, damit sie den nächsten Teil nicht verpass
 
 Ein Haus entsteht Schritt für Schritt, aus der Drohnen-Perspektive: Grundstück räumen, Baugrube, Bodenplatte, Stein für Stein die Wände, Dach, Fenster, Fassade, Garten, am Ende das fertige Haus in der Abendstimmung mit Licht in den Fenstern.
 Keine Stimme, dafür Musik und Baustellen-Geräusche (Bagger, Beton, Steine). Gebaut wird in 3D im Studio (`studio/bau/`), kostenlos und ohne KI-Video-Dienst.
+Auf der Baustelle ist Leben: Ein Bagger hebt die Grube aus, ein Turmdrehkran hebt die Steine, zwei Bauarbeiter laufen herum, im Winter schneit es. Glas, Pool und Metall spiegeln den Himmel.
 
-- **Länge:** 65–80 Sekunden.
+- **Länge:** 65–85 Sekunden, je nach Größe des Hauses (mindestens 60).
 - **Abwechslung:** Kein Haus zweimal gleich. Jede Woche mischen: Lage (Baulücke, freistehend auf der Wiese, Winter), Größe (Tiny House bis Stadthaus, 1–3 Geschosse), Dach (flach oder Satteldach), Wände (Kalksandstein, Ziegel, Beton), Fassade (Farben), Extras (Pool).
 - **Marke:** Oben „Was dir keiner erklärt“, Schritt-Karten im Notizbuch-Look. Zu 2–3 Schritten eine kurze **Bau-Fakt-Karte** (geprüft, z. B. „Beton braucht rund 28 Tage bis zur vollen Festigkeit“). So passt das Format zur Marke: Man lernt nebenbei, wie ein Haus entsteht.
 - **Titel:** neugierig machen, z. B. „Ein Haus in die schmalste Lücke“, „Bungalow mit Pool, vom Acker zum Traumhaus“.
