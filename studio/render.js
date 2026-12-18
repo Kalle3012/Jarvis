@@ -7,6 +7,7 @@
      --stills 0.5,4,9     nur Einzelbilder (PNG) zu diesen Sekunden, kein Video
      --sheet bild.jpg     Kontaktbogen: alle --every Sekunden ein Bild (Kontrolle)
      --every 1.5
+     --cover-only         nur das Titelbild (.jpg) und den Zeitpunkt in .info.json neu machen, Video bleibt
      --keep               Zwischendateien behalten (Ordner wird ausgegeben)
 
    Ablauf: Stimme (voice.py) -> Zeitplan -> Seite laden -> Musik+Effekte
@@ -38,6 +39,30 @@ function measure(file) {
   const P = txt.match(/Peak:\s+(-?[\d.]+|-inf) dBFS/g);
   const val = s => (s ? parseFloat(s.split(/\s+/)[1]) : NaN);
   return { I: val(I && I[I.length - 1]), peak: val(P && P[P.length - 1]) };
+}
+
+// Titelbild-Zeitpunkt: ganz am Ende der Hook-Szene (alle Markierungen sind dann sichtbar). Die Plattformen
+// nehmen denselben Zeitpunkt als Vorschaubild aus dem Video: dort soll die Glühbirne nicht gerade blinzeln
+// und den Mund möglichst wenig offen haben. Im Titelbild selbst ist der Mund immer zu. Spec-Feld "cover" hat Vorrang.
+async function writeCover(page, spec, timing, outPath) {
+  let coverT = spec.cover;
+  if (coverT == null) {
+    const blinks = await page.evaluate(() => (window.Mascot && window.Mascot.blinks) || []);
+    const m = timing.mouth || { fps: 60, data: [] };
+    const mouth = t => m.data[Math.max(0, Math.min(m.data.length - 1, Math.round(t * m.fps)))] || 0;
+    const end = timing.scenes[0].end, latest = end - 0.3;
+    let best = null;
+    for (let t = latest; t >= Math.max(0.5, end - 0.55); t -= 0.025) {
+      if (blinks.some(b => Math.abs(t - b) < 0.1)) continue;
+      const score = mouth(t) + (latest - t) * 0.4;
+      if (!best || score < best.score) best = { t, score };
+    }
+    coverT = best ? best.t : Math.max(0.5, end - 0.5);
+  }
+  await page.evaluate(() => window.setCoverMode(true));
+  await page.evaluate(t => window.seek(t), coverT);
+  await page.screenshot({ path: outPath.replace(/\.mp4$/, '.jpg'), type: 'jpeg', quality: 92 });
+  return coverT;
 }
 
 async function openPage(browser, spec, timing) {
@@ -80,6 +105,19 @@ async function main() {
   if (info.warnings && info.warnings.length && !flag('allow-warnings')) {
     await browser.close();
     throw new Error('Spec-Probleme:\n - ' + info.warnings.join('\n - '));
+  }
+
+  // Nur das Titelbild neu machen (Video bleibt unverändert, info.json bekommt den neuen Zeitpunkt)
+  if (flag('cover-only')) {
+    if (!outPath) throw new Error('Ausgabedatei fehlt');
+    const coverT = await writeCover(page, spec, timing, outPath);
+    await browser.close();
+    const infoFile = outPath.replace(/\.mp4$/, '.info.json');
+    const old = fs.existsSync(infoFile) ? JSON.parse(fs.readFileSync(infoFile, 'utf8')) : { id: spec.id, duration: Number(duration.toFixed(2)) };
+    fs.writeFileSync(infoFile, JSON.stringify({ ...old, cover: Number(coverT.toFixed(2)) }, null, 2) + '\n');
+    console.log(JSON.stringify({ cover: outPath.replace(/\.mp4$/, '.jpg'), t: Number(coverT.toFixed(2)) }));
+    if (!flag('keep')) fs.rmSync(tmp, { recursive: true, force: true });
+    return;
   }
 
   // Nur Einzelbilder / Kontaktbogen
@@ -178,10 +216,7 @@ async function main() {
     '-shortest', '-movflags', '+faststart', outPath]);
 
   // 6) Cover (ohne Untertitel, Mund zu)
-  await page.evaluate(() => window.setCoverMode(true));
-  const coverT = spec.cover != null ? spec.cover : Math.max(0.5, timing.scenes[0].end - 0.5);
-  await page.evaluate(t => window.seek(t), coverT);
-  await page.screenshot({ path: outPath.replace(/\.mp4$/, '.jpg'), type: 'jpeg', quality: 92 });
+  const coverT = await writeCover(page, spec, timing, outPath);
   await browser.close();
 
   const fin = measure(audio);

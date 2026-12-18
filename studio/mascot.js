@@ -52,6 +52,10 @@
     </g>
   </svg>`;
 
+  // Blinzeln: feste, leicht unregelmäßige Zeitpunkte (render.js meidet sie beim Titelbild)
+  const blinks = [];
+  for (let k = 0; k < 60; k++) blinks.push(0.9 + k * 3.3 + 0.9 * Math.sin(k * 1.9));
+
   function create(container) {
     container.innerHTML = SVG;
     const q = id => container.querySelector('#' + id);
@@ -59,10 +63,6 @@
       root: q('m-root'), armL: q('m-armL'), armR: q('m-armR'), eyes: q('m-eyes'), pupils: q('m-pupils'),
       brows: q('m-brows'), mouth: q('m-mouth'), clip: q('m-mclip'), tongue: q('m-tongue'), rays: q('m-rays'), face: q('m-face'),
     };
-    // Blinzeln: feste, leicht unregelmäßige Zeitpunkte
-    const blinks = [];
-    for (let k = 0; k < 60; k++) blinks.push(0.9 + k * 3.3 + 0.9 * Math.sin(k * 1.9));
-
     function mouthPath(o, smile) {
       const y = 186;
       const w = 46 + 14 * o;
@@ -91,7 +91,7 @@
 
       // Blinzeln
       let b = 1;
-      for (const bt of blinks) { const d = Math.abs(t - bt); if (d < 0.075) { b = 0.08 + 0.92 * (d / 0.075); break; } }
+      if (!st.noBlink) for (const bt of blinks) { const d = Math.abs(t - bt); if (d < 0.075) { b = 0.08 + 0.92 * (d / 0.075); break; } }
       el.eyes.setAttribute('transform', `translate(0 140) scale(1 ${b.toFixed(3)}) translate(0 -140)`);
       const [lx, ly] = st.look || [0, 0];
       el.pupils.setAttribute('transform', `translate(${lx.toFixed(2)} ${ly.toFixed(2)})`);
@@ -119,5 +119,5 @@
     }
     return { update };
   }
-  window.Mascot = { create };
+  window.Mascot = { create, blinks };
 })();

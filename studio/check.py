@@ -140,20 +140,29 @@ def main():
                 probleme.append((si + 1, gi, diffs))
     res = {"wortfehler_prozent": round(100 * gesamt_f / max(1, gesamt_w), 1), "abschnitte_pruefen": len(probleme)}
     if a.video:
-        # Ganze Mischung in Stücken von 25 s abhören (Whisper-Fenster)
+        # Ganze Mischung in Stücken abhören (Whisper-Fenster max. 30 s). Beginnt ein Stück mitten im Satz,
+        # antwortet Whisper manchmal nur "[Musik]". Darum mehrere Stück-Längen probieren und die beste nehmen.
         wav = subprocess.run(["ffmpeg", "-v", "error", "-i", a.video, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
                              capture_output=True, check=True).stdout
         x = np.frombuffer(wav, dtype=np.float32)
-        teile = []
         timing_text = " ".join(sg["t"] for sc in spec["scenes"] for sg in voice.segmente(sc))
-        step = 25 * 16000
-        for i in range(0, len(x), step):
-            teile.append(hoeren(rec, x[i:i + step]))
-        wer, diffs = vergleich(timing_text, " ".join(teile))
+        best = None
+        for sek in (25, 20, 15):
+            step = sek * 16000
+            teile = [hoeren(rec, x[i:i + step]) for i in range(0, len(x), step)]
+            wer, diffs = vergleich(timing_text, " ".join(teile))
+            if best is None or wer < best[0]:
+                best = (wer, diffs)
+            if wer <= 0.05:
+                break
+        wer, diffs = best
         res["mischung_wortfehler_prozent"] = round(wer * 100, 1)
-        print(f"Mischung (mit Musik): {wer * 100:.1f} % Wortfehler")
+        mark = "OK " if wer <= LIMIT else "!! "
+        print(f"{mark}Mischung (mit Musik): {wer * 100:.1f} % Wortfehler")
         if diffs:
             print("      Abweichungen: " + " | ".join(diffs[:20]))
+        if wer > LIMIT:
+            probleme.append(("Mischung", 0, diffs))
     print(json.dumps(res, ensure_ascii=False))
     sys.exit(1 if probleme else 0)
 

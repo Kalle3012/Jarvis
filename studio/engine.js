@@ -519,6 +519,7 @@
       point: curMode === 'corner' ? 1 : (sc.point ? 1 : 0),
       excite: sc.excite ? cl(lt / 0.3) : 0,
       smile: 1,
+      noBlink: coverMode,
     });
     updateCaptions(t);
   };
