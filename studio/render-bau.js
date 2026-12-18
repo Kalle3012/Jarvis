@@ -3,7 +3,7 @@
    Aufruf:
      node studio/render-bau.js content/woche-02/b1-luecke.json output/woche-02/b1-luecke.mp4
    Optionen:
-     --workers 3          parallele Browser-Seiten
+     --workers 3          parallele Browser (jeder mit eigenem Grafik-Prozess)
      --stills 3,20,60     nur Einzelbilder (PNG) zu diesen Sekunden
      --sheet bild.jpg     Kontaktbogen: alle --every Sekunden ein Bild (Kontrolle)
      --every 4
@@ -31,6 +31,8 @@ function measure(file) {
 }
 
 const ORIGIN = 'http://bau.local';
+// Software-WebGL (SwiftShader): ein Grafik-Prozess pro Browser, darum bekommt jeder Worker einen eigenen Browser
+const GL_ARGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json' };
 async function openPage(browser, spec) {
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
@@ -64,7 +66,7 @@ async function main() {
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bau-'));
   const t0 = Date.now();
-  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ args: GL_ARGS });
   const { page, info } = await openPage(browser, spec);
   if (info.warnings.length && !flag('allow-warnings')) { await browser.close(); throw new Error('Spec-Probleme:\n - ' + info.warnings.join('\n - ')); }
   const duration = info.duration, total = Math.ceil(duration * fps);
@@ -115,8 +117,12 @@ async function main() {
   // 2) Bilder (parallel)
   const workers = Math.max(1, Number(opt('workers', 3)));
   const per = Math.ceil(total / workers);
-  const pages = [page];
-  for (let w = 1; w < workers; w++) pages.push((await openPage(browser, spec)).page);
+  const pages = [page], extra = [];
+  for (let w = 1; w < workers; w++) {
+    const b = await chromium.launch({ args: GL_ARGS });
+    extra.push(b);
+    pages.push((await openPage(b, spec)).page);
+  }
   const parts = [];
   await Promise.all(pages.map(async (pg, w) => {
     const a = w * per, b = Math.min(total, a + per);
@@ -136,6 +142,7 @@ async function main() {
     ff.stdin.end();
     await done;
   }));
+  await Promise.all(extra.map(b => b.close()));
   const list = path.join(tmp, 'parts.txt');
   fs.writeFileSync(list, parts.filter(Boolean).map(p => `file '${p}'`).join('\n'));
   const video = path.join(tmp, 'video.mp4');
