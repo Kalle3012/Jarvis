@@ -99,9 +99,25 @@ function networkHint(host, err) {
     `    oder für ${host} ist noch kein API-Schlüssel hinterlegt. Claude fragt dafür per Freigabe-Karte nach.`);
 }
 
+// Buffer begrenzt die Anfragen pro Minute: kleiner Abstand zwischen allen Aufrufen,
+// und bei HTTP 429 geduldig warten statt abzubrechen (429 = Anfrage abgelehnt, also ohne Dubletten wiederholbar).
+const MIN_GAP_MS = 300;
+let lastCall = 0;
+async function pace() {
+  const w = lastCall + MIN_GAP_MS - Date.now();
+  if (w > 0) await sleep(w);
+  lastCall = Date.now();
+}
+function rateWait(res, attempt) {
+  const ra = parseFloat(res?.headers?.get?.('retry-after'));
+  return Number.isFinite(ra) && ra > 0 ? Math.min(ra, 120) * 1000 : Math.min(15000 * 2 ** attempt, 90000);
+}
+const RATE_TRIES = 6; // 15 s, 30 s, 60 s, 90 s, 90 s, 90 s
+
 async function gql(query, variables = {}, { retries = 0 } = {}) {
   for (let attempt = 0; ; attempt++) {
     let res, text;
+    await pace();
     try {
       res = await fetch(API, {
         method: 'POST',
@@ -118,7 +134,15 @@ async function gql(query, variables = {}, { retries = 0 } = {}) {
       throw new Stop(`Buffer lehnt den API-Schlüssel ab (HTTP ${res.status}). Schlüssel fehlt, ist falsch oder abgelaufen.\n` +
         `  → Neuen Schlüssel unter publish.buffer.com/settings/api erzeugen und über die Freigabe-Karte neu hinterlegen.`);
     }
-    if (res.status === 429 || res.status >= 500) {
+    if (res.status === 429) {
+      if (attempt < RATE_TRIES) {
+        const w = rateWait(res, attempt);
+        console.log(`  … Buffer bremst (HTTP 429), warte ${Math.round(w / 1000)} s`);
+        await sleep(w); continue;
+      }
+      throw new Stop('Buffer antwortet auch nach mehreren Minuten mit HTTP 429 (zu viele Anfragen). Später erneut versuchen.');
+    }
+    if (res.status >= 500) {
       if (attempt < Math.max(retries, 2)) { await sleep(3000 * (attempt + 1)); continue; }
       throw new Stop(`Buffer antwortet mit HTTP ${res.status} (überlastet oder Störung). Später erneut versuchen.`);
     }
@@ -131,7 +155,12 @@ async function gql(query, variables = {}, { retries = 0 } = {}) {
       if (code === 'UNAUTHENTICATED' || /unauthori[sz]ed|authenticat/i.test(e.message)) {
         throw new Stop(`Buffer: nicht angemeldet (${e.message}).\n  → API-Schlüssel fehlt oder ist ungültig.`);
       }
-      if ((code === 'RATE_LIMIT_EXCEEDED' || code === 'UNEXPECTED') && attempt < Math.max(retries, 2)) { await sleep(3000 * (attempt + 1)); continue; }
+      if (code === 'RATE_LIMIT_EXCEEDED' && attempt < RATE_TRIES) {
+        const w = rateWait(null, attempt);
+        console.log(`  … Buffer bremst (Rate-Limit), warte ${Math.round(w / 1000)} s`);
+        await sleep(w); continue;
+      }
+      if (code === 'UNEXPECTED' && attempt < Math.max(retries, 2)) { await sleep(3000 * (attempt + 1)); continue; }
       throw e;
     }
     return body.data;
