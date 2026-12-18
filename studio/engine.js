@@ -60,7 +60,8 @@
   function rich(str) {
     let out = '', open = null;
     // Zahl und Einheit nie trennen ("2 %" / "100 €")
-    const s = String(str == null ? '' : str).replace(/(\d) (?=[%€]|Prozent|Euro|Jahre|Tage|Std)/g, '$1\u00A0');
+    const s = String(str == null ? '' : str).replace(/(\d) (?=[%€]|Prozent|Euro|Jahre|Tage|Std)/g, '$1\u00A0')
+      .replace(/(\d)–(\d)/g, '$1\u2060–\u2060$2'); // "2–3" nie am Strich umbrechen
     for (let i = 0; i < s.length; i++) {
       const ch = s[i];
       if (ch === '\\' && s[i + 1] === 'n') { out += '<br>'; i++; continue; }
