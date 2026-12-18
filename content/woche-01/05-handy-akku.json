@@ -92,6 +92,22 @@
       "say": "Und Schnellladen? Ist okay, solange das Handy dabei nicht richtig heiß wird."
     },
     {
+      "type": "text",
+      "kicker": "Und im Winter?",
+      "size": "l",
+      "lines": [
+        "Kälte leert",
+        "den Akku *schneller*."
+      ],
+      "icon": "snow",
+      "sub": "Draußen am besten in die *Innentasche*.",
+      "say": [
+        "Und im Winter? Bei Kälte ist der Akku schneller leer. Manchmal geht das Handy sogar plötzlich aus.",
+        "Keine Sorge, wenn es wieder warm ist, ist das meistens wieder normal.",
+        "Trag dein Handy draußen am besten in der Innentasche, nah am Körper."
+      ]
+    },
+    {
       "type": "list",
       "kicker": "Wie fit ist dein Akku?",
       "items": [
