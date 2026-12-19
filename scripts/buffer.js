@@ -15,6 +15,7 @@
 // Optionen für schedule/delete:
 //   --only 1,3          nur diese Tage (Feld "tag" in posting.json)
 //   --plattform ig,tt   nur diese Plattformen (instagram|ig, tiktok|tt, youtube|yt)
+//   --uhrzeit 21:00     nur Posts zu dieser Uhrzeit (z. B. nur die Bau-Videos eines Tages ersetzen)
 //   --media auto        auto (Standard): Upload zu Buffer, sonst öffentliche GitHub-URL
 //           upload|url  erzwingt einen der beiden Wege
 //   --dry-run           alles prüfen, nichts senden
@@ -771,7 +772,11 @@ async function cmdDelete(woche, opt) {
   const days = pickDays(opt);
   const services = opt.plattform ? pickServices(opt, SERVICES) : SERVICES;
   let n = 0;
-  const pick = Object.entries(st.posts).filter(([k, rec]) => rec.id && (!days || days.includes(parseInt(k))) && services.includes(rec.channel));
+  // Uhrzeit eines Posts: steht im Schlüssel ("3@2100:instagram"), sonst die Standard-Uhrzeit der Woche
+  const hhmm = opt.uhrzeit ? String(opt.uhrzeit).replace(':', '').padStart(4, '0') : null;
+  const std = hhmm ? String(readJson(path.join(weekDir(woche), 'posting.json')).uhrzeit || '18:00').replace(':', '').padStart(4, '0') : null;
+  const timeOf = (k) => (k.match(/^\d+@(\d{4}):/) || [])[1] || std;
+  const pick = Object.entries(st.posts).filter(([k, rec]) => rec.id && (!days || days.includes(parseInt(k))) && services.includes(rec.channel) && (!hhmm || timeOf(k) === hhmm));
   const live = pick.length ? await fetchPosts(await loadConfig(), pick.map(([, r]) => r.id), { groups: [['scheduled', 'sending'], ['error'], ['sent']] }) : {};
   for (const [k, rec] of pick) {
     const tag = parseInt(k);
