@@ -172,28 +172,6 @@
       "medien": "upload",
       "angelegt": "2026-12-18T23:21:34.121Z"
     },
-    "3@2100:instagram": {
-      "id": "6b25c00247b676a506379645",
-      "tag": 3,
-      "channel": "instagram",
-      "dueAt": "2026-12-20T20:00:00.000Z",
-      "video": "bau-02-pool.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-18T23:21:38.471Z"
-    },
-    "3@2100:tiktok": {
-      "id": "6b25c0022b6ec5ec49469c09",
-      "tag": 3,
-      "channel": "tiktok",
-      "dueAt": "2026-12-20T20:00:00.000Z",
-      "video": "bau-02-pool.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-18T23:21:38.780Z"
-    },
     "4@1200:instagram": {
       "id": "6b25c0066bf2cf66f5ddfc15",
       "tag": 4,
@@ -249,28 +227,6 @@
       "medien": "upload",
       "angelegt": "2026-12-18T23:21:47.987Z"
     },
-    "4@2100:instagram": {
-      "id": "6b25c0126bf2cf66f5de0658",
-      "tag": 4,
-      "channel": "instagram",
-      "dueAt": "2026-12-21T20:00:00.000Z",
-      "video": "bau-03-winter.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-18T23:21:54.805Z"
-    },
-    "4@2100:tiktok": {
-      "id": "6b25c01347b676a50637990f",
-      "tag": 4,
-      "channel": "tiktok",
-      "dueAt": "2026-12-21T20:00:00.000Z",
-      "video": "bau-03-winter.mp4",
-      "status": "scheduled",
-      "variante": "voll",
-      "medien": "upload",
-      "angelegt": "2026-12-18T23:21:55.129Z"
-    },
     "5:instagram": {
       "id": "6b25c0179707a66600533cc2",
       "tag": 5,
@@ -325,6 +281,72 @@
       "variante": "voll",
       "medien": "upload",
       "angelegt": "2026-12-18T23:22:08.616Z"
+    },
+    "3@2100:instagram": {
+      "id": "6b2682c17424fca923dd6088",
+      "tag": 3,
+      "channel": "instagram",
+      "dueAt": "2026-12-20T20:00:00.000Z",
+      "video": "bau-02-pool.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-19T13:12:33.512Z"
+    },
+    "3@2100:tiktok": {
+      "id": "6b2682c131210491e3464476",
+      "tag": 3,
+      "channel": "tiktok",
+      "dueAt": "2026-12-20T20:00:00.000Z",
+      "video": "bau-02-pool.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-19T13:12:33.870Z"
+    },
+    "4@2100:instagram": {
+      "id": "6b2682c6bd21f8f7dd1c87a8",
+      "tag": 4,
+      "channel": "instagram",
+      "dueAt": "2026-12-21T20:00:00.000Z",
+      "video": "bau-03-winter.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-19T13:12:38.233Z"
+    },
+    "4@2100:tiktok": {
+      "id": "6b2682c64100e28c115dc22d",
+      "tag": 4,
+      "channel": "tiktok",
+      "dueAt": "2026-12-21T20:00:00.000Z",
+      "video": "bau-03-winter.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-19T13:12:38.585Z"
+    },
+    "5@2100:instagram": {
+      "id": "6b2682ca31210491e34644f8",
+      "tag": 5,
+      "channel": "instagram",
+      "dueAt": "2026-12-22T20:00:00.000Z",
+      "video": "bau-04-stadthaus.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-19T13:12:42.280Z"
+    },
+    "5@2100:tiktok": {
+      "id": "6b2682cafdcc6cf384893877",
+      "tag": 5,
+      "channel": "tiktok",
+      "dueAt": "2026-12-22T20:00:00.000Z",
+      "video": "bau-04-stadthaus.mp4",
+      "status": "scheduled",
+      "variante": "voll",
+      "medien": "upload",
+      "angelegt": "2026-12-19T13:12:42.590Z"
     }
   },
   "start": "2026-12-18"
