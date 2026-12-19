@@ -1,6 +1,6 @@
 {
   "woche": "woche-01",
-  "abgerufen": "2026-12-18T23:22:53.393Z",
+  "abgerufen": "2026-12-19T10:29:21.474Z",
   "quelle": "Buffer-API",
   "videos": [
     {
@@ -36,12 +36,12 @@
         },
         "youtube": {
           "link": "https://www.youtube.com/shorts/bFC5C9O6wVc",
-          "stand": "2026-12-18T17:07:00.369Z",
-          "aufrufe": 0,
+          "stand": "2026-12-19T02:02:04.453Z",
+          "aufrufe": 32,
           "likes": 0,
           "kommentare": 0,
           "engagement_prozent": 0,
-          "roh": "reactions=0 comments=0 engagementRate=0% views=0"
+          "roh": "reactions=0 comments=0 engagementRate=0% views=32"
         }
       }
     }
