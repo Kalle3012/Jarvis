@@ -1161,8 +1161,18 @@ window.loadBau = (spec) => {
   $('endKicker').textContent = e.kicker || 'Folg für mehr';
   $('endLines').innerHTML = (e.lines || ['Jeden Tag ein', 'neues *Projekt*.']).map(l => `<span class="ln">${rich(l)}</span>`).join('');
   $('endBtn').style.display = e.button === false ? 'none' : '';
+  // Vorschau am Anfang (Standard an): fertiges Haus zeigen, dann zurückspulen und von vorn bauen.
+  // Das Ende ist von der ersten Sekunde an versprochen, darum schauen mehr Leute bis zum Schluss.
+  const tzs = spec.teaser === false ? null : (spec.teaser || {});
+  W.TZ = tzs ? Number(tzs.dauer ?? 2.2) : 0;
+  const tzLines = tzs ? (tzs.lines || ['Das bauen wir', 'jetzt *von null*.']) : [];
+  $('teaser').className = 'card tape';
+  $('teaserKicker').textContent = tzs ? (tzs.kicker || 'So sieht es am Ende aus') : '';
+  $('teaserLines').innerHTML = tzLines.map(l => `<span class="ln">${rich(l)}</span>`).join('');
+  const total = W.duration + W.TZ;
   const warnings = [...W.warnings];
-  if (W.duration < 60) warnings.push(`Video zu kurz: ${W.duration.toFixed(1)} s (mindestens 60 s)`);
+  if (total < 60) warnings.push(`Video zu kurz: ${total.toFixed(1)} s (mindestens 60 s)`);
+  if (tzLines.some(l => l.replace(/[*#^]/g, '').length > 22)) warnings.push('Vorschau-Zeile zu lang (max. 22 Zeichen)');
   // Text-Längen prüfen
   if (tl.some(l => l.replace(/[*#^]/g, '').length > 22)) warnings.push('Titelzeile zu lang (max. 22 Zeichen)');
   for (const [k, v] of Object.entries(spec.fakten || {})) if (String(v).length > 110) warnings.push(`Fakt "${k}" zu lang (max. 110 Zeichen)`);
@@ -1172,21 +1182,47 @@ window.loadBau = (spec) => {
   STATE = W;
   window.seek(0);
   // Cover/Vorschaubild: fertiges Haus am Abend mit Titel
-  const cover = W.dusk.t0 + 3.6;
+  const cover = W.TZ + W.dusk.t0 + 3.6;
+  // Alle Zeiten nach außen inklusive Vorschau; Geräusche der Vorschau: Wisch beim Start, schnelles Zurückspulen
+  const cues = W.cues.map(c => ({ ...c, t: c.t + W.TZ }));
+  if (W.TZ) {
+    cues.push({ t: 0.05, type: 'swish', gain: 0.45 });
+    for (let k = 0; k < 5; k++) cues.push({ t: W.TZ - TZ_REWIND + 0.05 + k * 0.13, type: 'swish', gain: 0.5 + 0.05 * k });
+  }
   return {
-    duration: Number(W.duration.toFixed(3)), cues: W.cues.sort((a, b) => a.t - b.t), steps: W.steps.map(s => ({ id: s.id, label: s.label, t0: +s.t0.toFixed(2), t1: +s.t1.toFixed(2) })),
-    cover: Number(cover.toFixed(2)), warnings, counts: { ...W.counts, teile: PARTS.length },
+    duration: Number(total.toFixed(3)), cues: cues.sort((a, b) => a.t - b.t),
+    steps: W.steps.map(s => ({ id: s.id, label: s.label, t0: +(s.t0 + W.TZ).toFixed(2), t1: +(s.t1 + W.TZ).toFixed(2) })),
+    teaser: W.TZ, cover: Number(cover.toFixed(2)), warnings, counts: { ...W.counts, teile: PARTS.length },
   };
 };
-window.seek = (t) => {
+// Vorschau: Zeit tt (außen) -> Bauzeit t (innen). Erst das fertige Haus am Abend (leichte Bewegung),
+// dann in TZ_REWIND Sekunden einmal rückwärts durch den ganzen Bau bis zum leeren Grundstück.
+const TZ_REWIND = 0.75;
+function teaserTime(W, tt) {
+  const fin = W.dusk.t0 + 4.4, hold = W.TZ - TZ_REWIND;
+  if (tt < hold) return { t: fin - 0.6 + 0.6 * (tt / hold), card: 1 };
+  const k = clamp((tt - hold) / TZ_REWIND);
+  return { t: lerp(fin, 0, k * k * (3 - 2 * k)), card: 1 - clamp((tt - hold) / 0.18) };
+}
+function teaserUI(o) {
+  for (const id of ['title', 'step', 'fact', 'counter', 'end']) { $(id).style.opacity = '0'; }
+  $('brand').style.opacity = '1';
+  $('teaser').style.opacity = o.toFixed(3);
+  $('teaser').style.transform = `translateY(${((1 - o) * -24).toFixed(1)}px)`;
+}
+window.seek = (tt) => {
   const W = STATE;
   if (!W) return;
+  const inTeaser = tt < (W.TZ || 0);
+  const tz = inTeaser ? teaserTime(W, tt) : null;
+  const t = inTeaser ? tz.t : tt - (W.TZ || 0);
   updateParts(t);
   updateSnow(t);
   updateRigs(t);
   setLight(W, t);
   cameraAt(W, t);
-  setUI(W, t);
+  if (inTeaser) teaserUI(tz.card);
+  else { $('teaser').style.opacity = '0'; setUI(W, t); }
   renderer.render(scene, camera);
 };
 window.bauReady = true;

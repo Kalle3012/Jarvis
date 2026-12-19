@@ -67,6 +67,14 @@ Wie geantwortet wird:
 - Meldet das Skript „Buffer-Limit für Antworten erreicht“, ist das Antworten im kostenlosen Plan begrenzt: im Bericht einmal erwähnen und am nächsten Tag weitermachen.
 - Commit: `content/kommentare-log.json`. Die Datei enthält nur die Kommentar-ID und unsere Antwort, **keine Namen und keine fremden Texte**.
 
+## 3b. Trend-Blick (kurz, 2–3 Suchen)
+
+- Websuche: Was geht heute auf TikTok, Reels und Shorts in Deutschland besonders gut (Formate, Hooks, Themen)? Gibt es ein
+  aktuelles Ereignis, das zu einem unserer Bereiche passt?
+- 2–4 Stichpunkte mit Datum oben ins Logbuch von `content/trends.md` (Abschnitt „Tages-Notizen“ im neuesten Eintrag).
+  Keine Creator-Namen, Fakten nur mit seriöser Quelle.
+- Ist etwas so aktuell, dass es nicht bis zur nächsten Woche warten kann: im Bericht erwähnen, nicht selbst ein Video bauen.
+
 ## 4. Themenwünsche sammeln
 
 `content/themen-wuensche.md` pflegen: Thema, Bereich, wie oft gewünscht, wann zuerst gesehen, Status.
@@ -88,7 +96,7 @@ git commit -m "Videos von woche-(XX-1) nach Veröffentlichung aus dem Arbeitssta
 
 ## 6. Abschluss
 
-- Committen und pushen (Branch `claude/upbeat-ptolemy-sm8se1`): `buffer-status.json`, `zahlen.json`, `kommentare-log.json`, `themen-wuensche.md`, ggf. `fehler-log.md`.
+- Committen und pushen (Branch `claude/upbeat-ptolemy-sm8se1`): `buffer-status.json`, `zahlen.json`, `kommentare-log.json`, `themen-wuensche.md`, `trends.md`, ggf. `fehler-log.md`.
   Wurde der Push abgelehnt, weil gleichzeitig ein anderer Lauf gepusht hat: `git pull --no-rebase`, dann erneut pushen.
 - Bericht auf Deutsch, **nur ein Satz**, wenn alles läuft, z. B.:
   „Läuft: heute 3 Videos online, 5 Kommentare beantwortet, 4 Posts nachgeplant.“

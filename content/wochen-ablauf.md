@@ -69,9 +69,15 @@ python3 scripts/auswertung.py woche-XX --mit woche-(XX-1)
 - Zusätzlich kurz selbst begründen, warum ein Video gut oder schlecht lief (Hook, Thema, Länge, Format).
 - Bei sehr kleinen Zahlen (die Auswertung warnt) Regeln mit Augenmaß anwenden und nicht nach einem einzelnen Video umsteuern.
 
-## 3. Trends prüfen
+## 3. Trends und Vorbilder recherchieren (immer, vor der Themenwahl)
 
-- Websuche: Was ist in Deutschland gerade Thema (News, Feiertage, Jahreszeit, Plattform-Trends)?
+- Websuche (Deutsch und Englisch): Was läuft gerade besonders gut auf TikTok, Instagram Reels und YouTube Shorts?
+  Formate, Hooks, Länge, Aufbau, Themen und Hashtags in Deutschland, dazu Wissens- und Bau-Videos im Besonderen.
+- Was ist in Deutschland gerade Thema (News, Feiertage, Jahreszeit)? Die Tages-Check-Notizen der Woche in `content/trends.md` mitlesen.
+- Ergebnis als neuen Eintrag oben in `content/trends.md` festhalten: Erkenntnisse, 2–3 konkrete Änderungen für diese Woche
+  („Umgesetzt“), Themen-Ideen mit geprüften Fakten und Quellen. Muster übernehmen, nichts kopieren, keine Creator-Namen.
+- Die Änderungen auch wirklich umsetzen (Hooks, Aufbau, Bau-Vorlagen, Studio). Ideen aus den Vorwochen in der Auswertung
+  nachprüfen: Was besser lief, bleibt; was schlechter lief, fliegt raus.
 - Nur Trends nehmen, die zu einem Bereich passen und sich seriös erklären lassen.
 - Keine Panikmache, keine unbestätigten Gerüchte, keine politischen Lager-Themen.
 

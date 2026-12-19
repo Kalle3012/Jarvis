@@ -30,7 +30,8 @@ Du entscheidest selbst, planst selbst und führst selbst aus. Der Nutzer will am
 3. Arbeite `content/wochen-ablauf.md` Schritt 0 bis 7 vollständig ab:
    - Status der laufenden Woche.
    - Zahlen holen mit `node scripts/buffer.js stats` (laufende und vorige Woche), Kommentare beantworten und Wünsche sammeln (Schritt 1b).
-   - Auswertung mit `python3 scripts/auswertung.py`, Trends.
+   - Auswertung mit `python3 scripts/auswertung.py`.
+   - Trends und Vorbilder recherchieren (Schritt 3): Was läuft gerade auf TikTok, Reels und Shorts besonders gut? Eintrag in `content/trends.md`, 2–3 Änderungen wirklich umsetzen.
    - 14 neue Erklär-Videos planen (2 pro Tag, 12:00 und 18:00, je mindestens 60 s), darin eine 3-teilige Serie und, wenn passend, ein Zuschauer-Wunsch.
    - 7 Bau-Videos planen (jeden Abend 21:00, nur Instagram + TikTok), kein Haus zweimal gleich.
    - Bauen, prüfen (Aussprache einzelner Sätze schnell mit `studio/probe.py`), rendern, Texte schreiben, über Buffer einplanen.

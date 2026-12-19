@@ -176,7 +176,8 @@ Die Spec-Datei (`"studio": "bau"`):
 | `titel`, `untertitel` | Titel-Karte am Anfang und im Abendbild; max. 22 Zeichen pro Zeile, `*Wort*` = Textmarker |
 | `fakten` | `{ "<Schritt-ID>": "Text" }`, max. 110 Zeichen, nur geprüfte Fakten. Schritt-IDs: `raeumen`, `aushub`, `fundament`, `mauern0`…, `decke0`…, `dachplatte<n>`, `attika`, `giebel`, `dachstuhl`, `dach`, `fenster`, `fassade`, `garten`, `pool` |
 | `ende` | `{ "kicker": "Folg für mehr", "lines": ["Morgen:", "ein *Tiny House*."] }` |
-| `bagger`, `kran`, `schneefall` | `false` schaltet Bagger, Kran oder Schneefall ab |
+| `teaser` | Vorschau am Anfang, Standard an: 2,2 s das fertige Haus am Abend, dann Zurückspulen. Anpassen mit `{ "kicker": "So sieht es am Ende aus", "lines": ["Das bauen wir", "jetzt *von null*."], "dauer": 2.2 }`, `false` = keine Vorschau |
+| `bagger`, `kran`, `schneefall`, `arbeiter` | `false` schaltet Bagger, Kran, Schneefall oder Bauarbeiter ab |
 
 Das Skript warnt (und bricht ohne `--allow-warnings` ab) bei unter 60 s, zu langen Titelzeilen oder Fakten.
 Länge je nach Haus 65–85 s. Rendern dauert mit `--workers 4` ca. 5–7 Minuten pro Video (Software-Grafik, kein Grafikchip nötig; jeder Worker bekommt einen eigenen Browser).
